@@ -1,0 +1,35 @@
+name: ClickUp Ticket
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clickup:
+    name: ClickUp ticket
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a ClickUp task in the PR title or description
+        env:
+          EVENT: ${{ github.event_name }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ "$EVENT" = "merge_group" ] || [ "$AUTHOR_TYPE" = "Bot" ]; then
+            echo "Skipped for $EVENT by $AUTHOR_TYPE."
+            exit 0
+          fi
+          pattern='https://(app|sharing)\.clickup\.com/[^[:space:])>]+|\bCU-[[:alnum:]]+\b'
+          match=$(printf '%s\n%s\n' "$TITLE" "$BODY" | grep -Eoi "$pattern" | head -n 1)
+          if [ -z "$match" ]; then
+            echo "::error title=Missing ClickUp ticket::Add a ClickUp task link (https://app.clickup.com/t/...) or ID (CU-869abc123) to the PR title or description."
+            exit 1
+          fi
+          echo "ClickUp ticket: $match"
