@@ -1,7 +1,6 @@
 import type { HttpMethod, Transport, TransportRequest } from '../transport';
 import type { AdjutorEnvelope, AdjutorResult, RequestOptions } from '../types';
 
-/** Path or body identifier. Adjutor accepts numeric IDs as numbers or digit strings. */
 export type Id = string | number;
 
 export abstract class Module {

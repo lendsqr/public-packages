@@ -2,7 +2,6 @@ import { path } from '../transport';
 import type { RequestOptions } from '../types';
 import { Module } from './module';
 
-/** All methods take an 11-digit BVN starting with `2`. Report data is provider-defined. */
 export class CreditBureausModule extends Module {
   getCreditRegistry(bvn: string, options?: RequestOptions) {
     return this.send('GET', path`/credit-check/cr/${bvn}`, {}, options);

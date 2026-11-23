@@ -4,7 +4,6 @@ import { AdjutorClient, type AdjutorClientOptions } from '../src';
 export interface RecordedRequest {
   url: URL;
   method: string;
-  /** Lower-cased header names, as sent on the wire. */
   headers: Record<string, string>;
   body: BodyInit | null | undefined;
 }
@@ -12,7 +11,6 @@ export interface RecordedRequest {
 export const jsonResponse = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 
-/** Client whose fetch records each request and answers with `respond` (default: 200 success envelope). */
 export const createTestClient = (
   respond: (request: RecordedRequest) => Response | Promise<Response> = () =>
     jsonResponse(200, { status: 'success', message: 'Successful', data: {} }),

@@ -13,7 +13,6 @@ export interface DebitMandateInput {
 export type MandateStateInput = Record<string, unknown>;
 
 export interface MandateScheduleInput {
-  /** ISO date. */
   due_date: string;
   amount: number;
   minimum_amount?: number;
@@ -21,13 +20,11 @@ export interface MandateScheduleInput {
 
 interface MandateTerms {
   amount: number;
-  /** ISO date. */
   start_date: string;
   schedule?: boolean;
   provider?: string;
 }
 
-/** Mandate for an existing customer. */
 export interface CustomerMandateInput extends MandateTerms {
   user_id: number;
   account_number: string;
@@ -47,12 +44,10 @@ interface DirectMandateTerms extends MandateTerms {
   minimum_amount?: number;
   frequency?: string;
   debit_type?: string;
-  /** Defaults to `manual`. */
   activation_type?: string;
   invite?: boolean;
 }
 
-/** Mandate for a single account, without an existing customer. */
 export interface DirectMandateInput extends DirectMandateTerms {
   account_number: string;
   bank_code: string;
@@ -62,7 +57,6 @@ export interface DirectMandateInput extends DirectMandateTerms {
   bvn_phone_number?: string;
 }
 
-/** Mandate across several accounts: pass exactly one of `accounts` (2+) or `mandate_count` (2+). */
 export type MultiAccountMandateInput = DirectMandateTerms & {
   bvn: string;
   bvn_phone_number: string;
@@ -75,7 +69,6 @@ export type MultiAccountMandateInput = DirectMandateTerms & {
 export type CreateMandateInput = CustomerMandateInput | DirectMandateInput | MultiAccountMandateInput;
 
 export class DirectDebitModule extends Module {
-  /** Requires direct-debit keys on your organization. */
   lookupBalance(input: BalanceLookupInput, options?: RequestOptions) {
     return this.send('POST', '/direct-debit/banks/balance-lookup', { body: input }, options);
   }

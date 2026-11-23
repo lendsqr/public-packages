@@ -2,9 +2,7 @@ import type { RequestOptions } from '../types';
 import { Module } from './module';
 
 export type ListAuditQuery = {
-  /** Defaults to 1. */
   page?: number;
-  /** Defaults to 10. */
   limit?: number;
 };
 

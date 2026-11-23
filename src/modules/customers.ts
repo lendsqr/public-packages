@@ -9,16 +9,10 @@ export interface CustomerDocument {
   url: string;
 }
 
-/**
- * Body for `create` and `getOrCreate`. Names come from the BVN lookup, so there are no name fields.
- * Adjutor sets `notify_user: false` itself. Pass either `state_id` or `state` (and either `lga_id`
- * or `lga`), not both.
- */
 export interface CreateCustomerInput {
   phone_number: string;
   bvn_phone_number: string;
   bvn: string;
-  /** ISO date, e.g. `1990-01-31`. */
   dob: string;
   email: string;
   account_number: string;
@@ -34,7 +28,6 @@ export interface CreateCustomerInput {
   office_id?: number | null;
   manager_id?: number | null;
   gender_id?: number;
-  /** 4 digits; repeated digits and simple sequences are rejected. */
   pin?: string;
   password?: string;
 }
@@ -61,11 +54,8 @@ export interface OnboardCustomerInput {
   dob: string;
   address: string;
   middle_name?: string | null;
-  /** Required by Pecunia when the BVN lookup does not return a gender, for example `Male` or `Female`. */
   gender?: string;
-  /** Customer transaction PIN. Required when the organization's onboarding rules ask for it. */
   pin?: string;
-  /** Optional in the API, but the organization's onboarding rules can require it. */
   bvn?: string;
   id_number?: string;
   bvn_phone_number?: string;
@@ -82,19 +72,16 @@ export interface AddBankAccountInput {
   account_number: string;
   bank_code: string;
   account_name?: string | null;
-  /** Defaults to `bank`. */
   account_type?: string;
   reference?: string | null;
   transit_number?: string | null;
 }
 
 export interface DeactivateCardInput {
-  /** Defaults to `true`, so an empty body disables the card. */
   disabled?: boolean;
 }
 
 export class CustomersModule extends Module {
-  /** First page only. Adjutor does not forward paging options or return page info here. */
   list(options?: RequestOptions) {
     return this.send<{ users: CustomerRecord[] }>('GET', '/customers', {}, options);
   }
@@ -103,12 +90,10 @@ export class CustomersModule extends Module {
     return this.send<{ user: CustomerDetailRecord }>('GET', path`/customers/${customerId}`, {}, options);
   }
 
-  /** Triggers a webhook when configured. */
   create(input: CreateCustomerInput, options?: RequestOptions) {
     return this.send<{ user: CustomerRecord }>('POST', '/customers', { body: input }, options);
   }
 
-  /** Returns the existing customer for these details or creates one. */
   getOrCreate(input: CreateCustomerInput, options?: RequestOptions) {
     return this.send('POST', '/customers/get-or-create', { body: input }, options);
   }
@@ -121,7 +106,6 @@ export class CustomersModule extends Module {
     return this.send<{ user: CustomerRecord }>('PATCH', path`/customers/${customerId}`, { body: input }, options);
   }
 
-  /** Returns no customer data. */
   activate(customerId: Id, options?: RequestOptions) {
     return this.send<null>('PUT', path`/customers/${customerId}/activate`, {}, options);
   }

@@ -66,7 +66,6 @@ interface TransportErrorDetails {
   cause: unknown;
 }
 
-/** After a timeout, Adjutor can still complete the operation. Look it up before you repeat a write. */
 export class AdjutorTransportError extends AdjutorError {
   override name = 'AdjutorTransportError';
   readonly reason: TransportFailureReason;

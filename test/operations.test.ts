@@ -3,7 +3,6 @@ import { type AdjutorClient, AdjutorError } from '../src';
 import { createTestClient } from './helpers';
 
 interface Operation {
-  /** `module.method`, used to prove every public method is covered. */
   name: string;
   call: (client: AdjutorClient) => Promise<unknown>;
   method: string;

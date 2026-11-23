@@ -1,8 +1,4 @@
-// Every field is optional. Adjutor leaves out fields that the upstream did not return, and an
-// organization-specific schema can replace the global one.
-
 export type IsoDate = string;
-/** Database flag column; sent as `0`/`1`, occasionally as a boolean. */
 export type Flag = boolean | 0 | 1;
 export type RelatedRecord = Record<string, unknown>;
 
@@ -20,7 +16,6 @@ export interface CustomerRecord {
   timezone?: string;
   email?: string | null;
   email_verified?: Flag | null;
-  /** Masked by Adjutor. */
   bvn?: string | null;
   id_document_id?: number | null;
   bvn_phone_number?: string | null;
@@ -47,7 +42,6 @@ export interface CustomerRecord {
   activated_on?: IsoDate | null;
   last_login_date?: IsoDate | null;
   blacklisted?: Flag | null;
-  /** Blacklist reason. */
   reason?: string | null;
   created_on?: IsoDate;
   tier?: number;
@@ -105,7 +99,6 @@ export interface BankAccountRecord {
   account_type?: string;
   currency?: string;
   bank_code?: string;
-  /** Masked by Adjutor. */
   bvn?: string | null;
   meta?: unknown;
   tier?: string | null;
@@ -192,7 +185,6 @@ export interface WalletTransactionRecord {
   created_by?: number | null;
   modified_on?: IsoDate | null;
   modified_by?: number | null;
-  /** Lower-cased entry name, e.g. `credit` or `debit`. */
   transaction_entry?: string;
   transaction_type?: string;
 }

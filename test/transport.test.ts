@@ -214,7 +214,6 @@ describe('errors', () => {
   });
 });
 
-/** Fetch that only settles when aborted, like a real hung connection. */
 const hangingFetch = (_input: RequestInfo | URL, init?: RequestInit) =>
   new Promise<Response>((_resolve, reject) => {
     init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));

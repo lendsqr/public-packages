@@ -1,5 +1,3 @@
-// Calls a real Adjutor gateway. Skipped unless ADJUTOR_LIVE_TEST=1. Read-only, except
-// the billed verification calls, which run only when you set their variables.
 import { describe, expect, it } from 'vitest';
 import { AdjutorApiError, AdjutorClient } from '../src';
 
@@ -13,7 +11,6 @@ if (enabled && !env.ADJUTOR_BASE_URL) {
   throw new Error('The live test needs ADJUTOR_BASE_URL.');
 }
 
-// The fallbacks apply only while the suite is skipped, because the checks above throw otherwise.
 const baseUrl = env.ADJUTOR_BASE_URL ?? 'http://localhost:3000/adjutor/v2';
 const adjutor = new AdjutorClient({ apiKey: env.ADJUTOR_SECRET_KEY ?? 'unused', baseUrl, timeoutMs: 60_000 });
 

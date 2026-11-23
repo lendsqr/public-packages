@@ -3,7 +3,6 @@ import { joinPath } from '../transport';
 import type { AdjutorResponse, Query, QueryValue, RequestOptions } from '../types';
 import { Module } from './module';
 
-/** `filters` match by equality, or by `YYYY-MM-DD` for dates. `sort` lists the columns that `orderby` accepts. */
 export interface DataDefinitions {
   '/analytics/loans': { filters: 'month'; sort: 'month' };
   '/bank-accounts': {
@@ -32,9 +31,7 @@ export type DataPath = keyof DataDefinitions;
 
 type PageQuery = {
   orderdir?: 'asc' | 'desc' | 'ASC' | 'DESC';
-  /** Defaults to 1. */
   page?: number;
-  /** Defaults to 100, capped at 1000. */
   limit?: number;
 };
 
@@ -47,7 +44,6 @@ export interface CustomDataQuery extends PageQuery {
   [filter: string]: QueryValue;
 }
 
-/** Notitia responses use `success` rather than the standard `status` envelope. */
 export interface DataBody<TRow> {
   success: boolean;
   data: TRow[];
@@ -61,7 +57,6 @@ export interface DataOption {
 }
 
 export class DataModule extends Module {
-  /** To type rows, pass the path first: `fetch<'/loans', LoanRow>('/loans', …)`. */
   fetch<P extends DataPath, TRow = Record<string, unknown>>(
     definitionPath: P,
     query: DataQuery<P> = {},
@@ -74,7 +69,6 @@ export class DataModule extends Module {
     return this.fetch<'/options', DataOption>('/options', query, options);
   }
 
-  /** For a definition that only your organization has. Ask Lendsqr for its path and columns. */
   fetchCustom<TRow = Record<string, unknown>>(
     definitionPath: string,
     query: CustomDataQuery = {},

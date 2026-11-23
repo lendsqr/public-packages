@@ -257,6 +257,8 @@ Legacy routes such as `/misc/banks`, `/creditbureaus/cr/:bvn` and `/loans/produc
 - `customers.list()` returns the first page only. In production its response has no page information.
 - `wallets.listTransactions()` returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
 - A Notitia path with no definition returns 404. A Notitia database error also returns 404.
+- If an identity is not on Karma, `verification.getKarma` throws `AdjutorApiError` with status 404. The body still has `status: "success"`, so use `error.status`.
+- If the ID for `loans.getCustomerLoan` belongs to a failed or abandoned loan request, Adjutor returns only the fields that the request shares with a loan.
 - If your app has a webhook URL, some writes send a webhook. Adjutor sends it whether the write succeeded or failed, so check the status in the event.
 - If your app is not live, Adjutor in production returns stored mock responses. Mock responses do not follow the SDK types, and a route with no mock returns `{}`.
 

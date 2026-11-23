@@ -3,7 +3,6 @@ import type { RequestOptions } from '../types';
 import { type Id, Module } from './module';
 
 export type ListStatesQuery = {
-  /** Three-letter uppercase country code, e.g. `NGA`. */
   country?: string;
 };
 

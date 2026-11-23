@@ -15,15 +15,11 @@ const MAX_TIMEOUT_MS = 2_147_483_647;
 
 export interface AdjutorClientOptions {
   apiKey: string;
-  /** Defaults to `https://adjutor.lendsqr.com/v2`. Must be http(s), without query, hash or credentials. */
   baseUrl?: string;
-  /** Defaults to 30 seconds. Covers the whole request, including reading the body. */
   timeoutMs?: number;
-  /** Sent on every request. Cannot override `Authorization` or `X-Request-ID`. */
   headers?: Record<string, string>;
   requestIdProvider?: () => string;
   fetch?: typeof fetch;
-  /** Events have redacted headers and no bodies. Errors thrown by the hook are ignored. */
   onDiagnostic?: (event: DiagnosticEvent) => void;
 }
 
@@ -49,7 +45,6 @@ export interface TransportRequest {
 export const path = (strings: TemplateStringsArray, ...segments: Array<string | number>) =>
   strings.reduce((out, part, i) => out + part + (i < segments.length ? encodeURIComponent(String(segments[i])) : ''), '');
 
-/** Encodes a Notitia definition path. Leading, trailing and repeated slashes are dropped. */
 export const joinPath = (slashPath: string) => slashPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
 
 /** `encodeURIComponent` leaves dots alone, so a `.` or `..` segment would reach a different endpoint. */
@@ -199,7 +194,6 @@ const readText = (response: Response, signal: AbortSignal) =>
 
 const JSON_CONTENT_TYPE = /^(application\/([\w.-]+\+)?json|text\/json)\s*(;|$)/;
 
-/** JSON when the API says so; otherwise (or if it is malformed) the raw text. Empty bodies are `null`. */
 const parseBody = (text: string, headers: Headers): unknown => {
   if (!text) return null;
   if (!JSON_CONTENT_TYPE.test(headers.get('content-type')?.toLowerCase() ?? '')) return text;

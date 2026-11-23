@@ -14,7 +14,6 @@ export interface ScoreCustomerInput {
 }
 
 export interface LoanScheduleInput {
-  /** ISO date. */
   due_date: string;
   principal: number;
   interest: number;
@@ -50,7 +49,6 @@ interface BookLoanFields {
   employment_category?: unknown;
   meta?: unknown;
   equity_contribution?: number;
-  /** Defaults to `bank`. */
   disburse_to?: string;
   attributes?: Record<string, unknown>;
   location?: string | null;
@@ -63,7 +61,6 @@ interface BookLoanFields {
   manager_id?: number | null;
 }
 
-/** Identify the borrower by exactly one of `bvn` or `user_id`. */
 export type BookLoanInput = BookLoanFields & ({ bvn: string; user_id?: never } | { user_id: number; bvn?: never });
 
 export interface ApproveLoanInput {
@@ -105,7 +102,6 @@ export interface RepayLoanInput {
 
 export interface RequestLoanInput {
   user_id: number;
-  /** Loan token (JWT) from the loan offer. */
   token: string;
   card_id?: number;
   guarantor_id?: number;
@@ -127,10 +123,8 @@ export interface TerminateLoanInput {
 }
 
 export interface ReverseRepaymentInput {
-  /** Your reference for the reversal, up to 255 characters. */
   reversal_reference: string;
   reason: string;
-  /** Payment provider that processed the original repayment. */
   provider: string;
   provider_reference: string;
   token?: string;
@@ -156,7 +150,6 @@ export class LoansModule extends Module {
     return this.send('POST', '/customers/loan-offers', { body: input }, options);
   }
 
-  /** Accept an offer with its loan token. */
   request(input: RequestLoanInput, options?: RequestOptions) {
     return this.send('POST', '/customers/loans-request', { body: input }, options);
   }
@@ -165,7 +158,6 @@ export class LoansModule extends Module {
     return this.send('POST', '/customers/loans', { body: input }, options);
   }
 
-  /** For a failed or abandoned loan request, Adjutor returns only the fields it shares with a loan. */
   getCustomerLoan(loanId: Id, options?: RequestOptions) {
     return this.send<LoanRecord>('GET', path`/customers/loans/${loanId}`, {}, options);
   }
@@ -186,7 +178,6 @@ export class LoansModule extends Module {
     return this.send('POST', path`/loans/${loanId}/repayments/${transactionId}/reverse`, { body: input }, options);
   }
 
-  /** Adjutor sets the terminated status itself. */
   terminate(loanId: Id, input: TerminateLoanInput, options?: RequestOptions) {
     return this.send('POST', path`/loans/${loanId}/terminate`, { body: input }, options);
   }

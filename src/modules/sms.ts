@@ -2,7 +2,6 @@ import { path } from '../transport';
 import type { RequestOptions } from '../types';
 import { Module } from './module';
 
-/** SMS-derived bank account data (Oraculi). */
 export class SmsModule extends Module {
   listEntityAccounts(identifier: string, options?: RequestOptions) {
     return this.send('GET', path`/oraculi/sms/entities/${identifier}/accounts`, {}, options);

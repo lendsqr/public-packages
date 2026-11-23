@@ -3,9 +3,7 @@ import type { RequestOptions } from '../types';
 import { Module } from './module';
 
 interface StatementAnalysisOptions {
-  /** Password for encrypted statement files. */
   password?: string;
-  /** Your own reference for this analysis. */
   request_id?: string;
   source_trust?: 'open_banking' | 'caller_system' | 'borrower_supplied';
   metadata?: Record<string, unknown>;
@@ -14,20 +12,17 @@ interface StatementAnalysisOptions {
 }
 
 export interface StatementTransactionsInput extends StatementAnalysisOptions {
-  /** Transactions in the format your source system produces. */
   transactions: Record<string, unknown> | unknown[];
   files?: never;
 }
 
 export interface StatementFilesInput extends StatementAnalysisOptions {
-  /** Statement files (PDF/CSV/XLSX), sent as multipart `files`. */
   files: Array<{ data: Blob; filename: string }>;
 }
 
 export type SubmitStatementInput = StatementTransactionsInput | StatementFilesInput;
 
 export class StatementAnalysisModule extends Module {
-  /** Answers HTTP 202. Poll `get()` with the returned analysis ID. */
   submit(input: SubmitStatementInput, options?: RequestOptions) {
     if (!input.files) return this.send('POST', '/statement-analysis', { body: input }, options);
 
