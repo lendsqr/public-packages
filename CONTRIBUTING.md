@@ -18,11 +18,11 @@ npm run check
 
 The command runs these steps in order:
 
-1. `tsc --noEmit`
+1. `tsc --noEmit`, which also compiles the type tests in `test/types.test-d.ts`
 2. The unit tests in `test/`, with a mocked `fetch`
 3. The build, with `tsup`
-4. `publint --strict` on the package
-5. `scripts/consumer-check.mjs`, which installs the packed tarball into new CommonJS, ESM and TypeScript projects
+4. `publint --strict`, which checks the package fields
+5. `attw --pack .`, which checks that the ESM and CommonJS builds and their types resolve for each kind of consumer
 
 CI runs the same command.
 
@@ -38,21 +38,20 @@ If a public method is missing from the operation table, a test in `test/operatio
 
 Dynamic routes come from the `adjutor.api_service_routes` table in production. Compare the method with the production row before you add it.
 
-## Live smoke test
+## Live test
 
-`scripts/smoke.mjs` calls a running Adjutor gateway with the built SDK. It makes read-only calls by default.
+`test/live.test.ts` calls a running Adjutor gateway. `npm test` skips it. The test makes read-only calls by default.
 
 ```bash
-ADJUTOR_SECRET_KEY=<sk_test key> ADJUTOR_BASE_URL=<gateway URL> npm run smoke
+ADJUTOR_SECRET_KEY=<sk_test key> ADJUTOR_BASE_URL=<gateway URL> npm run test:live
 ```
 
-The script refuses a `lendsqr.com` host unless you set `SMOKE_ALLOW_REMOTE=1`. Do not run it against production with a live key.
+The test accepts only an `sk_test_` key. Do not run it against production.
 
 | Variable | Effect |
 | --- | --- |
-| `SMOKE_BVN` | Also runs `verification.getBvn`. The call is billed. |
-| `SMOKE_ACCOUNT_NUMBER` and `SMOKE_BANK_CODE` | Also runs `verification.resolveBankAccount`. The call is billed. |
-| `SMOKE_WRITES=1` | Also runs `customers.update` on the first customer. |
+| `ADJUTOR_LIVE_BVN` | Also runs `verification.getBvn`. The call is billed. |
+| `ADJUTOR_LIVE_ACCOUNT_NUMBER` and `ADJUTOR_LIVE_BANK_CODE` | Also run `verification.resolveBankAccount`. The call is billed. |
 
 ### Gateways
 

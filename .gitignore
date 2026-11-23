@@ -1,6 +1,5 @@
 node_modules/
 dist/
-.pack/
 coverage/
 *.tgz
 .DS_Store

@@ -40,13 +40,13 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:live": "ADJUTOR_LIVE_TEST=1 vitest run test/live.test.ts",
     "lint:package": "publint --strict",
-    "pack:local": "npm run build && mkdir -p .pack && npm pack --pack-destination .pack",
-    "test:consumers": "node scripts/consumer-check.mjs",
-    "check": "npm run typecheck && npm test && npm run build && npm run lint:package && npm run test:consumers",
-    "smoke": "npm run build && node scripts/smoke.mjs"
+    "lint:types": "attw --pack .",
+    "check": "npm run typecheck && npm test && npm run build && npm run lint:package && npm run lint:types"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@types/node": "^20.19.43",
     "publint": "^0.3.25",
     "tsup": "^8.5.1",
