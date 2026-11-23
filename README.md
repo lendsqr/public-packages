@@ -262,4 +262,4 @@ Legacy routes such as `/misc/banks`, `/creditbureaus/cr/:bvn` and `/loans/produc
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Release notes are in [CHANGELOG.md](CHANGELOG.md). The package follows [semantic versioning](https://semver.org).
+See [CONTRIBUTING.md](CONTRIBUTING.md). The package follows [semantic versioning](https://semver.org).

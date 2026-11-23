@@ -24,8 +24,6 @@ The command runs these steps in order:
 4. `publint --strict`, which checks the package fields
 5. `attw --pack .`, which checks that the ESM and CommonJS builds and their types resolve for each kind of consumer
 
-CI runs the same command.
-
 ## Adding or changing an endpoint
 
 Each SDK method maps to one Adjutor route. If you add or change a method, update these files in the same change:
@@ -79,5 +77,5 @@ PORT=3000 npm run dev
 ## Releases
 
 1. Run `npm run check`.
-2. Update the version in `package.json` and add an entry to `CHANGELOG.md`. A removed or renamed method, or a narrower type, is a major version change.
+2. Update the version in `package.json`. A removed or renamed method, or a narrower type, is a major version change.
 3. Run `npm publish`. The token needs `write:packages` on the `lendsqr` organization.
