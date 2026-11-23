@@ -77,7 +77,7 @@ export type MultiAccountMandateInput = DirectMandateTerms & {
 export type CreateMandateInput = CustomerMandateInput | DirectMandateInput | MultiAccountMandateInput;
 
 export class DirectDebitModule extends Module {
-  /** `POST /direct-debit/banks/balance-lookup`. Requires direct-debit keys on your organisation. */
+  /** `POST /direct-debit/banks/balance-lookup`. Requires direct-debit keys on your organization. */
   lookupBalance(input: BalanceLookupInput, options?: RequestOptions) {
     return this.send('POST', '/direct-debit/banks/balance-lookup', { body: input }, options);
   }

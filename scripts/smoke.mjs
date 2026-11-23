@@ -5,7 +5,7 @@
 //   ADJUTOR_SECRET_KEY=sk_... ADJUTOR_BASE_URL=http://localhost:3000/adjutor/v2 npm run smoke
 //
 // Optional: SMOKE_BVN, SMOKE_ACCOUNT_NUMBER and SMOKE_BANK_CODE enable billable verification
-// calls (these debit the organisation's test wallet).
+// calls (these debit the organization's test wallet).
 import { AdjutorApiError, AdjutorClient } from '../dist/index.js';
 
 const { ADJUTOR_SECRET_KEY, ADJUTOR_BASE_URL, SMOKE_WRITES, SMOKE_BVN, SMOKE_ACCOUNT_NUMBER, SMOKE_BANK_CODE } = process.env;

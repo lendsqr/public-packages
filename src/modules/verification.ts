@@ -50,7 +50,7 @@ export class VerificationModule extends Module {
 
   /**
    * `PUT /verification/bvn/:bvn`: step 2, submit the OTP. Limited to 5 attempts per 15 minutes;
-   * `rateLimit` on this response reports that OTP limit, not your organisation's limit.
+   * `rateLimit` on this response reports that OTP limit, not your organization's limit.
    */
   completeBvnConsent(bvn: string, input: ConsentCompleteInput, options?: RequestOptions) {
     return this.send('PUT', path`/verification/bvn/${bvn}`, { body: input }, options);

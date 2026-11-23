@@ -9,7 +9,7 @@ export type ListAuditQuery = {
 };
 
 export class ProfileModule extends Module {
-  /** `GET /profile/wallet`: your organisation's Adjutor wallet. */
+  /** `GET /profile/wallet`: your organization's Adjutor wallet. */
   getWallet(options?: RequestOptions) {
     return this.send('GET', '/profile/wallet', {}, options);
   }

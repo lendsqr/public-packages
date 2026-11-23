@@ -24,7 +24,7 @@ export class DecisioningModule extends Module {
     return this.send('POST', path`/decisioning/models/${modelId}`, { body: input }, options);
   }
 
-  /** `POST /decisioning/scoring`: score with the organisation's default model. */
+  /** `POST /decisioning/scoring`: score with the organization's default model. */
   score(input: ScoringInput, options?: RequestOptions) {
     return this.send('POST', '/decisioning/scoring', { body: input }, options);
   }

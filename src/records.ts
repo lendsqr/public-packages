@@ -4,7 +4,7 @@
  * from the Pecunia models behind them.
  *
  * Every field is optional. Adjutor omits a schema field the upstream didn't return, and
- * an organisation-specific schema can replace the global one.
+ * an organization-specific schema can replace the global one.
  *
  * Wire conventions:
  * - Dates are ISO-8601 UTC strings.
@@ -195,7 +195,7 @@ export interface WalletTransactionRecord {
   guarantor_id?: number | null;
   wallet_id?: number | null;
   reference?: string;
-  /** The organisation's currency. */
+  /** The organization's currency. */
   currency?: string;
   amount?: number;
   fees?: number | null;

@@ -6,11 +6,11 @@ This matrix covers SDK version 0.1.0. The dynamic routes were checked against th
 
 | Status | Meaning |
 | --- | --- |
-| **Typed** | Both the request and the response `data` are typed. The response types are built from Adjutor's configured response schema and the Pecunia models behind it. |
-| **Typed request** | The request is typed from Adjutor's own validation. The response `data` is `unknown`. |
-| **Pass-through** | The request body is defined by a provider or a model, so the SDK forwards it unchanged as `Record<string, unknown>`. The response `data` is `unknown`. |
-| **Alias** | A legacy route that still works. Its method is marked `@deprecated` in favour of the canonical method. |
-| **Dynamic** | A route that is configured in the database rather than in code. Adjutor forwards query parameters only where the route is configured to; the SDK exposes exactly those. |
+| Typed | Both the request and the response `data` are typed. The response types come from the Adjutor response schema and the Pecunia models. |
+| Typed request | The request is typed from Adjutor's own validation. The response `data` is `unknown`. |
+| Pass-through | A provider or a decision model defines the request body, so the SDK sends it unchanged as `Record<string, unknown>`. The response `data` is `unknown`. |
+| Alias | A legacy route that still works. Its method is marked `@deprecated`. Use the current method instead. |
+| Dynamic | A route that is set in the database, not in code. Adjutor forwards query values only on routes set up to do so. The SDK accepts query values only on those routes. |
 
 ## Static operations
 
@@ -31,7 +31,7 @@ This matrix covers SDK version 0.1.0. The dynamic routes were checked against th
 | `verification.compareBvnSelfie(bvn, { image })` | `POST /verification/bvn/:bvn/selfies` | Typed request |
 | `verification.getNin(nin)` | `GET /verification/nin/:nin` | Typed request |
 | `verification.getEcosystem(bvn)` | `GET /verification/ecosystem/:bvn` | Typed request |
-| `verification.getKarma(identity)` | `GET /verification/karma/:identity` | Typed request; "not found" is HTTP 404 |
+| `verification.getKarma(identity)` | `GET /verification/karma/:identity` | Typed request. "Not found" is HTTP 404. |
 | `creditBureaus.getCreditRegistry(bvn)` | `GET /credit-check/cr/:bvn` | Typed request |
 | `creditBureaus.getCreditRegistryLegacy(bvn)` | `GET /creditbureaus/cr/:bvn` | Alias of `getCreditRegistry` |
 | `creditBureaus.getCrc(bvn)` | `GET /credit-check/crc/:bvn` | Typed request |
@@ -43,11 +43,11 @@ This matrix covers SDK version 0.1.0. The dynamic routes were checked against th
 | `decisioning.score(input)` | `POST /decisioning/scoring` | Pass-through |
 | `profile.getWallet()` | `GET /profile/wallet` | Typed request |
 | `profile.listPricing()` | `GET /profile/pricing` | Typed request |
-| `profile.listAudit({ page?, limit? })` | `GET /profile/audit` | Typed request; paginated |
+| `profile.listAudit({ page?, limit? })` | `GET /profile/audit` | Typed request, paginated |
 | `bankStatements.listBanks()` | `GET /bank-statements/mbs/banks` | Typed request |
 | `bankStatements.requestStatement(input)` | `POST /bank-statements/mbs/request` | Typed request |
 | `bankStatements.getStatement(input)` | `POST /bank-statements/mbs/statement` | Typed request |
-| `statementAnalysis.submit(input)` | `POST /statement-analysis` (JSON or multipart) | Typed request; HTTP 202 |
+| `statementAnalysis.submit(input)` | `POST /statement-analysis` (JSON or multipart) | Typed request, HTTP 202 |
 | `statementAnalysis.get(analysisId)` | `GET /statement-analysis/:analysis_id` | Typed request |
 | `sms.listEntityAccounts(identifier)` | `GET /oraculi/sms/entities/:identifier/accounts` | Typed request |
 | `sms.listAccountTransactions(accountUuid)` | `GET /oraculi/sms/accounts/:account_uuid/transactions` | Typed request |
@@ -55,21 +55,21 @@ This matrix covers SDK version 0.1.0. The dynamic routes were checked against th
 | `sms.listSessionTransactions(sessionId)` | `GET /oraculi/sms/:session_id/transactions` | Alias (legacy session route) |
 | `sms.listSessionAccountTransactions(sessionId, sender, accountNumber)` | `GET /oraculi/sms/:session_id/accounts/:sender/:account_number/transactions` | Alias (legacy session route) |
 | `directDebit.lookupBalance(input)` | `POST /direct-debit/banks/balance-lookup` | Pass-through |
-| `data.fetch(path, query?)` | `GET /data/<global path>` | Typed envelope, paths, filters and sort columns; paginated (see below) |
+| `data.fetch(path, query?)` | `GET /data/<global path>` | Typed envelope, paths, filters and sort columns, paginated (see below) |
 | `data.listOptions()` | `GET /data/options` | Typed rows (`name`, `description`, `path`) |
-| `data.fetchCustom(path, query?)` | `GET /data/<organisation-specific path>` | Typed envelope; untyped path and filters |
+| `data.fetchCustom(path, query?)` | `GET /data/<organization path>` | Typed envelope, untyped path and filters |
 
 ## Dynamic operations
 
-The **Webhook** column marks routes that can trigger a webhook when your app has a webhook URL configured. The webhook is sent even when the write fails.
+The Webhook column marks routes that send a webhook if your app has a webhook URL. Adjutor sends the webhook even if the write fails.
 
 | SDK method | Route | Status | Webhook |
 | --- | --- | --- | --- |
-| `customers.list()` | `GET /customers` | Dynamic, typed (`{ users }`); first page only, no page info | |
+| `customers.list()` | `GET /customers` | Dynamic, typed (`{ users }`), first page only, no page info | |
 | `customers.get(id)` | `GET /customers/:id` | Dynamic, typed (`{ user }` with kin, guarantors and virtual accounts) | |
 | `customers.create(input)` | `POST /customers` | Dynamic, typed (`{ user }`) | ✓ |
 | `customers.getOrCreate(input)` | `POST /customers/get-or-create` | Dynamic, typed request | ✓ |
-| `customers.onboard(input)` | `POST /onboard/customer` | Dynamic, typed request; extra fields are allowed | |
+| `customers.onboard(input)` | `POST /onboard/customer` | Dynamic, typed request, extra fields allowed | |
 | `customers.update(id, input)` | `PATCH /customers/:id` | Dynamic, typed (`{ user }`) | ✓ |
 | `customers.activate(id)` | `PUT /customers/:id/activate` | Dynamic, typed (`data` is `null`) | ✓ |
 | `customers.listBankAccounts(id)` | `GET /customers/:id/bank-accounts` | Dynamic, typed (`{ banks }`) | |
@@ -80,7 +80,7 @@ The **Webhook** column marks routes that can trigger a webhook when your app has
 | `customers.deleteCard(id, cardId)` | `DELETE /customers/:id/cards/:cardId` | Dynamic | ✓ |
 | `customers.listLogs(id)` | `GET /customers/:id/logs` | Dynamic | |
 | `wallets.listForCustomer(id)` | `GET /customers/:id/wallets` | Dynamic, typed (`{ wallets }`) | |
-| `wallets.listTransactions(id, walletId, { page?, limit?, since? })` | `GET /customers/:id/wallets/:walletId/transactions` | Dynamic, typed (`{ transactions, page_info }`). It is the only dynamic route that forwards query values, and it returns all of the customer's transactions, not just this wallet's. | |
+| `wallets.listTransactions(id, walletId, { page?, limit?, since? })` | `GET /customers/:id/wallets/:walletId/transactions` | Dynamic, typed (`{ transactions, page_info }`). The only dynamic route that forwards query values. Returns all of the customer's transactions, for any wallet ID. | |
 | `loans.listProducts()` | `GET /loan-products` | Dynamic | |
 | `loans.listProductsLegacy()` | `GET /loans/products` | Dynamic, alias of `listProducts` | |
 | `loans.scoreCustomer(input)` | `POST /customers/loans/score` | Dynamic, typed request | ✓ |
@@ -105,13 +105,13 @@ The **Webhook** column marks routes that can trigger a webhook when your app has
 
 | Route | Reason |
 | --- | --- |
-| `POST /loans/initialize`, `POST /payments/initialize` | They return HTTP 410 (removed). |
-| `POST /customers/:id/wallets/:walletId/transactions` (wallet transfer) | Held back: the route sends the customer ID where the upstream path expects a wallet ID (`/admin/wallets/{{params.id}}/transactions`). |
-| Other global Notitia definitions (`/lenders*`, `/gpt-*`, `/merchants`, `/ntb`, `/essential-finance-ippis`, `/loans/gamma-transactions`) | Internal or partner-specific. They are not part of the public catalogue. |
+| `POST /loans/initialize`, `POST /payments/initialize` | They return HTTP 410. |
+| `POST /customers/:id/wallets/:walletId/transactions` (wallet transfer) | The route sends the customer ID where the upstream path expects a wallet ID (`/admin/wallets/{{params.id}}/transactions`). |
+| Other global Notitia definitions (`/lenders*`, `/gpt-*`, `/merchants`, `/ntb`, `/essential-finance-ippis`, `/loans/gamma-transactions`) | Internal or for one partner. They are not public. |
 
 ## Notitia data paths (`data.fetch`)
 
-These are the global data definitions exposed through `data.fetch`. Adjutor always restricts the rows to your organisation, so `org_id` is not a filter you pass.
+`data.fetch` accepts these global data paths. Adjutor returns only the rows of your organization, so `org_id` is not a filter.
 
 | Path | Filters | Sort (`orderby`) |
 | --- | --- | --- |
@@ -131,4 +131,4 @@ These are the global data definitions exposed through `data.fetch`. Adjutor alwa
 | `/users` | `created_on`, `age`, `phone_number`, `modified_on` | `created_on`, `bvn` |
 | `/wallets` | `created_on`, `account_balance`, `modified_on` | `created_on` |
 
-Definitions published to a single organisation, such as `/remita/loan-products`, go through `data.fetchCustom` instead.
+For paths that exist only for one organization, such as `/remita/loan-products`, use `data.fetchCustom`.

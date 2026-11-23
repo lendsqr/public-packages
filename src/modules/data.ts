@@ -4,8 +4,8 @@ import type { AdjutorResponse, Query, QueryValue, RequestOptions } from '../type
 import { Module } from './module';
 
 /**
- * Global Notitia data definitions, available to every organisation and scoped to
- * your organisation by Adjutor. `filters` are the columns you can filter on
+ * Global Notitia data definitions, available to every organization and scoped to
+ * your organization by Adjutor. `filters` are the columns you can filter on
  * (equality, or by date with `YYYY-MM-DD`); `sort` are the columns `orderby` accepts.
  */
 export interface DataDefinitions {
@@ -46,7 +46,7 @@ export type DataQuery<P extends DataPath> = PageQuery & {
   orderby?: DataDefinitions[P]['sort'];
 } & Partial<Record<DataDefinitions[P]['filters'], string | number>>;
 
-/** Query for a definition the SDK has no catalogue entry for. */
+/** Query for a definition the SDK has no catalog entry for. */
 export interface CustomDataQuery extends PageQuery {
   orderby?: string;
   [filter: string]: QueryValue;
@@ -82,13 +82,13 @@ export class DataModule extends Module {
     return this.#get(definitionPath, query, options);
   }
 
-  /** `GET /data/options`: the global definitions published to every organisation. */
+  /** `GET /data/options`: the global definitions published to every organization. */
   listOptions(query: DataQuery<'/options'> = {}, options?: RequestOptions) {
     return this.fetch<'/options', DataOption>('/options', query, options);
   }
 
   /**
-   * `GET /data/<path>` for a definition published only to your organisation.
+   * `GET /data/<path>` for a definition published only to your organization.
    * Ask Lendsqr for the path, filters and sort columns.
    */
   fetchCustom<TRow = Record<string, unknown>>(

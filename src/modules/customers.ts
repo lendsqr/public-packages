@@ -62,6 +62,11 @@ export interface OnboardCustomerInput {
   dob: string;
   address: string;
   middle_name?: string | null;
+  /** Required by Pecunia when the BVN lookup does not return a gender, for example `Male` or `Female`. */
+  gender?: string;
+  /** Customer transaction PIN. Required when the organization's onboarding rules ask for it. */
+  pin?: string;
+  /** Optional in the API, but the organization's onboarding rules can require it. */
   bvn?: string;
   id_number?: string;
   bvn_phone_number?: string;

@@ -1,15 +1,8 @@
 # @lendsqr/adjutor-sdk
 
-The official TypeScript and JavaScript client for the Lendsqr Adjutor API.
+TypeScript and JavaScript client for the Lendsqr Adjutor API.
 
-The SDK sends the same HTTP requests you would send yourself. It doesn't replace the REST API. It takes care of:
-
-- the bearer API key
-- request and trace IDs
-- timeouts and cancellation
-- error handling
-
-Response bodies come back exactly as Adjutor sent them.
+The SDK sends the same HTTP requests as the REST API. It adds the API key, request IDs, timeouts and typed errors. It returns response bodies unchanged.
 
 ```ts
 import { AdjutorClient } from '@lendsqr/adjutor-sdk';
@@ -22,110 +15,105 @@ console.log(body.data);
 
 ## Installation
 
-```bash
-npm install @lendsqr/adjutor-sdk
-```
-
-The package is published to GitHub Packages under the `@lendsqr` scope. Add this line to your project's `.npmrc`:
+The package is on GitHub Packages. Add the `@lendsqr` scope to your project's `.npmrc`:
 
 ```
 @lendsqr:registry=https://npm.pkg.github.com
 ```
 
-**Requirements**
+Then install it:
 
-- Node.js 20 or later, or any runtime with global `fetch`, `FormData` and `crypto.randomUUID`.
-- TypeScript 5.0 or later, if you use TypeScript.
-- Both `import` (ESM) and `require` (CommonJS) work, and type declarations are included for each.
+```bash
+npm install @lendsqr/adjutor-sdk
+```
 
-The SDK has no runtime dependencies.
+Requirements:
 
-> Your API secret key authorizes billable calls against your organisation's wallet. Use the SDK on a server only. Never use it in browser or mobile code.
+- Node.js 20 or later, or another runtime with global `fetch`, `FormData` and `crypto.randomUUID`
+- For TypeScript projects, TypeScript 5.0 or later
+
+The package has ESM and CommonJS builds, each with type declarations. It has no runtime dependencies.
+
+Use the SDK on a server only. Your secret key authorizes billed calls against your organization's wallet, so do not put it in browser or mobile code.
 
 ## Configuration
 
 ```ts
 const adjutor = new AdjutorClient({
-  apiKey: process.env.ADJUTOR_SECRET_KEY!, // required
+  apiKey: process.env.ADJUTOR_SECRET_KEY!,  // required
   baseUrl: 'https://adjutor.lendsqr.com/v2', // default
-  timeoutMs: 30_000,                         // default; covers the whole request
+  timeoutMs: 30_000,                         // default, for the whole request
   headers: { 'X-App-Version': '1.4.0' },     // sent on every call
   requestIdProvider: () => myTraceId(),      // default: crypto.randomUUID()
-  fetch: customFetch,                        // e.g. to route through a proxy
-  onDiagnostic: event => logger.debug(event) // opt-in, redacted; see Diagnostics
+  fetch: customFetch,                        // for example, to use a proxy
+  onDiagnostic: event => logger.debug(event) // optional, see Diagnostics
 });
 ```
 
 The constructor throws `AdjutorConfigError` in these cases:
 
-- The key is missing, or contains characters that aren't allowed in an HTTP header.
-- `baseUrl` isn't an http(s) URL, or includes a query, hash or credentials.
-- `timeoutMs` isn't between 1 and 2,147,483,647 ms.
+- The key is missing, or it has characters that are not valid in an HTTP header.
+- `baseUrl` is not an http or https URL, or it has a query, a hash or credentials.
+- `timeoutMs` is not between 1 and 2,147,483,647.
 
-The API key is kept in a true private field, so logging or serialising the client never reveals it.
+The client keeps the key in a private field. Logging or serializing the client does not show it.
 
-An ID or data path that is empty, `.` or `..` throws `AdjutorError` before anything is sent. Every other value is URL-encoded, so a caller-supplied ID can't redirect a call to a different endpoint.
+The SDK URL-encodes every ID that goes into a path. If an ID is empty, `.` or `..`, the call fails with `AdjutorError` before the SDK sends anything.
 
-If your Adjutor app isn't live yet, Adjutor answers most calls with stored mock responses instead of calling providers. Don't build against mock responses:
-
-- They don't follow the SDK's response types. If no mock exists for a route, the response is `{}` with HTTP 200.
-- They skip the upstream request validation, so a body that succeeds in test mode can still fail with 400 once you're live.
-- `data.*` calls aren't mocked. They always return real data.
-
-## Making calls
-
-Methods are grouped by product area:
+## Modules
 
 | Module | Covers |
 | --- | --- |
-| `system` | API health |
+| `system` | API status |
 | `reference` | Banks, states, LGAs |
-| `verification` | Bank accounts, BVN (including consent and OTP flows), NIN, selfie match, Karma, ecosystem |
+| `verification` | Bank accounts, BVN (with consent and OTP), NIN, selfie match, Karma, ecosystem |
 | `creditBureaus` | Credit Registry, CRC, FirstCentral |
 | `decisioning` | Decision models and scoring |
-| `profile` | Your Adjutor wallet, pricing, audit log |
-| `bankStatements` | My Bank Statement (MBS) request and retrieval |
-| `statementAnalysis` | Statement upload and analysis results |
+| `profile` | Adjutor wallet, pricing, audit log |
+| `bankStatements` | My Bank Statement (MBS) requests |
+| `statementAnalysis` | Statement upload and analysis |
 | `sms` | SMS-derived accounts and transactions |
-| `data` | Notitia data definitions (`/data/*`) |
-| `customers` | Customers, their bank accounts, cards and logs |
+| `data` | Notitia data (`/data/*`) |
+| `customers` | Customers, bank accounts, cards, logs |
 | `wallets` | Customer wallets and wallet transactions |
 | `loans` | Products, scoring, offers, booking, approval, repayment, termination |
 | `directDebit` | Mandates, debits, mandate banks, balance lookup |
 
-[docs/support-matrix.md](docs/support-matrix.md) lists every method next to the REST route it calls.
+[docs/support-matrix.md](docs/support-matrix.md) lists each method with the route it calls.
 
-Every method resolves to the full response:
+## Responses
+
+Each method returns the full response:
 
 ```ts
 const res = await adjutor.verification.getBvn('22212345678');
 
-res.body;      // the unchanged JSON body: { status, message, data, meta? }
+res.body;      // the JSON body: { status, message, data, meta? }
 res.status;    // 200
-res.headers;   // all response headers, lower-cased
+res.headers;   // response headers, with lower-case names
 res.requestId; // X-Request-ID
 res.traceId;   // X-Trace-ID
-res.rateLimit; // { limit, remaining, reset, retryAfter } when Adjutor sends them
+res.rateLimit; // { limit, remaining, reset, retryAfter }, when Adjutor sends them
 ```
 
-Most operations return the standard Adjutor envelope, typed as `AdjutorEnvelope<TData>`. Billable static routes (verification, bureaus and so on) also carry `meta.cost` and `meta.currency` for live apps.
+Most bodies use the standard Adjutor envelope, `AdjutorEnvelope<TData>`. Billed calls on static routes also have `meta.cost` and `meta.currency`.
 
-Where Adjutor applies a configured response schema, `data` is typed field by field. Every field is optional, because Adjutor omits any field the upstream didn't return. That covers customers, bank accounts, cards, wallets, wallet transactions and a single customer loan. Everywhere else, `data` is typed `unknown`. Provider payloads vary by provider and by your organisation's configuration, and the SDK won't promise fields that Adjutor doesn't guarantee. Narrow `data` yourself, or validate it with your own schema.
+`data` has field types for customers, bank accounts, cards, wallets, wallet transactions and a single loan. These are the routes where Adjutor applies a response schema. All fields are optional, because Adjutor leaves out fields that the upstream did not return. On other routes, `data` is `unknown`, because the shape depends on the provider and on your organization's configuration.
 
-`data.fetch` is the exception, because Notitia uses a different envelope: `{ success, data: rows[], meta: { page, limit, total, total_pages } }`.
+`data.fetch` uses the Notitia envelope: `{ success, data, meta: { page, limit, total, total_pages } }`.
 
-Request bodies are typed from Adjutor's own validation, using the same snake_case field names as the REST API. Adjutor rejects unknown fields on most endpoints, so the types reject them too.
+Request bodies use the same snake_case field names as the REST API. The types come from Adjutor's request validation.
 
 ## Errors
 
-Every error the SDK throws extends `AdjutorError`. `instanceof` also works across the ESM and CommonJS builds, for example when a CommonJS dependency throws and your ESM code catches.
+All errors extend `AdjutorError`. `instanceof` works across the ESM and CommonJS builds.
 
-| Error | When | Key fields |
+| Error | Thrown when | Fields |
 | --- | --- | --- |
-| `AdjutorApiError` | Adjutor answered with a non-2xx status | `status`, `body` (unchanged), `headers`, `requestId`, `traceId`, `rateLimit`, `method`, `path` |
-| `AdjutorRateLimitError` | HTTP 429 (a subclass of `AdjutorApiError`) | `rateLimit.retryAfter` (seconds) |
-| `AdjutorTransportError` | No response was received | `reason` (`'network'`, `'timeout'` or `'aborted'`), `requestId`, `cause` |
-| `AdjutorConfigError` | Invalid client options or per-call `timeoutMs` | |
+| `AdjutorApiError` | Adjutor returns a status outside 2xx | `status`, `body`, `headers`, `requestId`, `traceId`, `rateLimit`, `method`, `path` |
+| `AdjutorRateLimitError` | Adjutor returns 429. Extends `AdjutorApiError`. | `rateLimit.retryAfter`, in seconds |
+| `AdjutorTransportError` | No response arrives | `reason` (`network`, `timeout` or `aborted`), `requestId`, `cause` |
+| `AdjutorConfigError` | A client option or a per-call `timeoutMs` is not valid | |
 
 ```ts
 import { AdjutorApiError, AdjutorRateLimitError, AdjutorTransportError } from '@lendsqr/adjutor-sdk';
@@ -136,63 +124,59 @@ try {
   if (error instanceof AdjutorRateLimitError) {
     scheduleLater(error.rateLimit.retryAfter);
   } else if (error instanceof AdjutorApiError) {
-    // Adjutor's own message and body: validation (400), auth (401/403),
-    // insufficient wallet balance, not found (404), provider failures...
     console.error(error.status, error.message, error.body, error.requestId);
   } else if (error instanceof AdjutorTransportError && error.reason === 'timeout') {
-    // The repayment may have gone through. Check before trying again.
+    // Adjutor can still complete the repayment. Look it up before you try again.
   }
 }
 ```
 
-`error.message` is Adjutor's `message` when the body has one. The SDK doesn't map statuses to business meanings. Read `error.status` and `error.body` the way you would for a raw HTTP call.
-
-Note that a "not found" result from `verification.getKarma` is HTTP 404, so it throws `AdjutorApiError` with `status === 404`.
+If the response body has a `message`, `error.message` is that value. The SDK does not interpret status codes.
 
 ## Retries, timeouts and request IDs
 
-**The SDK never retries automatically.** Many Adjutor calls are billed or move money, including verifications, bureau reports, debits, repayments and loan bookings. Repeating one can charge you twice or act twice.
+The SDK does not retry. Many Adjutor calls are billed or move money, so a repeated call can charge twice or act twice.
 
-When a call fails:
+- After a 4xx response, fix the cause, or wait for `retryAfter` on a 429.
+- After a timeout or network error on a read, you can call again.
+- After a timeout or network error on a write, Adjutor can still complete the write. Look up its state first, for example with `loans.getCustomerLoan`.
 
-- **4xx responses, including 402 and 429.** Fix the cause, or wait for `retryAfter`, then make a new call.
-- **Timeouts and network errors on reads.** It's generally safe to call again.
-- **Timeouts and network errors on writes.** The operation may have completed. Look up its state (for example, `loans.getCustomerLoan`) before calling again.
-
-**Timeouts.** Set a default with `timeoutMs`, override it per call with `{ timeoutMs }`, and cancel a call with `{ signal }`:
+Set a default timeout with `timeoutMs`. To change it for one call, pass `{ timeoutMs }`. To cancel a call, pass `{ signal }`:
 
 ```ts
 const controller = new AbortController();
 const pending = adjutor.creditBureaus.getCrc(bvn, { signal: controller.signal, timeoutMs: 60_000 });
 ```
 
-**Request IDs.** Every call sends `X-Request-ID`. Pass `{ requestId }` to use your own trace ID; otherwise the SDK generates one. Adjutor echoes it back as `X-Request-ID` and `X-Trace-ID`, and the SDK exposes both on responses and errors. Quote them to Lendsqr support.
+Each call sends `X-Request-ID`. To use your own ID, pass `{ requestId }`. Adjutor keeps only IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$` and replaces other IDs. `res.requestId` is always the ID that Adjutor used. If you report a problem to Lendsqr support, include this ID.
 
-A request ID is for tracing only. **It is not an idempotency key**: reusing one does not make a repeated write safe.
+A request ID is not an idempotency key. Sending the same ID again does not make a repeated write safe.
 
 ## Diagnostics
 
-The SDK logs nothing on its own. Pass `onDiagnostic` to receive these events:
+The SDK does not log. To receive events, pass `onDiagnostic`:
 
 - `request`: method, URL, request ID, headers
-- `response`: status and duration
-- `error`: transport failure reason and duration
+- `response`: status, duration
+- `error`: transport failure reason, duration
 
-Header names are lower-cased. Any header whose name contains `authorization`, `cookie`, `token`, `secret`, `api-key` or `password` is redacted. Events never include request or response bodies. If your hook throws, the SDK ignores the error, so a failing logger can't make a successful payment look like a failure. If you log bodies yourself, remember that they contain BVNs, phone numbers, account numbers and other personal data.
+Header names are lower case. The SDK redacts each header whose name contains `authorization`, `cookie`, `token`, `secret`, `api-key` or `password`. Events do not include request or response bodies. If the hook throws, the SDK ignores the error.
+
+Response bodies contain BVNs, phone numbers and account numbers. If you log bodies, treat the logs as personal data.
 
 ## Examples
 
-### Consent-based BVN verification (OTP)
+### BVN consent (OTP)
 
 ```ts
-// Step 1: Adjutor sends an OTP to the BVN holder's phone number or email.
+// Adjutor sends an OTP to the phone number or email linked to the BVN.
 await adjutor.verification.startBvnConsent(bvn, { contact: '08012345678' });
 
-// Step 2: submit the OTP the customer gives you. Limited to 5 attempts per 15 minutes.
+// Submit the OTP from the customer. The limit is 5 attempts in 15 minutes.
 const { body } = await adjutor.verification.completeBvnConsent(bvn, { otp });
 ```
 
-The flow for accounts linked to a BVN works the same way, using `startBvnAccountsConsent` and then `completeBvnAccountsConsent`.
+`startBvnAccountsConsent` and `completeBvnAccountsConsent` work the same way for the accounts linked to a BVN.
 
 ### Credit check and decisioning
 
@@ -200,11 +184,11 @@ The flow for accounts linked to a BVN works the same way, using `startBvnAccount
 const report = await adjutor.creditBureaus.getCreditRegistry(bvn);
 
 const { body: models } = await adjutor.decisioning.listModels();
-const { body: settings } = await adjutor.decisioning.getModelSettings(modelId); // the inputs this model expects
+const { body: settings } = await adjutor.decisioning.getModelSettings(modelId);
 const { body: decision } = await adjutor.decisioning.scoreWithModel(modelId, { bvn, amount: 50000 });
 ```
 
-### Customer management
+### Customers and loans
 
 ```ts
 const { body: created } = await adjutor.customers.create({
@@ -214,9 +198,13 @@ const { body: created } = await adjutor.customers.create({
   city: 'Yaba', address: '1 Herbert Macaulay Way'
 });
 
-await adjutor.customers.addBankAccount(customerId, { account_number: '9876543210', bank_code: '044' });
-const { body: loans } = await adjutor.loans.listForCustomer(customerId);
+const { body: booked } = await adjutor.loans.book({
+  user_id: customerId, product_id: productId,
+  requested_amount: 50000, proposed_tenor: 3, proposed_tenor_period: 'months'
+});
 ```
+
+`customers.onboard` checks your organization's onboarding rules. Depending on those rules, it can require `gender`, `photo_url`, `pin` or `bvn`. It reports one missing field per response.
 
 ### Direct debit
 
@@ -231,7 +219,7 @@ await adjutor.directDebit.debitMandate(mandateId, { amount: 25000, comments: 'De
 
 ### Notitia data
 
-`data.fetch` knows the global data paths and which filter and sort columns each one accepts. TypeScript flags a path or column that isn't in the catalogue.
+`data.fetch` knows the global data paths and the filter and sort columns of each path. TypeScript rejects other paths and columns.
 
 ```ts
 const { body } = await adjutor.data.fetch<'/loans', { id: number; amount: number }>('/loans', {
@@ -243,42 +231,35 @@ const { body } = await adjutor.data.fetch<'/loans', { id: number; amount: number
 });
 body.meta.total_pages;
 
-// Definitions published only to your organisation:
+// Definitions that exist only for your organization:
 await adjutor.data.fetchCustom('/remita/loan-products');
 ```
 
 ## Migrating from raw HTTP
 
-| Before | After |
+| Raw HTTP | SDK |
 | --- | --- |
 | `fetch(BASE + '/verification/bvn/' + bvn, { headers: { Authorization: 'Bearer ' + key } })` | `adjutor.verification.getBvn(bvn)` |
-| `await res.json()` | `res.body` (identical content) |
-| `res.status`, `res.headers.get('x-request-id')` | `res.status`, `res.requestId` |
+| `await res.json()` | `res.body` |
+| `res.headers.get('x-request-id')` | `res.requestId` |
 | `if (!res.ok) …` | `catch (e) { if (e instanceof AdjutorApiError) … }` |
-| Your own timeout or `AbortController` | `timeoutMs` and `signal` options |
+| Your own timeout | `timeoutMs` and `signal` |
 
-Paths, request bodies, response bodies and status codes don't change, so you can migrate one call at a time.
+Paths, bodies and status codes do not change, so you can move one call at a time.
 
-Legacy aliases such as `/misc/banks`, `/creditbureaus/cr/:bvn` and `/loans/products` are still available as `*Legacy` methods. These are marked `@deprecated` in favour of the canonical route.
+Legacy routes such as `/misc/banks`, `/creditbureaus/cr/:bvn` and `/loans/products` have `*Legacy` methods. These methods are deprecated.
 
 ## Known limitations
 
-- **Wallet transfer is not available.** `POST /customers/:id/wallets/:walletId/transactions` isn't exposed while its upstream contract is unverified.
-- **Removed endpoints.** `POST /loans/initialize` and `POST /payments/initialize` return HTTP 410, so they have no methods.
-- **No filtering or pagination on most dynamic lists.** Adjutor doesn't forward query parameters on the customer, loan, card, bank-account and mandate lists, so the SDK doesn't offer options that would be silently ignored. `wallets.listTransactions`, `profile.listAudit` and `data.fetch` do take paging options.
-- **Untyped response data.** Provider-backed payloads (verification, bureaus, decisioning, statements, mandates and loan writes) are typed `unknown` until their response contracts are published.
-- **Customer list.** `customers.list()` returns the first page only, with no page info.
-- **Wallet transactions.** `wallets.listTransactions()` returns all of the customer's wallet transactions, whichever wallet ID you pass. Filter on `wallet_id` yourself.
-- **Notitia catalogue.** `data.fetch` covers the global definitions listed in the support matrix. Definitions published only to your organisation go through `data.fetchCustom`. A path with no definition returns HTTP 404. A Notitia database or configuration failure also returns 404, so a 404 on a path that normally works is worth retrying later.
-- **Webhooks.** Some writes, such as creating a customer, booking or repaying a loan, or debiting a mandate, trigger webhooks if your app has a webhook URL. Adjutor sends the webhook whether or not the write succeeded, so check the event's status rather than treating every webhook as a completed write. The SDK has no webhook helpers, and makes no promises about webhook signing or delivery retries.
+- The SDK has no method for wallet transfer (`POST /customers/:id/wallets/:walletId/transactions`). The upstream route uses the customer ID as the wallet ID.
+- `POST /loans/initialize` and `POST /payments/initialize` return HTTP 410, so they have no methods.
+- Most dynamic lists do not take filter or page options, because Adjutor does not forward them. `wallets.listTransactions`, `profile.listAudit` and `data.fetch` take page options.
+- `customers.list()` returns the first page only. In production its response has no page information.
+- `wallets.listTransactions()` returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
+- A Notitia path with no definition returns 404. A Notitia database error also returns 404.
+- If your app has a webhook URL, some writes send a webhook. Adjutor sends it whether the write succeeded or failed, so check the status in the event.
+- If your app is not live, Adjutor in production returns stored mock responses. Mock responses do not follow the SDK types, and a route with no mock returns `{}`.
 
 ## Development
 
-```bash
-npm install
-npm run check          # type-check, tests, build, publint, packed-consumer checks
-npm run pack:local     # writes the installable tarball to .pack/
-npm run smoke          # live calls against a running Adjutor gateway; see TESTING.md
-```
-
-See [CHANGELOG.md](CHANGELOG.md) for release notes. The SDK follows [semantic versioning](https://semver.org): removing or renaming a method, or narrowing a type, is a major change.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Release notes are in [CHANGELOG.md](CHANGELOG.md). The package follows [semantic versioning](https://semver.org).
