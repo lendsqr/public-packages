@@ -23,69 +23,56 @@ export interface SelfieInput {
   image: string;
 }
 
-/**
- * BVN arguments must be 11 digits starting with `2`; NIN arguments 11 digits.
- * Adjutor validates them and answers 400 otherwise.
- */
+/** A BVN is 11 digits that start with `2`. A NIN is 11 digits. Adjutor answers 400 otherwise. */
 export class VerificationModule extends Module {
-  /** `POST /verification/bankaccount`: resolve an account name. */
+  /** Resolve an account name. */
   resolveBankAccount(input: BankAccountInput, options?: RequestOptions) {
     return this.send('POST', '/verification/bankaccount', { body: input }, options);
   }
 
-  /** `POST /verification/bankaccount/bvn`: resolve an account and its linked BVN. */
+  /** Resolve an account and its linked BVN. */
   resolveBankAccountWithBvn(input: BankAccountInput, options?: RequestOptions) {
     return this.send('POST', '/verification/bankaccount/bvn', { body: input }, options);
   }
 
-  /** `GET /verification/bvn/:bvn` */
   getBvn(bvn: string, options?: RequestOptions) {
     return this.send('GET', path`/verification/bvn/${bvn}`, {}, options);
   }
 
-  /** `POST /verification/bvn/:bvn`: step 1 of consent-based BVN verification (sends an OTP). */
+  /** Step 1: sends an OTP to the BVN holder. */
   startBvnConsent(bvn: string, input: ConsentStartInput, options?: RequestOptions) {
     return this.send('POST', path`/verification/bvn/${bvn}`, { body: input }, options);
   }
 
-  /**
-   * `PUT /verification/bvn/:bvn`: step 2, submit the OTP. Limited to 5 attempts per 15 minutes;
-   * `rateLimit` on this response reports that OTP limit, not your organization's limit.
-   */
+  /** Step 2: submit the OTP. `rateLimit` here is the OTP limit of 5 attempts in 15 minutes. */
   completeBvnConsent(bvn: string, input: ConsentCompleteInput, options?: RequestOptions) {
     return this.send('PUT', path`/verification/bvn/${bvn}`, { body: input }, options);
   }
 
-  /** `POST /verification/bvn/:bvn/accounts`: step 1 of the consent flow for accounts linked to a BVN. */
+  /** Step 1: sends an OTP to the BVN holder. */
   startBvnAccountsConsent(bvn: string, input: ConsentStartInput, options?: RequestOptions) {
     return this.send('POST', path`/verification/bvn/${bvn}/accounts`, { body: input }, options);
   }
 
-  /** `PUT /verification/bvn/:bvn/accounts`: step 2, submit the OTP. Limited to 5 attempts per 15 minutes. */
+  /** Step 2: submit the OTP. The limit is 5 attempts in 15 minutes. */
   completeBvnAccountsConsent(bvn: string, input: ConsentCompleteInput, options?: RequestOptions) {
     return this.send('PUT', path`/verification/bvn/${bvn}/accounts`, { body: input }, options);
   }
 
-  /** `POST /verification/bvn/:bvn/selfies`: compare a selfie with the BVN photo. */
+  /** Compare a selfie with the BVN photo. */
   compareBvnSelfie(bvn: string, input: SelfieInput, options?: RequestOptions) {
     return this.send('POST', path`/verification/bvn/${bvn}/selfies`, { body: input }, options);
   }
 
-  /** `GET /verification/nin/:nin` */
   getNin(nin: string, options?: RequestOptions) {
     return this.send('GET', path`/verification/nin/${nin}`, {}, options);
   }
 
-  /** `GET /verification/ecosystem/:bvn` */
   getEcosystem(bvn: string, options?: RequestOptions) {
     return this.send('GET', path`/verification/ecosystem/${bvn}`, {}, options);
   }
 
-  /**
-   * `GET /verification/karma/:identity`: Karma blacklist lookup by BVN, phone, email or account.
-   * "Not on Karma" is an HTTP 404, so it throws `AdjutorApiError` with `status === 404`. Its
-   * body still has `status: "success"`, so branch on `error.status`, not on the body.
-   */
+  /** "Not on Karma" throws `AdjutorApiError` with status 404, but its body says `success`. */
   getKarma(identity: string, options?: RequestOptions) {
     return this.send('GET', path`/verification/karma/${identity}`, {}, options);
   }

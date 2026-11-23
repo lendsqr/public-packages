@@ -27,14 +27,12 @@ const customer = {
 };
 
 const operations: Operation[] = [
-  // system and reference data
   { name: 'system.getStatus', call: c => c.system.getStatus(), method: 'GET', path: '/status' },
   { name: 'reference.listBanks', call: c => c.reference.listBanks(), method: 'GET', path: '/banks' },
   { name: 'reference.listBanksLegacy', call: c => c.reference.listBanksLegacy(), method: 'GET', path: '/misc/banks' },
   { name: 'reference.listStates', call: c => c.reference.listStates({ country: 'NGA' }), method: 'GET', path: '/states', query: { country: 'NGA' } },
   { name: 'reference.listLgas', call: c => c.reference.listLgas(25), method: 'GET', path: '/states/25/lgas' },
 
-  // verification
   { name: 'verification.resolveBankAccount', call: c => c.verification.resolveBankAccount(bankAccount), method: 'POST', path: '/verification/bankaccount', body: bankAccount },
   { name: 'verification.resolveBankAccountWithBvn', call: c => c.verification.resolveBankAccountWithBvn(bankAccount), method: 'POST', path: '/verification/bankaccount/bvn', body: bankAccount },
   { name: 'verification.getBvn', call: c => c.verification.getBvn(BVN), method: 'GET', path: `/verification/bvn/${BVN}` },
@@ -47,25 +45,21 @@ const operations: Operation[] = [
   { name: 'verification.getEcosystem', call: c => c.verification.getEcosystem(BVN), method: 'GET', path: `/verification/ecosystem/${BVN}` },
   { name: 'verification.getKarma', call: c => c.verification.getKarma('ada@example.com'), method: 'GET', path: '/verification/karma/ada%40example.com' },
 
-  // credit bureaus
   { name: 'creditBureaus.getCreditRegistry', call: c => c.creditBureaus.getCreditRegistry(BVN), method: 'GET', path: `/credit-check/cr/${BVN}` },
   { name: 'creditBureaus.getCreditRegistryLegacy', call: c => c.creditBureaus.getCreditRegistryLegacy(BVN), method: 'GET', path: `/creditbureaus/cr/${BVN}` },
   { name: 'creditBureaus.getCrc', call: c => c.creditBureaus.getCrc(BVN), method: 'GET', path: `/credit-check/crc/${BVN}` },
   { name: 'creditBureaus.getCrcLegacy', call: c => c.creditBureaus.getCrcLegacy(BVN), method: 'GET', path: `/creditbureaus/crc/${BVN}` },
   { name: 'creditBureaus.getFirstCentral', call: c => c.creditBureaus.getFirstCentral(BVN), method: 'GET', path: `/creditbureaus/firstcentral/${BVN}` },
 
-  // decisioning
   { name: 'decisioning.listModels', call: c => c.decisioning.listModels(), method: 'GET', path: '/decisioning/models' },
   { name: 'decisioning.getModelSettings', call: c => c.decisioning.getModelSettings(7), method: 'GET', path: '/decisioning/models/7/settings' },
   { name: 'decisioning.scoreWithModel', call: c => c.decisioning.scoreWithModel(7, { bvn: BVN, amount: 5000 }), method: 'POST', path: '/decisioning/models/7', body: { bvn: BVN, amount: 5000 } },
   { name: 'decisioning.score', call: c => c.decisioning.score({ bvn: BVN }), method: 'POST', path: '/decisioning/scoring', body: { bvn: BVN } },
 
-  // profile
   { name: 'profile.getWallet', call: c => c.profile.getWallet(), method: 'GET', path: '/profile/wallet' },
   { name: 'profile.listPricing', call: c => c.profile.listPricing(), method: 'GET', path: '/profile/pricing' },
   { name: 'profile.listAudit', call: c => c.profile.listAudit({ page: 2, limit: 50 }), method: 'GET', path: '/profile/audit', query: { page: '2', limit: '50' } },
 
-  // bank statements and statement analysis
   { name: 'bankStatements.listBanks', call: c => c.bankStatements.listBanks(), method: 'GET', path: '/bank-statements/mbs/banks' },
   {
     name: 'bankStatements.requestStatement',
@@ -90,19 +84,16 @@ const operations: Operation[] = [
   },
   { name: 'statementAnalysis.get', call: c => c.statementAnalysis.get('an_123'), method: 'GET', path: '/statement-analysis/an_123' },
 
-  // SMS
   { name: 'sms.listEntityAccounts', call: c => c.sms.listEntityAccounts('ent-1'), method: 'GET', path: '/oraculi/sms/entities/ent-1/accounts' },
   { name: 'sms.listAccountTransactions', call: c => c.sms.listAccountTransactions('acc-uuid'), method: 'GET', path: '/oraculi/sms/accounts/acc-uuid/transactions' },
   { name: 'sms.listSessionAccounts', call: c => c.sms.listSessionAccounts('s1'), method: 'GET', path: '/oraculi/sms/s1/accounts' },
   { name: 'sms.listSessionTransactions', call: c => c.sms.listSessionTransactions('s1'), method: 'GET', path: '/oraculi/sms/s1/transactions' },
   { name: 'sms.listSessionAccountTransactions', call: c => c.sms.listSessionAccountTransactions('s1', 'GTBank', '0123456789'), method: 'GET', path: '/oraculi/sms/s1/accounts/GTBank/0123456789/transactions' },
 
-  // Notitia data
   { name: 'data.fetch', call: c => c.data.fetch('/loans', { page: 2, limit: 10, status: 'active', orderby: 'created_on' }), method: 'GET', path: '/data/loans', query: { page: '2', limit: '10', status: 'active', orderby: 'created_on' } },
   { name: 'data.listOptions', call: c => c.data.listOptions(), method: 'GET', path: '/data/options' },
   { name: 'data.fetchCustom', call: c => c.data.fetchCustom('/remita/loan-products', { page: 1 }), method: 'GET', path: '/data/remita/loan-products', query: { page: '1' } },
 
-  // customers (dynamic)
   { name: 'customers.list', call: c => c.customers.list(), method: 'GET', path: '/customers' },
   { name: 'customers.get', call: c => c.customers.get(10), method: 'GET', path: '/customers/10' },
   { name: 'customers.create', call: c => c.customers.create(customer), method: 'POST', path: '/customers', body: customer },
@@ -124,11 +115,9 @@ const operations: Operation[] = [
   { name: 'customers.deleteCard', call: c => c.customers.deleteCard(10, 3), method: 'DELETE', path: '/customers/10/cards/3' },
   { name: 'customers.listLogs', call: c => c.customers.listLogs(10), method: 'GET', path: '/customers/10/logs' },
 
-  // wallets (dynamic)
   { name: 'wallets.listForCustomer', call: c => c.wallets.listForCustomer(10), method: 'GET', path: '/customers/10/wallets' },
   { name: 'wallets.listTransactions', call: c => c.wallets.listTransactions(10, 'w-1', { page: 2, limit: 20, since: '2026-11-01' }), method: 'GET', path: '/customers/10/wallets/w-1/transactions', query: { page: '2', limit: '20', since: '2026-11-01' } },
 
-  // loans (dynamic)
   { name: 'loans.listProducts', call: c => c.loans.listProducts(), method: 'GET', path: '/loan-products' },
   { name: 'loans.listProductsLegacy', call: c => c.loans.listProductsLegacy(), method: 'GET', path: '/loans/products' },
   {
@@ -160,7 +149,6 @@ const operations: Operation[] = [
   },
   { name: 'loans.terminate', call: c => c.loans.terminate(77, { reason: 'Duplicate booking' }), method: 'POST', path: '/loans/77/terminate', body: { reason: 'Duplicate booking' } },
 
-  // direct debit
   { name: 'directDebit.lookupBalance', call: c => c.directDebit.lookupBalance({ mandate_id: 5 }), method: 'POST', path: '/direct-debit/banks/balance-lookup', body: { mandate_id: 5 } },
   { name: 'directDebit.listMandateBanks', call: c => c.directDebit.listMandateBanks(), method: 'GET', path: '/direct-debit-mandates/banks' },
   {

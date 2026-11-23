@@ -7,7 +7,7 @@ export interface StatusBody {
 }
 
 export class SystemModule extends Module {
-  /** `GET /status`: health of Adjutor's upstream providers. */
+  /** Health of Adjutor's upstream providers. */
   getStatus(options?: RequestOptions): Promise<AdjutorResponse<StatusBody>> {
     return this.transport.request<StatusBody>({ method: 'GET', path: '/status' }, options);
   }

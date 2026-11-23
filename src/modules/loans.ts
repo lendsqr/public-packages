@@ -136,78 +136,57 @@ export interface ReverseRepaymentInput {
   token?: string;
 }
 
-/**
- * Loan offer inputs depend on the product's scoring configuration; the SDK
- * passes them through unchanged.
- */
 export type LoanOffersInput = Record<string, unknown>;
 
-/** Loans. List endpoints take no filter or pagination options, because Adjutor does not forward them. */
 export class LoansModule extends Module {
-  /** `GET /loan-products` */
   listProducts(options?: RequestOptions) {
     return this.send('GET', '/loan-products', {}, options);
   }
 
-  /**
-   * `GET /loans/products`, an alias of `GET /loan-products`.
-   * @deprecated Use `listProducts()`.
-   */
+  /** @deprecated Use `listProducts()`. */
   listProductsLegacy(options?: RequestOptions) {
     return this.send('GET', '/loans/products', {}, options);
   }
 
-  /** `POST /customers/loans/score` */
   scoreCustomer(input: ScoreCustomerInput, options?: RequestOptions) {
     return this.send('POST', '/customers/loans/score', { body: input }, options);
   }
 
-  /** `POST /customers/loan-offers` */
   getOffers(input: LoanOffersInput, options?: RequestOptions) {
     return this.send('POST', '/customers/loan-offers', { body: input }, options);
   }
 
-  /** `POST /customers/loans-request`: accept an offer with its loan token. */
+  /** Accept an offer with its loan token. */
   request(input: RequestLoanInput, options?: RequestOptions) {
     return this.send('POST', '/customers/loans-request', { body: input }, options);
   }
 
-  /** `POST /customers/loans` */
   book(input: BookLoanInput, options?: RequestOptions) {
     return this.send('POST', '/customers/loans', { body: input }, options);
   }
 
-  /**
-   * `GET /customers/loans/:id`, including schedules, fees, transactions and verifications.
-   * If `loanId` matches a failed or abandoned loan request instead of a loan, Adjutor returns
-   * only the request's overlapping fields (no `status_id`, `loan_amount` and so on). That is
-   * why every `LoanRecord` field is optional.
-   */
+  /** For a failed or abandoned loan request, Adjutor returns only the fields it shares with a loan. */
   getCustomerLoan(loanId: Id, options?: RequestOptions) {
     return this.send<LoanRecord>('GET', path`/customers/loans/${loanId}`, {}, options);
   }
 
-  /** `GET /customers/:id/loans` */
   listForCustomer(customerId: Id, options?: RequestOptions) {
     return this.send('GET', path`/customers/${customerId}/loans`, {}, options);
   }
 
-  /** `PUT /customers/loans/:id` */
   approve(loanId: Id, input: ApproveLoanInput = {}, options?: RequestOptions) {
     return this.send('PUT', path`/customers/loans/${loanId}`, { body: input }, options);
   }
 
-  /** `POST /customers/loans/:id/repay` */
   repay(loanId: Id, input: RepayLoanInput, options?: RequestOptions) {
     return this.send('POST', path`/customers/loans/${loanId}/repay`, { body: input }, options);
   }
 
-  /** `POST /loans/:loan_id/repayments/:transaction_id/reverse` */
   reverseRepayment(loanId: Id, transactionId: Id, input: ReverseRepaymentInput, options?: RequestOptions) {
     return this.send('POST', path`/loans/${loanId}/repayments/${transactionId}/reverse`, { body: input }, options);
   }
 
-  /** `POST /loans/:id/terminate`. Adjutor sets the terminated status itself. */
+  /** Adjutor sets the terminated status itself. */
   terminate(loanId: Id, input: TerminateLoanInput, options?: RequestOptions) {
     return this.send('POST', path`/loans/${loanId}/terminate`, { body: input }, options);
   }

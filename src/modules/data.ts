@@ -3,11 +3,7 @@ import { joinPath } from '../transport';
 import type { AdjutorResponse, Query, QueryValue, RequestOptions } from '../types';
 import { Module } from './module';
 
-/**
- * Global Notitia data definitions, available to every organization and scoped to
- * your organization by Adjutor. `filters` are the columns you can filter on
- * (equality, or by date with `YYYY-MM-DD`); `sort` are the columns `orderby` accepts.
- */
+/** `filters` match by equality, or by `YYYY-MM-DD` for dates. `sort` lists the columns that `orderby` accepts. */
 export interface DataDefinitions {
   '/analytics/loans': { filters: 'month'; sort: 'month' };
   '/bank-accounts': {
@@ -46,7 +42,6 @@ export type DataQuery<P extends DataPath> = PageQuery & {
   orderby?: DataDefinitions[P]['sort'];
 } & Partial<Record<DataDefinitions[P]['filters'], string | number>>;
 
-/** Query for a definition the SDK has no catalog entry for. */
 export interface CustomDataQuery extends PageQuery {
   orderby?: string;
   [filter: string]: QueryValue;
@@ -65,15 +60,8 @@ export interface DataOption {
   path: string;
 }
 
-/**
- * Notitia data under `GET /data/*`. Rows are untyped because each definition selects
- * its own columns; pass `TRow` if you know them.
- */
 export class DataModule extends Module {
-  /**
-   * `GET /data/<path>` for a global definition. To type rows, pass the path first:
-   * `fetch<'/loans', LoanRow>('/loans', …)`. A path with no definition throws `AdjutorApiError` (404).
-   */
+  /** To type rows, pass the path first: `fetch<'/loans', LoanRow>('/loans', …)`. */
   fetch<P extends DataPath, TRow = Record<string, unknown>>(
     definitionPath: P,
     query: DataQuery<P> = {},
@@ -82,15 +70,11 @@ export class DataModule extends Module {
     return this.#get(definitionPath, query, options);
   }
 
-  /** `GET /data/options`: the global definitions published to every organization. */
   listOptions(query: DataQuery<'/options'> = {}, options?: RequestOptions) {
     return this.fetch<'/options', DataOption>('/options', query, options);
   }
 
-  /**
-   * `GET /data/<path>` for a definition published only to your organization.
-   * Ask Lendsqr for the path, filters and sort columns.
-   */
+  /** For a definition that only your organization has. Ask Lendsqr for its path and columns. */
   fetchCustom<TRow = Record<string, unknown>>(
     definitionPath: string,
     query: CustomDataQuery = {},

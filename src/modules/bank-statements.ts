@@ -22,17 +22,15 @@ export interface GetStatementInput {
 
 /** My Bank Statement (MBS) flow: request a statement, then fetch it with the ticket and password. */
 export class BankStatementsModule extends Module {
-  /** `GET /bank-statements/mbs/banks` */
   listBanks(options?: RequestOptions) {
     return this.send('GET', '/bank-statements/mbs/banks', {}, options);
   }
 
-  /** `POST /bank-statements/mbs/request` */
   requestStatement(input: RequestStatementInput, options?: RequestOptions) {
     return this.send('POST', '/bank-statements/mbs/request', { body: input }, options);
   }
 
-  /** `POST /bank-statements/mbs/statement`. Billed per ticket. */
+  /** Billed per ticket. */
   getStatement(input: GetStatementInput, options?: RequestOptions) {
     return this.send('POST', '/bank-statements/mbs/statement', { body: input }, options);
   }

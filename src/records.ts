@@ -1,25 +1,11 @@
-/**
- * Records returned by the dynamic routes that have a configured response schema.
- * Field lists come from the global schemas configured in production. Value types come
- * from the Pecunia models behind them.
- *
- * Every field is optional. Adjutor omits a schema field the upstream didn't return, and
- * an organization-specific schema can replace the global one.
- *
- * Wire conventions:
- * - Dates are ISO-8601 UTC strings.
- * - DECIMAL columns are numbers.
- * - Flag columns are `0 | 1`.
- */
+// Every field is optional. Adjutor leaves out fields that the upstream did not return, and an
+// organization-specific schema can replace the global one.
 
-/** ISO-8601 UTC date-time string. */
 export type IsoDate = string;
 /** Database flag column; sent as `0`/`1`, occasionally as a boolean. */
 export type Flag = boolean | 0 | 1;
-/** Related record that Adjutor passes through without a published schema. */
 export type RelatedRecord = Record<string, unknown>;
 
-/** Customer fields shared by every customer response. */
 export interface CustomerRecord {
   id?: number;
   org_id?: number;
@@ -64,7 +50,6 @@ export interface CustomerRecord {
   /** Blacklist reason. */
   reason?: string | null;
   created_on?: IsoDate;
-  /** Tier level, when the customer has one. */
   tier?: number;
 }
 
@@ -83,7 +68,6 @@ export interface NextOfKinRecord {
   created_on?: IsoDate;
 }
 
-/** Customer with the relations returned by `customers.get`. */
 export interface CustomerDetailRecord extends CustomerRecord {
   guarantors?: RelatedRecord[];
   virtual_accounts?: RelatedRecord[];
@@ -91,7 +75,6 @@ export interface CustomerDetailRecord extends CustomerRecord {
   kin?: NextOfKinRecord | null;
 }
 
-/** Bank details from Pecunia's definitions table (bank code, name, logo URL). */
 export interface BankDefinitionRecord {
   id?: number;
   base_code?: string | null;
@@ -102,7 +85,6 @@ export interface BankDefinitionRecord {
   link_id?: string | null;
   org_id?: number | null;
   url?: string | null;
-  /** Text or parsed JSON, depending on the column type. */
   meta?: unknown;
   created_on?: IsoDate;
   created_by?: number | null;
@@ -125,7 +107,6 @@ export interface BankAccountRecord {
   bank_code?: string;
   /** Masked by Adjutor. */
   bvn?: string | null;
-  /** Text or parsed JSON, depending on the column type. */
   meta?: unknown;
   tier?: string | null;
   is_primary?: Flag | null;
@@ -195,15 +176,12 @@ export interface WalletTransactionRecord {
   guarantor_id?: number | null;
   wallet_id?: number | null;
   reference?: string;
-  /** The organization's currency. */
   currency?: string;
   amount?: number;
   fees?: number | null;
   status?: string;
   description?: string | null;
-  /** Text or parsed JSON, depending on the column type. */
   meta?: unknown;
-  /** Text or parsed JSON, depending on the column type. */
   extra_data?: unknown;
   channel?: string | null;
   processor?: string | null;
@@ -216,7 +194,6 @@ export interface WalletTransactionRecord {
   modified_by?: number | null;
   /** Lower-cased entry name, e.g. `credit` or `debit`. */
   transaction_entry?: string;
-  /** Lower-cased transaction type name. */
   transaction_type?: string;
 }
 
@@ -248,7 +225,6 @@ export interface LoanRecord {
   reference?: string | null;
   currency?: string;
   loan_amount?: number;
-  /** Sum of the schedules' interest. */
   interest_due?: number;
   amount_disbursed?: number | null;
   paid?: number;

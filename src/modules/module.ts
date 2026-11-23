@@ -7,7 +7,6 @@ export type Id = string | number;
 export abstract class Module {
   constructor(protected readonly transport: Transport) {}
 
-  /** Calls an operation that answers with the standard `{ status, message, data }` envelope. */
   protected send<TData = unknown>(
     method: HttpMethod,
     requestPath: string,

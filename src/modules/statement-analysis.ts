@@ -27,10 +27,7 @@ export interface StatementFilesInput extends StatementAnalysisOptions {
 export type SubmitStatementInput = StatementTransactionsInput | StatementFilesInput;
 
 export class StatementAnalysisModule extends Module {
-  /**
-   * `POST /statement-analysis`: start an analysis. Answers HTTP 202; poll `get()` with the
-   * returned analysis ID.
-   */
+  /** Answers HTTP 202. Poll `get()` with the returned analysis ID. */
   submit(input: SubmitStatementInput, options?: RequestOptions) {
     if (!input.files) return this.send('POST', '/statement-analysis', { body: input }, options);
 
@@ -43,7 +40,6 @@ export class StatementAnalysisModule extends Module {
     return this.send('POST', '/statement-analysis', { body: form }, options);
   }
 
-  /** `GET /statement-analysis/:analysis_id` */
   get(analysisId: string, options?: RequestOptions) {
     return this.send('GET', path`/statement-analysis/${analysisId}`, {}, options);
   }

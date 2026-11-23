@@ -14,7 +14,6 @@ export const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
 export interface AdjutorClientOptions {
-  /** Adjutor API secret key, sent as `Authorization: Bearer <apiKey>`. */
   apiKey: string;
   /** Defaults to `https://adjutor.lendsqr.com/v2`. Must be http(s), without query, hash or credentials. */
   baseUrl?: string;
@@ -22,14 +21,9 @@ export interface AdjutorClientOptions {
   timeoutMs?: number;
   /** Sent on every request. Cannot override `Authorization` or `X-Request-ID`. */
   headers?: Record<string, string>;
-  /** Generates `X-Request-ID` when a call does not pass one. Defaults to a UUID. */
   requestIdProvider?: () => string;
-  /** Custom fetch implementation, for example to add a proxy agent. */
   fetch?: typeof fetch;
-  /**
-   * Opt-in diagnostics. Events carry redacted headers and never include
-   * request or response bodies. Errors thrown by the hook are ignored.
-   */
+  /** Events have redacted headers and no bodies. Errors thrown by the hook are ignored. */
   onDiagnostic?: (event: DiagnosticEvent) => void;
 }
 
@@ -46,10 +40,8 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface TransportRequest {
   method: HttpMethod;
-  /** Public Adjutor path relative to the base URL, built with `path` or `joinPath`. */
   path: string;
   query?: Query;
-  /** JSON-serialised unless it is `FormData`. */
   body?: object | FormData;
 }
 
@@ -57,13 +49,10 @@ export interface TransportRequest {
 export const path = (strings: TemplateStringsArray, ...segments: Array<string | number>) =>
   strings.reduce((out, part, i) => out + part + (i < segments.length ? encodeURIComponent(String(segments[i])) : ''), '');
 
-/** Encodes a slash-separated path such as a Notitia definition path, ignoring leading, trailing and repeated slashes. */
+/** Encodes a Notitia definition path. Leading, trailing and repeated slashes are dropped. */
 export const joinPath = (slashPath: string) => slashPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
 
-/**
- * Empty, `.` and `..` segments would make URL resolution reach a different endpoint
- * (`encodeURIComponent` leaves dots alone), so such paths are refused.
- */
+/** `encodeURIComponent` leaves dots alone, so a `.` or `..` segment would reach a different endpoint. */
 const assertSafePath = (requestPath: string) => {
   if (requestPath.split('/').slice(1).some(segment => segment === '' || segment === '.' || segment === '..')) {
     throw new AdjutorError('Path parameters and data paths must not be empty, "." or "..".');
@@ -124,7 +113,6 @@ export class Transport {
     const url = this.#buildUrl(req.path, req.query);
     const isForm = req.body instanceof FormData;
 
-    // Headers.set is case-insensitive, so later values replace earlier ones instead of being merged.
     const headers = new Headers({ Accept: 'application/json' });
     if (req.body && !isForm) headers.set('Content-Type', 'application/json');
     for (const extra of [this.#headers, options.headers ?? {}]) {
@@ -181,12 +169,11 @@ export class Transport {
     throw response.status === 429 ? new AdjutorRateLimitError(details) : new AdjutorApiError(details);
   }
 
-  /** A throwing diagnostics hook must never change the outcome of a request. */
   #emit(event: DiagnosticEvent) {
     try {
       this.#onDiagnostic?.(event);
     } catch {
-      // Ignored on purpose; see AdjutorClientOptions.onDiagnostic.
+      // A failing hook must not change the result of the request.
     }
   }
 
@@ -199,7 +186,7 @@ export class Transport {
   }
 }
 
-/** Reads the body, honouring the abort signal even if a custom fetch's stream ignores it. */
+/** Honors the abort signal even when a custom fetch's stream ignores it. */
 const readText = (response: Response, signal: AbortSignal) =>
   new Promise<string>((resolve, reject) => {
     const onAbort = () => reject(signal.reason);
@@ -228,7 +215,6 @@ const numberHeader = (headers: Headers, name: string) => {
   return value && Number.isFinite(Number(value)) ? Number(value) : undefined;
 };
 
-/** Adjutor's rate limiter (express-rate-limit 7) sends the legacy `X-RateLimit-*` headers. */
 const parseRateLimit = (headers: Headers): RateLimitInfo => ({
   limit: numberHeader(headers, 'x-ratelimit-limit'),
   remaining: numberHeader(headers, 'x-ratelimit-remaining'),

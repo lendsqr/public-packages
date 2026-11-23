@@ -53,7 +53,6 @@ export interface UpdateCustomerInput {
   twofa_token?: string;
 }
 
-/** Express onboarding. Additional fields are accepted and forwarded. */
 export interface OnboardCustomerInput {
   phone_number: string;
   email: string;
@@ -94,80 +93,63 @@ export interface DeactivateCardInput {
   disabled?: boolean;
 }
 
-/**
- * Customer management. These are configured (dynamic) Adjutor routes: list endpoints
- * take no filter or pagination options, because Adjutor does not forward them.
- */
 export class CustomersModule extends Module {
-  /**
-   * `GET /customers`: the first page of customers, at the upstream default page size.
-   * Adjutor neither forwards paging options nor returns page info on this route.
-   */
+  /** First page only. Adjutor does not forward paging options or return page info here. */
   list(options?: RequestOptions) {
     return this.send<{ users: CustomerRecord[] }>('GET', '/customers', {}, options);
   }
 
-  /** `GET /customers/:id` */
   get(customerId: Id, options?: RequestOptions) {
     return this.send<{ user: CustomerDetailRecord }>('GET', path`/customers/${customerId}`, {}, options);
   }
 
-  /** `POST /customers`. Triggers a webhook when configured. */
+  /** Triggers a webhook when configured. */
   create(input: CreateCustomerInput, options?: RequestOptions) {
     return this.send<{ user: CustomerRecord }>('POST', '/customers', { body: input }, options);
   }
 
-  /** `POST /customers/get-or-create`: returns the existing customer for these details or creates one. */
+  /** Returns the existing customer for these details or creates one. */
   getOrCreate(input: CreateCustomerInput, options?: RequestOptions) {
     return this.send('POST', '/customers/get-or-create', { body: input }, options);
   }
 
-  /** `POST /onboard/customer` */
   onboard(input: OnboardCustomerInput, options?: RequestOptions) {
     return this.send('POST', '/onboard/customer', { body: input }, options);
   }
 
-  /** `PATCH /customers/:id` */
   update(customerId: Id, input: UpdateCustomerInput, options?: RequestOptions) {
     return this.send<{ user: CustomerRecord }>('PATCH', path`/customers/${customerId}`, { body: input }, options);
   }
 
-  /** `PUT /customers/:id/activate`. Returns no customer data; call `get()` afterwards if you need it. */
+  /** Returns no customer data. */
   activate(customerId: Id, options?: RequestOptions) {
     return this.send<null>('PUT', path`/customers/${customerId}/activate`, {}, options);
   }
 
-  /** `GET /customers/:id/bank-accounts` */
   listBankAccounts(customerId: Id, options?: RequestOptions) {
     return this.send<{ banks: BankAccountRecord[] }>('GET', path`/customers/${customerId}/bank-accounts`, {}, options);
   }
 
-  /** `POST /customers/:id/bank-accounts` */
   addBankAccount(customerId: Id, input: AddBankAccountInput, options?: RequestOptions) {
     return this.send('POST', path`/customers/${customerId}/bank-accounts`, { body: input }, options);
   }
 
-  /** `DELETE /customers/:id/bank-accounts/:bankAccountId` */
   deleteBankAccount(customerId: Id, bankAccountId: Id, options?: RequestOptions) {
     return this.send('DELETE', path`/customers/${customerId}/bank-accounts/${bankAccountId}`, {}, options);
   }
 
-  /** `GET /customers/:id/cards` */
   listCards(customerId: Id, options?: RequestOptions) {
     return this.send<{ cards: CardRecord[] }>('GET', path`/customers/${customerId}/cards`, {}, options);
   }
 
-  /** `PATCH /customers/:id/cards/:cardId` */
   deactivateCard(customerId: Id, cardId: Id, input: DeactivateCardInput = {}, options?: RequestOptions) {
     return this.send('PATCH', path`/customers/${customerId}/cards/${cardId}`, { body: input }, options);
   }
 
-  /** `DELETE /customers/:id/cards/:cardId` */
   deleteCard(customerId: Id, cardId: Id, options?: RequestOptions) {
     return this.send('DELETE', path`/customers/${customerId}/cards/${cardId}`, {}, options);
   }
 
-  /** `GET /customers/:id/logs` */
   listLogs(customerId: Id, options?: RequestOptions) {
     return this.send('GET', path`/customers/${customerId}/logs`, {}, options);
   }

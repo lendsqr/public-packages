@@ -1,6 +1,6 @@
 import type { AdjutorResponse, RateLimitInfo } from './types';
 
-/** Shared across copies of the SDK, so the ESM and CommonJS builds recognise each other's errors. */
+/** Shared across copies of the SDK, so the ESM and CommonJS builds recognize each other's errors. */
 const ERROR_KINDS = Symbol.for('@lendsqr/adjutor-sdk/error-kinds');
 
 export class AdjutorError extends Error {
@@ -8,7 +8,6 @@ export class AdjutorError extends Error {
 
   constructor(message?: string, options?: ErrorOptions) {
     super(message, options);
-    // Every class in the chain, e.g. ['AdjutorRateLimitError', 'AdjutorApiError', 'AdjutorError'].
     const kinds: string[] = [];
     for (let proto = new.target.prototype; proto !== Error.prototype; proto = Object.getPrototypeOf(proto)) {
       kinds.push(proto.constructor.name);
@@ -16,27 +15,18 @@ export class AdjutorError extends Error {
     Object.defineProperty(this, ERROR_KINDS, { value: kinds });
   }
 
-  /**
-   * `instanceof` works even when an error comes from the other build of this package
-   * (for example, thrown by CommonJS code and checked in ESM code).
-   */
   static override [Symbol.hasInstance](value: unknown): boolean {
     const kinds = (value as { [ERROR_KINDS]?: string[] } | null)?.[ERROR_KINDS];
     return Array.isArray(kinds) ? kinds.includes(this.name) : Function.prototype[Symbol.hasInstance].call(this, value);
   }
 }
 
-/** Invalid client configuration, raised before any request is sent. */
 export class AdjutorConfigError extends AdjutorError {
   override name = 'AdjutorConfigError';
 }
 
 type ApiErrorDetails = AdjutorResponse<unknown> & { method: string; path: string };
 
-/**
- * Adjutor answered with a non-2xx status. `body` is the unchanged response body;
- * the SDK does not reinterpret what the status means for your business flow.
- */
 export class AdjutorApiError extends AdjutorError {
   override name = 'AdjutorApiError';
   readonly method: string;
@@ -62,7 +52,6 @@ export class AdjutorApiError extends AdjutorError {
   }
 }
 
-/** HTTP 429. Check `rateLimit.retryAfter` before making a new request. */
 export class AdjutorRateLimitError extends AdjutorApiError {
   override name = 'AdjutorRateLimitError';
 }
@@ -77,10 +66,7 @@ interface TransportErrorDetails {
   cause: unknown;
 }
 
-/**
- * No HTTP response was received. After a timeout the API may still have
- * completed the operation, so check before repeating a write.
- */
+/** After a timeout, Adjutor can still complete the operation. Look it up before you repeat a write. */
 export class AdjutorTransportError extends AdjutorError {
   override name = 'AdjutorTransportError';
   readonly reason: TransportFailureReason;

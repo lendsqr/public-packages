@@ -2,7 +2,6 @@ import { path } from '../transport';
 import type { RequestOptions } from '../types';
 import { type Id, Module } from './module';
 
-/** Balance lookup body is forwarded to the direct-debit provider unchanged. */
 export type BalanceLookupInput = Record<string, unknown>;
 
 export interface DebitMandateInput {
@@ -11,7 +10,6 @@ export interface DebitMandateInput {
   schedule_id?: number;
 }
 
-/** Activate, deactivate and cancel take an optional body that is forwarded unchanged. */
 export type MandateStateInput = Record<string, unknown>;
 
 export interface MandateScheduleInput {
@@ -77,42 +75,35 @@ export type MultiAccountMandateInput = DirectMandateTerms & {
 export type CreateMandateInput = CustomerMandateInput | DirectMandateInput | MultiAccountMandateInput;
 
 export class DirectDebitModule extends Module {
-  /** `POST /direct-debit/banks/balance-lookup`. Requires direct-debit keys on your organization. */
+  /** Requires direct-debit keys on your organization. */
   lookupBalance(input: BalanceLookupInput, options?: RequestOptions) {
     return this.send('POST', '/direct-debit/banks/balance-lookup', { body: input }, options);
   }
 
-  /** `GET /direct-debit-mandates/banks` */
   listMandateBanks(options?: RequestOptions) {
     return this.send('GET', '/direct-debit-mandates/banks', {}, options);
   }
 
-  /** `POST /direct-debit-mandates` */
   createMandate(input: CreateMandateInput, options?: RequestOptions) {
     return this.send('POST', '/direct-debit-mandates', { body: input }, options);
   }
 
-  /** `GET /direct-debit-mandates/:id` */
   getMandate(mandateId: Id, options?: RequestOptions) {
     return this.send('GET', path`/direct-debit-mandates/${mandateId}`, {}, options);
   }
 
-  /** `POST /direct-debit-mandates/:id/debit` */
   debitMandate(mandateId: Id, input: DebitMandateInput, options?: RequestOptions) {
     return this.send('POST', path`/direct-debit-mandates/${mandateId}/debit`, { body: input }, options);
   }
 
-  /** `PATCH /direct-debit-mandates/:id/activate` */
   activateMandate(mandateId: Id, input: MandateStateInput = {}, options?: RequestOptions) {
     return this.send('PATCH', path`/direct-debit-mandates/${mandateId}/activate`, { body: input }, options);
   }
 
-  /** `PATCH /direct-debit-mandates/:id/deactivate` */
   deactivateMandate(mandateId: Id, input: MandateStateInput = {}, options?: RequestOptions) {
     return this.send('PATCH', path`/direct-debit-mandates/${mandateId}/deactivate`, { body: input }, options);
   }
 
-  /** `PATCH /direct-debit-mandates/:id/cancel` */
   cancelMandate(mandateId: Id, input: MandateStateInput = {}, options?: RequestOptions) {
     return this.send('PATCH', path`/direct-debit-mandates/${mandateId}/cancel`, { body: input }, options);
   }
