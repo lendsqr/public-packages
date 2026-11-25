@@ -1,12 +1,12 @@
-export { AdjutorClient } from './client';
+export { LendsqrClient } from './client';
 export { DEFAULT_BASE_URL, DEFAULT_TIMEOUT_MS } from './transport';
-export type { AdjutorClientOptions, DiagnosticEvent } from './transport';
+export type { LendsqrClientOptions, DiagnosticEvent } from './transport';
 export {
-  AdjutorApiError,
-  AdjutorConfigError,
-  AdjutorError,
-  AdjutorRateLimitError,
-  AdjutorTransportError
+  LendsqrApiError,
+  LendsqrConfigError,
+  LendsqrError,
+  LendsqrRateLimitError,
+  LendsqrTransportError
 } from './errors';
 export type { TransportFailureReason } from './errors';
 export type * from './types';

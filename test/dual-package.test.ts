@@ -11,13 +11,13 @@ describe('instanceof across two copies of the SDK', () => {
   it('matches the class chain of an error from the other copy', async () => {
     const first = await loadErrorsCopy();
     const second = await loadErrorsCopy();
-    expect(first.AdjutorError).not.toBe(second.AdjutorError);
+    expect(first.LendsqrError).not.toBe(second.LendsqrError);
 
-    const error = new first.AdjutorConfigError('bad option');
+    const error = new first.LendsqrConfigError('bad option');
 
-    expect(error).toBeInstanceOf(second.AdjutorConfigError);
-    expect(error).toBeInstanceOf(second.AdjutorError);
-    expect(error).not.toBeInstanceOf(second.AdjutorApiError);
-    expect(error).not.toBeInstanceOf(second.AdjutorTransportError);
+    expect(error).toBeInstanceOf(second.LendsqrConfigError);
+    expect(error).toBeInstanceOf(second.LendsqrError);
+    expect(error).not.toBeInstanceOf(second.LendsqrApiError);
+    expect(error).not.toBeInstanceOf(second.LendsqrTransportError);
   });
 });

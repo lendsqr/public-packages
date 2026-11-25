@@ -12,9 +12,9 @@ import { StatementAnalysisModule } from './modules/statement-analysis';
 import { SystemModule } from './modules/system';
 import { VerificationModule } from './modules/verification';
 import { WalletsModule } from './modules/wallets';
-import { type AdjutorClientOptions, Transport } from './transport';
+import { type LendsqrClientOptions, Transport } from './transport';
 
-export class AdjutorClient {
+export class LendsqrClient {
   readonly system: SystemModule;
   readonly reference: ReferenceModule;
   readonly verification: VerificationModule;
@@ -30,7 +30,7 @@ export class AdjutorClient {
   readonly loans: LoansModule;
   readonly directDebit: DirectDebitModule;
 
-  constructor(options: AdjutorClientOptions) {
+  constructor(options: LendsqrClientOptions) {
     const transport = new Transport(options);
     this.system = new SystemModule(transport);
     this.reference = new ReferenceModule(transport);

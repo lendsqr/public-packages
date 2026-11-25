@@ -1,4 +1,4 @@
-import type { AdjutorResponse, RequestOptions } from '../types';
+import type { LendsqrResponse, RequestOptions } from '../types';
 import { Module } from './module';
 
 export interface StatusBody {
@@ -7,7 +7,7 @@ export interface StatusBody {
 }
 
 export class SystemModule extends Module {
-  getStatus(options?: RequestOptions): Promise<AdjutorResponse<StatusBody>> {
+  getStatus(options?: RequestOptions): Promise<LendsqrResponse<StatusBody>> {
     return this.transport.request<StatusBody>({ method: 'GET', path: '/status' }, options);
   }
 }

@@ -1,9 +1,9 @@
 // Type-level tests. `npm run typecheck` compiles this file. Vitest does not run it, and no
 // request is sent, because `typeChecks` is never called.
 import { expectTypeOf } from 'vitest';
-import { AdjutorApiError, AdjutorClient } from '../src';
+import { LendsqrApiError, LendsqrClient } from '../src';
 
-const client = new AdjutorClient({ apiKey: 'sk_test' });
+const client = new LendsqrClient({ apiKey: 'sk_test' });
 
 export async function typeChecks() {
   const bvn = await client.verification.getBvn('22212345678');
@@ -43,6 +43,6 @@ export async function typeChecks() {
   try {
     await client.loans.repay(1, { amount: 1 });
   } catch (error) {
-    if (error instanceof AdjutorApiError) expectTypeOf(error.status).toEqualTypeOf<number>();
+    if (error instanceof LendsqrApiError) expectTypeOf(error.status).toEqualTypeOf<number>();
   }
 }

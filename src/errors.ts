@@ -1,10 +1,10 @@
-import type { AdjutorResponse, RateLimitInfo } from './types';
+import type { LendsqrResponse, RateLimitInfo } from './types';
 
 /** Shared across copies of the SDK, so the ESM and CommonJS builds recognize each other's errors. */
-const ERROR_KINDS = Symbol.for('@lendsqr/adjutor-sdk/error-kinds');
+const ERROR_KINDS = Symbol.for('@lendsqr/lendsqr-sdk/error-kinds');
 
-export class AdjutorError extends Error {
-  override name = 'AdjutorError';
+export class LendsqrError extends Error {
+  override name = 'LendsqrError';
 
   constructor(message?: string, options?: ErrorOptions) {
     super(message, options);
@@ -21,14 +21,14 @@ export class AdjutorError extends Error {
   }
 }
 
-export class AdjutorConfigError extends AdjutorError {
-  override name = 'AdjutorConfigError';
+export class LendsqrConfigError extends LendsqrError {
+  override name = 'LendsqrConfigError';
 }
 
-type ApiErrorDetails = AdjutorResponse<unknown> & { method: string; path: string };
+type ApiErrorDetails = LendsqrResponse<unknown> & { method: string; path: string };
 
-export class AdjutorApiError extends AdjutorError {
-  override name = 'AdjutorApiError';
+export class LendsqrApiError extends LendsqrError {
+  override name = 'LendsqrApiError';
   readonly method: string;
   readonly path: string;
   readonly status: number;
@@ -52,8 +52,8 @@ export class AdjutorApiError extends AdjutorError {
   }
 }
 
-export class AdjutorRateLimitError extends AdjutorApiError {
-  override name = 'AdjutorRateLimitError';
+export class LendsqrRateLimitError extends LendsqrApiError {
+  override name = 'LendsqrRateLimitError';
 }
 
 export type TransportFailureReason = 'network' | 'timeout' | 'aborted';
@@ -66,8 +66,8 @@ interface TransportErrorDetails {
   cause: unknown;
 }
 
-export class AdjutorTransportError extends AdjutorError {
-  override name = 'AdjutorTransportError';
+export class LendsqrTransportError extends LendsqrError {
+  override name = 'LendsqrTransportError';
   readonly reason: TransportFailureReason;
   readonly method: string;
   readonly path: string;

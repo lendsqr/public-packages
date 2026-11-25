@@ -1,5 +1,5 @@
 import type { HttpMethod, Transport, TransportRequest } from '../transport';
-import type { AdjutorEnvelope, AdjutorResult, RequestOptions } from '../types';
+import type { LendsqrEnvelope, LendsqrResult, RequestOptions } from '../types';
 
 export type Id = string | number;
 
@@ -11,7 +11,7 @@ export abstract class Module {
     requestPath: string,
     init: Pick<TransportRequest, 'query' | 'body'> = {},
     options?: RequestOptions
-  ): AdjutorResult<TData> {
-    return this.transport.request<AdjutorEnvelope<TData>>({ method, path: requestPath, ...init }, options);
+  ): LendsqrResult<TData> {
+    return this.transport.request<LendsqrEnvelope<TData>>({ method, path: requestPath, ...init }, options);
   }
 }
