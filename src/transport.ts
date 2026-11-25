@@ -1,19 +1,19 @@
 import {
-  AdjutorApiError,
-  AdjutorConfigError,
-  AdjutorError,
-  AdjutorRateLimitError,
-  AdjutorTransportError,
+  LendsqrApiError,
+  LendsqrConfigError,
+  LendsqrError,
+  LendsqrRateLimitError,
+  LendsqrTransportError,
   type TransportFailureReason
 } from './errors';
-import type { AdjutorResponse, Query, RateLimitInfo, RequestOptions } from './types';
+import type { LendsqrResponse, Query, RateLimitInfo, RequestOptions } from './types';
 
 export const DEFAULT_BASE_URL = 'https://adjutor.lendsqr.com/v2';
 export const DEFAULT_TIMEOUT_MS = 30_000;
 /** Largest delay `setTimeout` accepts; anything above fires immediately. */
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
-export interface AdjutorClientOptions {
+export interface LendsqrClientOptions {
   apiKey: string;
   baseUrl?: string;
   timeoutMs?: number;
@@ -50,20 +50,20 @@ export const joinPath = (slashPath: string) => slashPath.split('/').filter(Boole
 /** `encodeURIComponent` leaves dots alone, so a `.` or `..` segment would reach a different endpoint. */
 const assertSafePath = (requestPath: string) => {
   if (requestPath.split('/').slice(1).some(segment => segment === '' || segment === '.' || segment === '..')) {
-    throw new AdjutorError('Path parameters and data paths must not be empty, "." or "..".');
+    throw new LendsqrError('Path parameters and data paths must not be empty, "." or "..".');
   }
 };
 
 const assertTimeout = (timeoutMs: number, name: string) => {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_TIMEOUT_MS) {
-    throw new AdjutorConfigError(`${name} must be between 1 and ${MAX_TIMEOUT_MS} milliseconds.`);
+    throw new LendsqrConfigError(`${name} must be between 1 and ${MAX_TIMEOUT_MS} milliseconds.`);
   }
 };
 
 const parseBaseUrl = (baseUrl: string) => {
   const url = URL.canParse(baseUrl) ? new URL(baseUrl) : undefined;
   if (!url || !['http:', 'https:'].includes(url.protocol) || url.search || url.hash || url.username || url.password) {
-    throw new AdjutorConfigError('options.baseUrl must be an http(s) URL without query, hash or credentials.');
+    throw new LendsqrConfigError('options.baseUrl must be an http(s) URL without query, hash or credentials.');
   }
   return url.toString().replace(/\/+$/, '');
 };
@@ -76,19 +76,19 @@ export class Transport {
   readonly #headers: Record<string, string>;
   readonly #requestIdProvider: () => string;
   readonly #fetch: typeof fetch;
-  readonly #onDiagnostic: AdjutorClientOptions['onDiagnostic'];
+  readonly #onDiagnostic: LendsqrClientOptions['onDiagnostic'];
 
-  constructor(options: AdjutorClientOptions) {
+  constructor(options: LendsqrClientOptions) {
     const apiKey = typeof options.apiKey === 'string' ? options.apiKey.trim() : '';
-    if (!apiKey) throw new AdjutorConfigError('An Adjutor API secret key is required (options.apiKey).');
+    if (!apiKey) throw new LendsqrConfigError('An Adjutor API secret key is required (options.apiKey).');
     if (!/^[\x21-\x7E]+$/.test(apiKey)) {
-      throw new AdjutorConfigError('options.apiKey contains characters that are not allowed in an HTTP header.');
+      throw new LendsqrConfigError('options.apiKey contains characters that are not allowed in an HTTP header.');
     }
     const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     assertTimeout(timeoutMs, 'options.timeoutMs');
     const fetchImpl = options.fetch ?? globalThis.fetch;
     if (typeof fetchImpl !== 'function') {
-      throw new AdjutorConfigError('No fetch implementation found. Use Node.js 20+ or pass options.fetch.');
+      throw new LendsqrConfigError('No fetch implementation found. Use Node.js 20+ or pass options.fetch.');
     }
 
     this.#apiKey = apiKey;
@@ -100,7 +100,7 @@ export class Transport {
     this.#onDiagnostic = options.onDiagnostic;
   }
 
-  async request<TBody>(req: TransportRequest, options: RequestOptions = {}): Promise<AdjutorResponse<TBody>> {
+  async request<TBody>(req: TransportRequest, options: RequestOptions = {}): Promise<LendsqrResponse<TBody>> {
     assertSafePath(req.path);
     const timeoutMs = options.timeoutMs ?? this.#timeoutMs;
     assertTimeout(timeoutMs, 'timeoutMs');
@@ -141,7 +141,7 @@ export class Transport {
       const reason: TransportFailureReason =
         controller.signal.reason === timeoutReason ? 'timeout' : controller.signal.aborted ? 'aborted' : 'network';
       this.#emit({ type: 'error', method: req.method, url, requestId, reason, durationMs: Date.now() - startedAt });
-      throw new AdjutorTransportError({ reason, method: req.method, path: req.path, requestId, cause });
+      throw new LendsqrTransportError({ reason, method: req.method, path: req.path, requestId, cause });
     } finally {
       clearTimeout(timer);
       options.signal?.removeEventListener('abort', onCallerAbort);
@@ -149,7 +149,7 @@ export class Transport {
 
     this.#emit({ type: 'response', method: req.method, url, requestId, status: response.status, durationMs: Date.now() - startedAt });
 
-    const result: AdjutorResponse<TBody> = {
+    const result: LendsqrResponse<TBody> = {
       body: parseBody(text, response.headers) as TBody,
       status: response.status,
       headers: Object.fromEntries(response.headers),
@@ -161,7 +161,7 @@ export class Transport {
     if (response.ok) return result;
 
     const details = { ...result, method: req.method, path: req.path };
-    throw response.status === 429 ? new AdjutorRateLimitError(details) : new AdjutorApiError(details);
+    throw response.status === 429 ? new LendsqrRateLimitError(details) : new LendsqrApiError(details);
   }
 
   #emit(event: DiagnosticEvent) {

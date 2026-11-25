@@ -1,12 +1,12 @@
-export interface AdjutorEnvelope<TData = unknown> {
+export interface LendsqrEnvelope<TData = unknown> {
   status: string;
   message: string;
   data: TData;
-  meta?: AdjutorBillingMeta;
+  meta?: LendsqrBillingMeta;
   [key: string]: unknown;
 }
 
-export interface AdjutorBillingMeta {
+export interface LendsqrBillingMeta {
   currency?: string;
   cost?: number;
   [key: string]: unknown;
@@ -19,7 +19,7 @@ export interface RateLimitInfo {
   retryAfter?: number | undefined;
 }
 
-export interface AdjutorResponse<TBody> {
+export interface LendsqrResponse<TBody> {
   body: TBody;
   status: number;
   headers: Record<string, string>;
@@ -28,7 +28,7 @@ export interface AdjutorResponse<TBody> {
   rateLimit: RateLimitInfo;
 }
 
-export type AdjutorResult<TData = unknown> = Promise<AdjutorResponse<AdjutorEnvelope<TData>>>;
+export type LendsqrResult<TData = unknown> = Promise<LendsqrResponse<LendsqrEnvelope<TData>>>;
 
 export interface RequestOptions {
   requestId?: string;

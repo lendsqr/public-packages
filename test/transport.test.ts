@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  AdjutorApiError,
-  AdjutorClient,
-  AdjutorConfigError,
-  AdjutorRateLimitError,
-  AdjutorTransportError,
+  LendsqrApiError,
+  LendsqrClient,
+  LendsqrConfigError,
+  LendsqrRateLimitError,
+  LendsqrTransportError,
   DEFAULT_BASE_URL,
   type DiagnosticEvent
 } from '../src';
@@ -12,34 +12,34 @@ import { createTestClient, jsonResponse } from './helpers';
 
 describe('client configuration', () => {
   it('requires an API secret key', () => {
-    expect(() => new AdjutorClient({ apiKey: '' })).toThrow(AdjutorConfigError);
-    expect(() => new AdjutorClient({ apiKey: '   ' })).toThrow(AdjutorConfigError);
+    expect(() => new LendsqrClient({ apiKey: '' })).toThrow(LendsqrConfigError);
+    expect(() => new LendsqrClient({ apiKey: '   ' })).toThrow(LendsqrConfigError);
   });
 
   it('rejects an invalid base URL or timeout', () => {
     for (const baseUrl of ['not a url', 'ftp://h.test/v2', 'https://h.test/v2?x=1', 'https://h.test/v2#f', 'https://u:p@h.test/v2']) {
-      expect(() => new AdjutorClient({ apiKey: 'k', baseUrl })).toThrow(AdjutorConfigError);
+      expect(() => new LendsqrClient({ apiKey: 'k', baseUrl })).toThrow(LendsqrConfigError);
     }
     for (const timeoutMs of [0, -5, Infinity, 3e9]) {
-      expect(() => new AdjutorClient({ apiKey: 'k', timeoutMs })).toThrow(AdjutorConfigError);
+      expect(() => new LendsqrClient({ apiKey: 'k', timeoutMs })).toThrow(LendsqrConfigError);
     }
   });
 
   it('rejects a key that is not a valid header value, without echoing it', () => {
     const error = (() => {
       try {
-        new AdjutorClient({ apiKey: 'sk_live_SECRET\nX' });
+        new LendsqrClient({ apiKey: 'sk_live_SECRET\nX' });
       } catch (e) {
         return e as Error;
       }
     })();
-    expect(error).toBeInstanceOf(AdjutorConfigError);
+    expect(error).toBeInstanceOf(LendsqrConfigError);
     expect(error?.message).not.toContain('SECRET');
   });
 
   it('keeps the API key out of serialised and inspected clients', async () => {
     const { inspect } = await import('node:util');
-    const client = new AdjutorClient({ apiKey: 'sk_live_SECRET' });
+    const client = new LendsqrClient({ apiKey: 'sk_live_SECRET' });
     expect(JSON.stringify(client)).not.toContain('SECRET');
     expect(inspect(client, { depth: 5 })).not.toContain('SECRET');
   });
@@ -48,7 +48,7 @@ describe('client configuration', () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
       jsonResponse(200, { status: 'success', message: 'ok' })
     );
-    const client = new AdjutorClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
     await client.reference.listBanks();
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe(`${DEFAULT_BASE_URL}/banks`);
   });
@@ -94,7 +94,7 @@ describe('request headers', () => {
 
   it('generates a UUID request ID by default', async () => {
     const fetchMock = vi.fn(async () => jsonResponse(200, { status: 'success', message: 'ok' }));
-    const client = new AdjutorClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
     const response = await client.reference.listBanks();
     expect(response.requestId).toMatch(/^[0-9a-f-]{36}$/);
   });
@@ -155,11 +155,11 @@ describe('responses', () => {
 });
 
 describe('errors', () => {
-  it('throws AdjutorApiError with the raw body and metadata for non-2xx', async () => {
+  it('throws LendsqrApiError with the raw body and metadata for non-2xx', async () => {
     const body = { status: 'error', message: 'Invalid BVN' };
     const { client } = createTestClient(() => jsonResponse(400, body, { 'x-request-id': 'ADJ-1', 'x-trace-id': 'ADJ-1' }));
     const error = await client.verification.getBvn('1').catch(e => e);
-    expect(error).toBeInstanceOf(AdjutorApiError);
+    expect(error).toBeInstanceOf(LendsqrApiError);
     expect(error).toMatchObject({
       status: 400,
       body,
@@ -175,8 +175,8 @@ describe('errors', () => {
     for (const status of [401, 402, 403]) {
       const { client } = createTestClient(() => jsonResponse(status, { status: 'error', message: `HTTP ${status}` }));
       const error = await client.profile.getWallet().catch(e => e);
-      expect(error).toBeInstanceOf(AdjutorApiError);
-      expect(error).not.toBeInstanceOf(AdjutorRateLimitError);
+      expect(error).toBeInstanceOf(LendsqrApiError);
+      expect(error).not.toBeInstanceOf(LendsqrRateLimitError);
       expect(error.status).toBe(status);
     }
   });
@@ -188,7 +188,7 @@ describe('errors', () => {
     expect(error.body).toBe('Bad gateway');
   });
 
-  it('throws AdjutorRateLimitError with retry timing on 429', async () => {
+  it('throws LendsqrRateLimitError with retry timing on 429', async () => {
     const { client } = createTestClient(() =>
       jsonResponse(
         429,
@@ -197,8 +197,8 @@ describe('errors', () => {
       )
     );
     const error = await client.reference.listBanks().catch(e => e);
-    expect(error).toBeInstanceOf(AdjutorRateLimitError);
-    expect(error).toBeInstanceOf(AdjutorApiError);
+    expect(error).toBeInstanceOf(LendsqrRateLimitError);
+    expect(error).toBeInstanceOf(LendsqrApiError);
     expect(error.rateLimit).toEqual({ limit: 60, remaining: 0, reset: 1700000000, retryAfter: 42 });
   });
 
@@ -208,7 +208,7 @@ describe('errors', () => {
       throw cause;
     });
     const error = await client.reference.listBanks({ requestId: 'r1' }).catch(e => e);
-    expect(error).toBeInstanceOf(AdjutorTransportError);
+    expect(error).toBeInstanceOf(LendsqrTransportError);
     expect(error).toMatchObject({ reason: 'network', requestId: 'r1', method: 'GET', path: '/banks' });
     expect(error.cause).toBe(cause);
   });
@@ -221,17 +221,17 @@ const hangingFetch = (_input: RequestInfo | URL, init?: RequestInit) =>
 
 describe('timeouts and cancellation', () => {
   it('times out using the client timeout', async () => {
-    const client = new AdjutorClient({ apiKey: 'k', timeoutMs: 20, fetch: hangingFetch as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', timeoutMs: 20, fetch: hangingFetch as typeof fetch });
     const error = await client.loans.book({ bvn: '22222222222', requested_amount: 1000, proposed_tenor: 1 }).catch(e => e);
-    expect(error).toBeInstanceOf(AdjutorTransportError);
+    expect(error).toBeInstanceOf(LendsqrTransportError);
     expect(error.reason).toBe('timeout');
   });
 
   it('rejects an invalid per-call timeout before sending', async () => {
     const fetchMock = vi.fn(hangingFetch);
-    const client = new AdjutorClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
     for (const timeoutMs of [0, Infinity, 3e9]) {
-      await expect(client.reference.listBanks({ timeoutMs })).rejects.toThrow(AdjutorConfigError);
+      await expect(client.reference.listBanks({ timeoutMs })).rejects.toThrow(LendsqrConfigError);
     }
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -239,20 +239,20 @@ describe('timeouts and cancellation', () => {
   it('times out while reading a body whose stream ignores the signal', async () => {
     const stalledBody = new ReadableStream({ start() {} });
     const fetchStub = async () => new Response(stalledBody, { status: 200, headers: { 'content-type': 'application/json' } });
-    const client = new AdjutorClient({ apiKey: 'k', timeoutMs: 20, fetch: fetchStub as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', timeoutMs: 20, fetch: fetchStub as typeof fetch });
     const error = await client.reference.listBanks().catch(e => e);
     expect(error.reason).toBe('timeout');
     expect(error.cause).toBeInstanceOf(DOMException);
   });
 
   it('uses a per-call timeout override', async () => {
-    const client = new AdjutorClient({ apiKey: 'k', timeoutMs: 60_000, fetch: hangingFetch as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', timeoutMs: 60_000, fetch: hangingFetch as typeof fetch });
     const error = await client.reference.listBanks({ timeoutMs: 10 }).catch(e => e);
     expect(error.reason).toBe('timeout');
   });
 
   it('reports caller cancellation as aborted', async () => {
-    const client = new AdjutorClient({ apiKey: 'k', fetch: hangingFetch as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', fetch: hangingFetch as typeof fetch });
     const controller = new AbortController();
     const pending = client.reference.listBanks({ signal: controller.signal }).catch(e => e);
     controller.abort();
@@ -261,7 +261,7 @@ describe('timeouts and cancellation', () => {
 
   it('does not send a request with an already-aborted signal', async () => {
     const fetchMock = vi.fn(hangingFetch);
-    const client = new AdjutorClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
+    const client = new LendsqrClient({ apiKey: 'k', fetch: fetchMock as typeof fetch });
     const error = await client.reference.listBanks({ signal: AbortSignal.abort() }).catch(e => e);
     expect(error.reason).toBe('aborted');
     expect(fetchMock).not.toHaveBeenCalled();

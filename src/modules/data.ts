@@ -1,6 +1,6 @@
 import type { PageInfo } from '../records';
 import { joinPath } from '../transport';
-import type { AdjutorResponse, Query, QueryValue, RequestOptions } from '../types';
+import type { LendsqrResponse, Query, QueryValue, RequestOptions } from '../types';
 import { Module } from './module';
 
 export interface DataDefinitions {
@@ -61,7 +61,7 @@ export class DataModule extends Module {
     definitionPath: P,
     query: DataQuery<P> = {},
     options?: RequestOptions
-  ): Promise<AdjutorResponse<DataBody<TRow>>> {
+  ): Promise<LendsqrResponse<DataBody<TRow>>> {
     return this.#get(definitionPath, query, options);
   }
 
@@ -73,7 +73,7 @@ export class DataModule extends Module {
     definitionPath: string,
     query: CustomDataQuery = {},
     options?: RequestOptions
-  ): Promise<AdjutorResponse<DataBody<TRow>>> {
+  ): Promise<LendsqrResponse<DataBody<TRow>>> {
     return this.#get(definitionPath, query, options);
   }
 

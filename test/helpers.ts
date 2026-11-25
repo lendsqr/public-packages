@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { AdjutorClient, type AdjutorClientOptions } from '../src';
+import { LendsqrClient, type LendsqrClientOptions } from '../src';
 
 export interface RecordedRequest {
   url: URL;
@@ -14,7 +14,7 @@ export const jsonResponse = (status: number, body: unknown, headers: Record<stri
 export const createTestClient = (
   respond: (request: RecordedRequest) => Response | Promise<Response> = () =>
     jsonResponse(200, { status: 'success', message: 'Successful', data: {} }),
-  options: Partial<AdjutorClientOptions> = {}
+  options: Partial<LendsqrClientOptions> = {}
 ) => {
   const requests: RecordedRequest[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -27,7 +27,7 @@ export const createTestClient = (
     requests.push(request);
     return respond(request);
   });
-  const client = new AdjutorClient({
+  const client = new LendsqrClient({
     apiKey: 'sk_test_secret',
     baseUrl: 'https://adjutor.test/v2',
     requestIdProvider: () => 'req-generated',

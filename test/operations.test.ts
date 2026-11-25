@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type AdjutorClient, AdjutorError } from '../src';
+import { type LendsqrClient, LendsqrError } from '../src';
 import { createTestClient } from './helpers';
 
 interface Operation {
   name: string;
-  call: (client: AdjutorClient) => Promise<unknown>;
+  call: (client: LendsqrClient) => Promise<unknown>;
   method: string;
   path: string;
   query?: Record<string, string>;
@@ -199,8 +199,8 @@ describe('operation serialization', () => {
 describe('path encoding', () => {
   it.each(['..', '.', ''])('rejects the path segment %j before sending', async segment => {
     const { client, fetchMock } = createTestClient();
-    await expect(client.customers.update(segment, {})).rejects.toThrow(AdjutorError);
-    await expect(client.data.fetchCustom(`../../credit-check/cr/${segment || 'x'}`)).rejects.toThrow(AdjutorError);
+    await expect(client.customers.update(segment, {})).rejects.toThrow(LendsqrError);
+    await expect(client.data.fetchCustom(`../../credit-check/cr/${segment || 'x'}`)).rejects.toThrow(LendsqrError);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
