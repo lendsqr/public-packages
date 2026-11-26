@@ -78,4 +78,6 @@ PORT=3000 npm run dev
 
 1. Run `npm run check`.
 2. Update the version in `package.json`. A removed or renamed method, or a narrower type, is a major version change.
-3. Run `npm publish`. The token needs `write:packages` on the `lendsqr` organization.
+3. Log in to npmjs.com with `npm login`. Your account must be able to publish to the `@lendsqr` organization.
+4. Run `npm publish`. The `prepublishOnly` script runs `npm run check` again before the upload.
+5. Tag the release, for example `git tag v0.1.0`, and push the tag.

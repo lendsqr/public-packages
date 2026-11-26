@@ -15,14 +15,6 @@ console.log(body.data);
 
 ## Installation
 
-The package is on GitHub Packages. Add the `@lendsqr` scope to your project's `.npmrc`:
-
-```
-@lendsqr:registry=https://npm.pkg.github.com
-```
-
-Then install it:
-
 ```bash
 npm install @lendsqr/lendsqr-sdk
 ```
