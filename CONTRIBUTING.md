@@ -76,7 +76,7 @@ PORT=3000 npm run dev
 
 ## Releases
 
-The `Publish` workflow in `.github/workflows/publish.yml` publishes the package to npmjs.com. It runs when you push a tag that starts with `v`.
+The `Publish` workflow in `.github/workflows/publish.yml` publishes the package to GitHub Packages. It runs when you push a tag that starts with `v`.
 
 1. In a pull request to `dev`, update the version in `package.json`. A removed or renamed method, or a narrower type, is a major version change.
 2. Merge the change through `staging` to `main`.
@@ -90,4 +90,4 @@ The `Publish` workflow in `.github/workflows/publish.yml` publishes the package 
 
 The workflow stops if the tagged commit is not on `main`, or if the tag does not match the version in `package.json`. Before the upload, `prepublishOnly` runs `npm run check`.
 
-The workflow needs the repository secret `NPM_TOKEN`. Use an npmjs.com granular access token with read and write access to the `@lendsqr` packages.
+The workflow uses the built-in `GITHUB_TOKEN`, so it needs no extra secret.
