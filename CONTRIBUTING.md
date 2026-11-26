@@ -76,8 +76,18 @@ PORT=3000 npm run dev
 
 ## Releases
 
-1. Run `npm run check`.
-2. Update the version in `package.json`. A removed or renamed method, or a narrower type, is a major version change.
-3. Log in to npmjs.com with `npm login`. Your account must be able to publish to the `@lendsqr` organization.
-4. Run `npm publish`. The `prepublishOnly` script runs `npm run check` again before the upload.
-5. Tag the release, for example `git tag v0.1.0`, and push the tag.
+The `Publish` workflow in `.github/workflows/publish.yml` publishes the package to npmjs.com. It runs when you push a tag that starts with `v`.
+
+1. In a pull request to `dev`, update the version in `package.json`. A removed or renamed method, or a narrower type, is a major version change.
+2. Merge the change through `staging` to `main`.
+3. Tag the merge commit on `main` and push the tag:
+
+   ```bash
+   git switch main && git pull
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+The workflow stops if the tagged commit is not on `main`, or if the tag does not match the version in `package.json`. Before the upload, `prepublishOnly` runs `npm run check`.
+
+The workflow needs the repository secret `NPM_TOKEN`. Use an npmjs.com granular access token with read and write access to the `@lendsqr` packages.
