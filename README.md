@@ -15,6 +15,15 @@ console.log(body.data);
 
 ## Installation
 
+The package is on GitHub Packages, and only members of the `lendsqr` GitHub organization can install it. Create a GitHub personal access token with the `read:packages` scope. Then add these lines to the `.npmrc` file in your project or in your home directory:
+
+```
+@lendsqr:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Set `GITHUB_TOKEN` to your token, then install the package:
+
 ```bash
 npm install @lendsqr/lendsqr-sdk
 ```
