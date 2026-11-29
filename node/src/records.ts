@@ -1,7 +1,11 @@
+/** A date or date-time string, as Adjutor sends it. */
 export type IsoDate = string;
+/** A boolean that Adjutor can send as `true`, `false`, `1` or `0`. */
 export type Flag = boolean | 0 | 1;
+/** A related record whose shape depends on your organization. */
 export type RelatedRecord = Record<string, unknown>;
 
+/** A customer, as Adjutor returns it. Every field is optional, because Adjutor leaves out fields that the upstream did not return. */
 export interface CustomerRecord {
   id?: number;
   org_id?: number;
@@ -47,6 +51,7 @@ export interface CustomerRecord {
   tier?: number;
 }
 
+/** A customer's next of kin. */
 export interface NextOfKinRecord {
   id?: number;
   first_name?: string | null;
@@ -62,6 +67,7 @@ export interface NextOfKinRecord {
   created_on?: IsoDate;
 }
 
+/** A customer with next of kin, guarantors and virtual accounts, from `customers.get()`. */
 export interface CustomerDetailRecord extends CustomerRecord {
   guarantors?: RelatedRecord[];
   virtual_accounts?: RelatedRecord[];
@@ -69,6 +75,7 @@ export interface CustomerDetailRecord extends CustomerRecord {
   kin?: NextOfKinRecord | null;
 }
 
+/** The bank of a bank account. */
 export interface BankDefinitionRecord {
   id?: number;
   base_code?: string | null;
@@ -89,6 +96,7 @@ export interface BankDefinitionRecord {
   deleted_by?: number | null;
 }
 
+/** A customer's bank account. */
 export interface BankAccountRecord {
   id?: number;
   org_id?: number;
@@ -113,6 +121,7 @@ export interface BankAccountRecord {
   details?: BankDefinitionRecord | null;
 }
 
+/** A customer's debit card. */
 export interface CardRecord {
   id?: number;
   org_id?: number;
@@ -138,6 +147,7 @@ export interface CardRecord {
   bank_details?: BankDefinitionRecord | null;
 }
 
+/** A customer wallet. */
 export interface WalletRecord {
   id?: number;
   org_id?: number;
@@ -162,6 +172,7 @@ export interface WalletRecord {
   deleted_by?: number | null;
 }
 
+/** A wallet transaction. */
 export interface WalletTransactionRecord {
   id?: number;
   org_id?: number;
@@ -189,6 +200,7 @@ export interface WalletTransactionRecord {
   transaction_type?: string;
 }
 
+/** The page information of a paginated response. */
 export interface PageInfo {
   page?: number;
   limit?: number;
@@ -196,6 +208,7 @@ export interface PageInfo {
   total_pages?: number;
 }
 
+/** A loan, from `loans.getCustomerLoan()`. */
 export interface LoanRecord {
   id?: number;
   org_id?: number;

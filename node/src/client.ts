@@ -12,8 +12,23 @@ import { StatementAnalysisModule } from './modules/statement-analysis';
 import { SystemModule } from './modules/system';
 import { VerificationModule } from './modules/verification';
 import { WalletsModule } from './modules/wallets';
+import type { LendsqrConfigError } from './errors';
 import { type LendsqrClientOptions, Transport } from './transport';
 
+/**
+ * The Lendsqr API client.
+ *
+ * Create it once and share it. Use it on a server only, because the secret key authorizes billed calls against
+ * your organization's wallet.
+ *
+ * @example
+ * ```ts
+ * import { Lendsqr } from 'lendsqr';
+ *
+ * const lendsqr = new Lendsqr({ apiKey: process.env.LENDSQR_SECRET_KEY });
+ * const { body } = await lendsqr.loans.listForCustomer(1024);
+ * ```
+ */
 export class Lendsqr {
   readonly system: SystemModule;
   readonly reference: ReferenceModule;
@@ -30,6 +45,11 @@ export class Lendsqr {
   readonly loans: LoansModule;
   readonly directDebit: DirectDebitModule;
 
+  /**
+   * @param options - Client options. With no `apiKey`, the client reads `LENDSQR_SECRET_KEY`.
+   * @throws {@link LendsqrConfigError} The key is missing or not a valid header value, the base URL is not valid,
+   * or the timeout is out of range.
+   */
   constructor(options: LendsqrClientOptions = {}) {
     const transport = new Transport(options);
     this.system = new SystemModule(transport);

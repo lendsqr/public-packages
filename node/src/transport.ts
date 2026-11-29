@@ -8,23 +8,37 @@ import {
 } from './errors';
 import type { LendsqrResponse, Query, RateLimitInfo, RequestOptions } from './types';
 
+/** The production Adjutor v2 base URL. */
 export const DEFAULT_BASE_URL = 'https://adjutor.lendsqr.com/v2';
+/** The default timeout in milliseconds, for the whole request. */
 export const DEFAULT_TIMEOUT_MS = 30_000;
 /** Largest delay `setTimeout` accepts; anything above fires immediately. */
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
+/** Options for {@link Lendsqr}. */
 export interface LendsqrClientOptions {
+  /** Your secret key. The default is the `LENDSQR_SECRET_KEY` environment variable. */
   apiKey?: string;
+  /** The API base URL. The default is `LENDSQR_BASE_URL`, then `https://adjutor.lendsqr.com/v2`. */
   baseUrl?: string;
+  /** The timeout in milliseconds for the whole request. The default is 30,000. */
   timeoutMs?: number;
+  /** Headers to send on every call. They cannot replace `Authorization` or `X-Request-ID`. */
   headers?: Record<string, string>;
+  /** Returns the `X-Request-ID` for each call. The default is `crypto.randomUUID()`. */
   requestIdProvider?: () => string;
+  /** A custom `fetch`, for example to use a proxy. The default is the global `fetch`. */
   fetch?: typeof fetch;
+  /** Receives an event for each request, response and transport failure. See {@link DiagnosticEvent}. */
   onDiagnostic?: (event: DiagnosticEvent) => void;
 }
 
 type DiagnosticBase = { method: string; route: string; requestId: string };
 
+/**
+ * An event for the `onDiagnostic` hook. `route` is the route template, for example `/verification/bvn/:bvn`, so IDs
+ * in the path never reach the hook. Credential headers are redacted, and events never include bodies or query values.
+ */
 export type DiagnosticEvent = DiagnosticBase &
   (
     | { type: 'request'; headers: Record<string, string> }

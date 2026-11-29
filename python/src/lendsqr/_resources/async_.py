@@ -515,7 +515,8 @@ class AsyncDataModule(AsyncModule):
     ) -> LendsqrResult:
         """Returns one page of a global data path.
 
-        Free. Global. The body is ``{"success", "data", "meta": {"page", "limit", "total", "total_pages"}}``.
+        Free. Global. The body has ``success``, ``data`` and ``meta``.
+        The ``meta`` object has ``page``, ``limit``, ``total`` and ``total_pages``.
         Adjutor returns only your organization's rows.
 
         Args:

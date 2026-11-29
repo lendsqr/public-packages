@@ -3,6 +3,7 @@ import type { LendsqrResponse, RateLimitInfo } from './types';
 /** Shared across copies of the SDK, so the ESM and CommonJS builds recognize each other's errors. */
 const ERROR_KINDS = Symbol.for('lendsqr/error-kinds');
 
+/** The base class of every error that the SDK throws. `instanceof` works across the ESM and CommonJS builds. */
 export class LendsqrError extends Error {
   override name = 'LendsqrError';
 
@@ -21,21 +22,34 @@ export class LendsqrError extends Error {
   }
 }
 
+/** A client option or a per-call option is not valid. Thrown before any request is sent. */
 export class LendsqrConfigError extends LendsqrError {
   override name = 'LendsqrConfigError';
 }
 
 type ApiErrorDetails = LendsqrResponse<unknown> & { method: string; route: string };
 
+/**
+ * Adjutor returned a status outside 2xx. `message` is the `message` from the response body when it has one. The SDK
+ * does not interpret status codes, so check `status` and `body` yourself.
+ */
 export class LendsqrApiError extends LendsqrError {
   override name = 'LendsqrApiError';
+  /** The HTTP method of the request. */
   readonly method: string;
+  /** The route template, for example `/verification/bvn/:bvn`. It never holds the IDs of the request. */
   readonly route: string;
+  /** The HTTP status code. */
   readonly status: number;
+  /** The parsed response body, unchanged. */
   readonly body: unknown;
+  /** The response headers, with lower-case names. */
   readonly headers: Record<string, string>;
+  /** The `X-Request-ID` that Adjutor used. */
   readonly requestId: string;
+  /** The `X-Trace-ID` of the response, when Adjutor sends one. */
   readonly traceId: string | undefined;
+  /** The rate-limit headers of the response. */
   readonly rateLimit: RateLimitInfo;
 
   constructor(details: ApiErrorDetails) {
@@ -52,10 +66,12 @@ export class LendsqrApiError extends LendsqrError {
   }
 }
 
+/** Adjutor returned HTTP 429. Wait `rateLimit.retryAfter` seconds before you call again. */
 export class LendsqrRateLimitError extends LendsqrApiError {
   override name = 'LendsqrRateLimitError';
 }
 
+/** Why no response arrived: a network error, the timeout, or a cancelled signal. */
 export type TransportFailureReason = 'network' | 'timeout' | 'aborted';
 
 interface TransportErrorDetails {
@@ -66,11 +82,19 @@ interface TransportErrorDetails {
   cause: unknown;
 }
 
+/**
+ * No response arrived, because of a network error, the timeout or a cancelled signal. After a timeout on a write,
+ * Adjutor can still complete the write. Look up its state before you call again. The original error is `cause`.
+ */
 export class LendsqrTransportError extends LendsqrError {
   override name = 'LendsqrTransportError';
+  /** `network`, `timeout` or `aborted`. */
   readonly reason: TransportFailureReason;
+  /** The HTTP method of the request. */
   readonly method: string;
+  /** The route template. It never holds the IDs of the request. */
   readonly route: string;
+  /** The `X-Request-ID` that the SDK sent. */
   readonly requestId: string;
 
   constructor(details: TransportErrorDetails) {
