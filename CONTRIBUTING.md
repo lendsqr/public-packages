@@ -1,16 +1,26 @@
 # Contributing
 
+This repository holds two SDKs that must stay the same: Node in `node/` and Python in `python/`. A change to one SDK needs the same change in the other SDK and in the docs, in the same pull request.
+
 ## Setup
 
-Use Node.js 20 or later.
+For Node, use Node.js 20 or later:
 
 ```bash
-npm install
+cd node && npm install
+```
+
+For Python, use Python 3.11 or later and [uv](https://docs.astral.sh/uv/):
+
+```bash
+cd python && uv sync
 ```
 
 ## Checks
 
-Run all checks before you open a pull request:
+Run the checks of each SDK that you changed before you open a pull request.
+
+For Node, run this command in `node/`:
 
 ```bash
 npm run check
@@ -24,70 +34,98 @@ The command runs these steps in order:
 4. `publint --strict`, which checks the package fields
 5. `attw --pack .`, which checks that the ESM and CommonJS builds and their types resolve for each kind of consumer
 
+For Python, run these commands in `python/`:
+
+```bash
+uv run python scripts/generate_async.py --check
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest
+```
+
+To check that both SDKs have the same methods, build the Node SDK first, then run this command from the repository root:
+
+```bash
+python3 scripts/check_parity.py
+```
+
+CI runs the Node checks on Node.js 20, 22 and 24. It runs the Python checks on Python 3.11, 3.12 and 3.13. A workflow runs only for changes to its own folder. The parity check runs on every change to either SDK.
+
+## The async Python client
+
+You edit `python/src/lendsqr/_resources/sync.py` only. The script `scripts/generate_async.py` writes `async_.py` from it. After you change `sync.py`, run the script:
+
+```bash
+uv run python scripts/generate_async.py
+```
+
+If `async_.py` does not match the output of the script, CI fails.
+
 ## Adding or changing an endpoint
 
 Each SDK method maps to one Adjutor route. If you add or change a method, update these files in the same change:
 
-- the module in `src/modules/`
-- the operation table in `test/operations.test.ts`
-- `docs/support-matrix.md`
+- The Node module in `node/src/modules/`
+- The Node operation table in `node/test/operations.test.ts`
+- The Python module in `python/src/lendsqr/_resources/sync.py`, then the generated async module
+- The Python operation table in `python/tests/test_operations.py`
+- The module page in `docs/modules/` and `docs/support-matrix.md`
 
-If a public method is missing from the operation table, a test in `test/operations.test.ts` fails.
+If a public method is missing from an operation table, a test fails.
 
-Dynamic routes come from the `adjutor.api_service_routes` table in production. Compare the method with the production row before you add it.
+Each method doc says whether the call is billed and whether it works only in Nigeria or globally. Use the same text in the TSDoc and in the docstring.
+
+Use route templates for paths, for example `route('/verification/bvn/:bvn', { bvn })`. Diagnostics events and error messages carry the template, so IDs such as BVNs never reach logs.
+
+## Example data
+
+Use these invented people in docs, examples and tests:
+
+| Persona | Name | Phone | Email | Address |
+| --- | --- | --- | --- | --- |
+| Nigerian | Ado John Sule | `+2348012345678` | `ado.sule@example.com` | 12 Admiralty Way, Lekki, Lagos |
+| Global | John Doe | `+12025550123` | `john.doe@example.com` | 1 Main Street, Springfield |
+
+Use the Nigerian persona for methods that work only in Nigeria. Write amounts in Naira, for example ₦50,000. Use bank code `058` in examples.
+
+Never put a real BVN, NIN, account number or phone number in code, tests or docs.
 
 ## Live test
 
-`test/live.test.ts` calls a running Adjutor gateway. `npm test` skips it. The test makes read-only calls by default.
+`node/test/live.test.ts` calls a running Adjutor gateway. `npm test` skips it. The test makes read-only calls by default.
 
 ```bash
-ADJUTOR_SECRET_KEY=<sk_test key> ADJUTOR_BASE_URL=<gateway URL> npm run test:live
+LENDSQR_SECRET_KEY=<test key> LENDSQR_BASE_URL=<gateway URL> npm run test:live
 ```
 
-The test accepts only an `sk_test_` key. Do not run it against production.
+The test accepts only an `sk_test_` key. Do not run it against production. Ask the SDK maintainers for the test gateway URL and a test key.
 
 | Variable | Effect |
 | --- | --- |
-| `ADJUTOR_LIVE_BVN` | Also runs `verification.getBvn`. The call is billed. |
-| `ADJUTOR_LIVE_ACCOUNT_NUMBER` and `ADJUTOR_LIVE_BANK_CODE` | Also run `verification.resolveBankAccount`. The call is billed. |
+| `LENDSQR_LIVE_BVN` | Also runs `verification.getBvn`. The call is billed. |
+| `LENDSQR_LIVE_ACCOUNT_NUMBER` and `LENDSQR_LIVE_BANK_CODE` | Also run `verification.resolveBankAccount`. The call is billed. |
 
-### Gateways
+## Pull requests
 
-| Environment | Base URL |
-| --- | --- |
-| Local Pecunia | `http://localhost:3000/adjutor/v2` |
-| Dev | `https://vigil-test.lendsqr.com/pecunia/adjutor/v2` |
-| Production | `https://adjutor.lendsqr.com/v2` |
-
-Get a test key from the dev Adjutor dashboard. The organization's Adjutor wallet must have a balance, because priced calls fail without one.
-
-### Local Pecunia
-
-Start the backend from `pecunia-backend` with Node.js 24:
-
-```bash
-PORT=3000 npm run dev
-```
-
-- `SECRET_KEY` in `local.env` must hold the value of the AWS SSM parameter `pecunia.dev.SECRET_KEY`. If it does not, every `sk_` key fails.
-- If you cannot reach `redis.obscudo.com`, start a local Redis and add `REDIS_HOST=127.0.0.1 REDIS_PASSWORD= REDIS_USERNAME=` to the command.
-- Pecunia reads dynamic routes once, at startup. If you add a route to the database, restart the server.
-- Dynamic routes forward to the Pecunia admin API on `vigil-test.lendsqr.com`, not to your local server.
+- Open the pull request against `dev`.
+- Put the ClickUp task in the title or the description. A CI check fails without it.
+- Request a review from Jemimah, Kayode or Deji. Every pull request needs one approval, promotion pull requests included.
 
 ## Releases
 
-The `Publish` workflow in `.github/workflows/publish.yml` publishes the package to GitHub Packages. It runs when you push a tag that starts with `v`.
+Each SDK has its own version and its own tag.
 
-1. In a pull request to `dev`, update the version in `package.json`. A removed or renamed method, or a narrower type, is a major version change.
-2. Merge the change through `staging` to `main`.
-3. Tag the merge commit on `main` and push the tag:
+| SDK | Tag | Workflow | Registry |
+| --- | --- | --- | --- |
+| Node | `node-v<version>`, for example `node-v0.2.0` | `.github/workflows/publish-node.yml` | npm |
+| Python | `python-v<version>`, for example `python-v0.2.0` | `.github/workflows/publish-python.yml` | PyPI |
 
-   ```bash
-   git switch main && git pull
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
+To release an SDK, do these steps:
 
-The workflow stops if the tagged commit is not on `main`, or if the tag does not match the version in `package.json`. Before the upload, `prepublishOnly` runs `npm run check`.
+1. Set the version in `node/package.json` or `python/pyproject.toml`.
+2. Add the release to `docs/changelog.md`.
+3. Merge the change to `main`.
+4. Push the tag on the merge commit.
 
-The workflow uses the built-in `GITHUB_TOKEN`, so it needs no extra secret.
+If the tag is not on `main`, or the tag does not match the version, the workflow fails. Both registries use trusted publishing, so the workflows hold no registry tokens. The npm package has a provenance statement.

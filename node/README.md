@@ -1,13 +1,14 @@
 # lendsqr
 
-TypeScript and JavaScript client for the Lendsqr Adjutor API.
+The official Node.js and TypeScript library for the Lendsqr API.
 
 The SDK sends the same HTTP requests as the REST API. It adds the API key, request IDs, timeouts and typed errors. It returns response bodies unchanged.
 
 ```ts
 import { Lendsqr } from 'lendsqr';
 
-const lendsqr = new Lendsqr({ apiKey: process.env.LENDSQR_SECRET_KEY! });
+// Reads the key from LENDSQR_SECRET_KEY.
+const lendsqr = new Lendsqr();
 
 const { body } = await lendsqr.verification.resolveBankAccount({ account_number: '0123456789', bank_code: '058' });
 console.log(body.data);
@@ -32,8 +33,8 @@ Use the SDK on a server only. Your secret key authorizes billed calls against yo
 
 ```ts
 const lendsqr = new Lendsqr({
-  apiKey: process.env.LENDSQR_SECRET_KEY!,  // required
-  baseUrl: 'https://adjutor.lendsqr.com/v2', // default
+  apiKey: process.env.LENDSQR_SECRET_KEY,   // default: LENDSQR_SECRET_KEY
+  baseUrl: 'https://adjutor.lendsqr.com/v2', // default: LENDSQR_BASE_URL, then this URL
   timeoutMs: 30_000,                         // default, for the whole request
   headers: { 'X-App-Version': '1.4.0' },     // sent on every call
   requestIdProvider: () => myTraceId(),      // default: crypto.randomUUID()
@@ -44,7 +45,7 @@ const lendsqr = new Lendsqr({
 
 The constructor throws `LendsqrConfigError` in these cases:
 
-- The key is missing, or it has characters that are not valid in an HTTP header.
+- The key is missing from the options and from `LENDSQR_SECRET_KEY`, or it has characters that are not valid in an HTTP header.
 - `baseUrl` is not an http or https URL, or it has a query, a hash or credentials.
 - `timeoutMs` is not between 1 and 2,147,483,647.
 
@@ -71,14 +72,14 @@ The SDK URL-encodes every ID that goes into a path. If an ID is empty, `.` or `.
 | `loans` | Products, scoring, offers, booking, approval, repayment, termination |
 | `directDebit` | Mandates, debits, mandate banks, balance lookup |
 
-[docs/support-matrix.md](docs/support-matrix.md) lists each method with the route it calls.
+[docs/support-matrix.md](../docs/support-matrix.md) lists each method with the route it calls.
 
 ## Responses
 
 Each method returns the full response:
 
 ```ts
-const res = await lendsqr.verification.getBvn('22212345678');
+const res = await lendsqr.verification.getBvn(bvn);
 
 res.body;      // the JSON body: { status, message, data, meta? }
 res.status;    // 200
@@ -102,7 +103,7 @@ All errors extend `LendsqrError`. `instanceof` works across the ESM and CommonJS
 
 | Error | Thrown when | Fields |
 | --- | --- | --- |
-| `LendsqrApiError` | Adjutor returns a status outside 2xx | `status`, `body`, `headers`, `requestId`, `traceId`, `rateLimit`, `method`, `path` |
+| `LendsqrApiError` | Adjutor returns a status outside 2xx | `status`, `body`, `headers`, `requestId`, `traceId`, `rateLimit`, `method`, `route` |
 | `LendsqrRateLimitError` | Adjutor returns 429. Extends `LendsqrApiError`. | `rateLimit.retryAfter`, in seconds |
 | `LendsqrTransportError` | No response arrives | `reason` (`network`, `timeout` or `aborted`), `requestId`, `cause` |
 | `LendsqrConfigError` | A client option or a per-call `timeoutMs` is not valid | |
@@ -111,7 +112,7 @@ All errors extend `LendsqrError`. `instanceof` works across the ESM and CommonJS
 import { LendsqrApiError, LendsqrRateLimitError, LendsqrTransportError } from 'lendsqr';
 
 try {
-  await lendsqr.loans.repay(loanId, { amount: 5000 });
+  await lendsqr.loans.repay(loanId, { amount: 50000 });
 } catch (error) {
   if (error instanceof LendsqrRateLimitError) {
     scheduleLater(error.rateLimit.retryAfter);
@@ -158,11 +159,13 @@ Response bodies contain BVNs, phone numbers and account numbers. If you log bodi
 
 ## Examples
 
+The examples use an invented Nigerian customer, Ado John Sule. `bvn` holds the customer's BVN. Never put a real BVN in code, tests or docs.
+
 ### BVN consent (OTP)
 
 ```ts
 // Adjutor sends an OTP to the phone number or email linked to the BVN.
-await lendsqr.verification.startBvnConsent(bvn, { contact: '08012345678' });
+await lendsqr.verification.startBvnConsent(bvn, { contact: '+2348012345678' });
 
 // Submit the OTP from the customer. The limit is 5 attempts in 15 minutes.
 const { body } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
@@ -184,10 +187,10 @@ const { body: decision } = await lendsqr.decisioning.scoreWithModel(modelId, { b
 
 ```ts
 const { body: created } = await lendsqr.customers.create({
-  bvn, bvn_phone_number: '08012345678', phone_number: '+2348012345678',
-  dob: '1990-01-31', email: 'ada@example.com',
+  bvn, bvn_phone_number: '+2348012345678', phone_number: '+2348012345678',
+  dob: '1990-01-31', email: 'ado.sule@example.com',
   account_number: '0123456789', bank_code: '058',
-  city: 'Yaba', address: '1 Herbert Macaulay Way'
+  city: 'Lekki', address: '12 Admiralty Way, Lekki, Lagos'
 });
 
 const { body: booked } = await lendsqr.loans.book({
@@ -256,4 +259,4 @@ Legacy routes such as `/misc/banks`, `/creditbureaus/cr/:bvn` and `/loans/produc
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The package follows [semantic versioning](https://semver.org).
+See [CONTRIBUTING.md](../CONTRIBUTING.md). The package follows [semantic versioning](https://semver.org).

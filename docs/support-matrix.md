@@ -1,6 +1,6 @@
 # Support matrix
 
-This matrix covers SDK version 0.1.0. The dynamic routes were checked against the production `adjutor.api_service_routes` table on 2026-11-14. Every path is relative to the base URL, which defaults to `https://adjutor.lendsqr.com/v2`.
+This matrix covers version 0.2.0 of the Node and Python SDKs. The dynamic routes were checked against the production `adjutor.api_service_routes` table on 2026-11-14. Every path is relative to the base URL, which defaults to `https://adjutor.lendsqr.com/v2`.
 
 ## Statuses
 
@@ -12,94 +12,107 @@ This matrix covers SDK version 0.1.0. The dynamic routes were checked against th
 | Alias | A legacy route that still works. Its method is marked `@deprecated`. Use the current method instead. |
 | Dynamic | A route that is set in the database, not in code. Adjutor forwards query values only on routes set up to do so. The SDK accepts query values only on those routes. |
 
+## Billing and country
+
+| Value | Meaning |
+| --- | --- |
+| Billed | Adjutor charges your organization's wallet after a successful call. The price is on `profile.listPricing()`. |
+| Billed on a match | When Adjutor finds the identity, it charges. A 404 is free. |
+| Price by country | The price depends on the country of your organization. Some countries pay nothing. |
+| Depends on your plan | The route is dynamic, so its price is set for your organization. Ask Lendsqr for the price. |
+| Free | Adjutor does not charge. Your organization still needs an Adjutor wallet. |
+| Nigeria only | The call needs Nigerian data, for example a BVN, a NUBAN account or a Nigerian bank. |
+| Global | The call works for organizations in any country. |
+| Not confirmed | Lendsqr did not yet publish the countries for this call. |
+
 ## Static operations
 
-| SDK method | Route | Status |
-| --- | --- | --- |
-| `system.getStatus()` | `GET /status` | Typed |
-| `reference.listBanks()` | `GET /banks` | Typed request |
-| `reference.listBanksLegacy()` | `GET /misc/banks` | Alias of `listBanks` |
-| `reference.listStates({ country? })` | `GET /states` | Typed request |
-| `reference.listLgas(stateId)` | `GET /states/:state_id/lgas` | Typed request |
-| `verification.resolveBankAccount(input)` | `POST /verification/bankaccount` | Typed request |
-| `verification.resolveBankAccountWithBvn(input)` | `POST /verification/bankaccount/bvn` | Typed request |
-| `verification.getBvn(bvn)` | `GET /verification/bvn/:bvn` | Typed request |
-| `verification.startBvnConsent(bvn, { contact })` | `POST /verification/bvn/:bvn` | Typed request |
-| `verification.completeBvnConsent(bvn, { otp })` | `PUT /verification/bvn/:bvn` | Typed request |
-| `verification.startBvnAccountsConsent(bvn, { contact })` | `POST /verification/bvn/:bvn/accounts` | Typed request |
-| `verification.completeBvnAccountsConsent(bvn, { otp })` | `PUT /verification/bvn/:bvn/accounts` | Typed request |
-| `verification.compareBvnSelfie(bvn, { image })` | `POST /verification/bvn/:bvn/selfies` | Typed request |
-| `verification.getNin(nin)` | `GET /verification/nin/:nin` | Typed request |
-| `verification.getEcosystem(bvn)` | `GET /verification/ecosystem/:bvn` | Typed request |
-| `verification.getKarma(identity)` | `GET /verification/karma/:identity` | Typed request. "Not found" is HTTP 404. |
-| `creditBureaus.getCreditRegistry(bvn)` | `GET /credit-check/cr/:bvn` | Typed request |
-| `creditBureaus.getCreditRegistryLegacy(bvn)` | `GET /creditbureaus/cr/:bvn` | Alias of `getCreditRegistry` |
-| `creditBureaus.getCrc(bvn)` | `GET /credit-check/crc/:bvn` | Typed request |
-| `creditBureaus.getCrcLegacy(bvn)` | `GET /creditbureaus/crc/:bvn` | Alias of `getCrc` |
-| `creditBureaus.getFirstCentral(bvn)` | `GET /creditbureaus/firstcentral/:bvn` | Typed request |
-| `decisioning.listModels()` | `GET /decisioning/models` | Typed request |
-| `decisioning.getModelSettings(id)` | `GET /decisioning/models/:id/settings` | Typed request |
-| `decisioning.scoreWithModel(id, input)` | `POST /decisioning/models/:id` | Pass-through |
-| `decisioning.score(input)` | `POST /decisioning/scoring` | Pass-through |
-| `profile.getWallet()` | `GET /profile/wallet` | Typed request |
-| `profile.listPricing()` | `GET /profile/pricing` | Typed request |
-| `profile.listAudit({ page?, limit? })` | `GET /profile/audit` | Typed request, paginated |
-| `bankStatements.listBanks()` | `GET /bank-statements/mbs/banks` | Typed request |
-| `bankStatements.requestStatement(input)` | `POST /bank-statements/mbs/request` | Typed request |
-| `bankStatements.getStatement(input)` | `POST /bank-statements/mbs/statement` | Typed request |
-| `statementAnalysis.submit(input)` | `POST /statement-analysis` (JSON or multipart) | Typed request, HTTP 202 |
-| `statementAnalysis.get(analysisId)` | `GET /statement-analysis/:analysis_id` | Typed request |
-| `sms.listEntityAccounts(identifier)` | `GET /oraculi/sms/entities/:identifier/accounts` | Typed request |
-| `sms.listAccountTransactions(accountUuid)` | `GET /oraculi/sms/accounts/:account_uuid/transactions` | Typed request |
-| `sms.listSessionAccounts(sessionId)` | `GET /oraculi/sms/:session_id/accounts` | Alias (legacy session route) |
-| `sms.listSessionTransactions(sessionId)` | `GET /oraculi/sms/:session_id/transactions` | Alias (legacy session route) |
-| `sms.listSessionAccountTransactions(sessionId, sender, accountNumber)` | `GET /oraculi/sms/:session_id/accounts/:sender/:account_number/transactions` | Alias (legacy session route) |
-| `directDebit.lookupBalance(input)` | `POST /direct-debit/banks/balance-lookup` | Pass-through |
-| `data.fetch(path, query?)` | `GET /data/<global path>` | Typed envelope, paths, filters and sort columns, paginated (see below) |
-| `data.listOptions()` | `GET /data/options` | Typed rows (`name`, `description`, `path`) |
-| `data.fetchCustom(path, query?)` | `GET /data/<organization path>` | Typed envelope, untyped path and filters |
+| Node method | Python method | Route | Status | Billed | Country |
+| --- | --- | --- | --- | --- | --- |
+| `system.getStatus()` | `system.get_status()` | `GET /status` | Typed | Free | Global |
+| `reference.listBanks()` | `reference.list_banks()` | `GET /banks` | Typed request | Free | Nigeria only |
+| `reference.listBanksLegacy()` | `reference.list_banks_legacy()` | `GET /misc/banks` | Alias of `listBanks` | Free | Nigeria only |
+| `reference.listStates({ country? })` | `reference.list_states()` | `GET /states` | Typed request | Free | Global |
+| `reference.listLgas(stateId)` | `reference.list_lgas()` | `GET /states/:state_id/lgas` | Typed request | Free | Global |
+| `verification.resolveBankAccount(input)` | `verification.resolve_bank_account()` | `POST /verification/bankaccount` | Typed request | Billed | Nigeria only |
+| `verification.resolveBankAccountWithBvn(input)` | `verification.resolve_bank_account_with_bvn()` | `POST /verification/bankaccount/bvn` | Typed request | Billed | Nigeria only |
+| `verification.getBvn(bvn)` | `verification.get_bvn()` | `GET /verification/bvn/:bvn` | Typed request | Billed | Nigeria only |
+| `verification.startBvnConsent(bvn, { contact })` | `verification.start_bvn_consent()` | `POST /verification/bvn/:bvn` | Typed request | Billed | Nigeria only |
+| `verification.completeBvnConsent(bvn, { otp })` | `verification.complete_bvn_consent()` | `PUT /verification/bvn/:bvn` | Typed request | Billed | Nigeria only |
+| `verification.startBvnAccountsConsent(bvn, { contact })` | `verification.start_bvn_accounts_consent()` | `POST /verification/bvn/:bvn/accounts` | Typed request | Billed | Nigeria only |
+| `verification.completeBvnAccountsConsent(bvn, { otp })` | `verification.complete_bvn_accounts_consent()` | `PUT /verification/bvn/:bvn/accounts` | Typed request | Billed | Nigeria only |
+| `verification.compareBvnSelfie(bvn, { image })` | `verification.compare_bvn_selfie()` | `POST /verification/bvn/:bvn/selfies` | Typed request | Billed | Nigeria only |
+| `verification.getNin(nin)` | `verification.get_nin()` | `GET /verification/nin/:nin` | Typed request | Billed | Nigeria only |
+| `verification.getEcosystem(bvn)` | `verification.get_ecosystem()` | `GET /verification/ecosystem/:bvn` | Typed request | Billed on a match | Nigeria only |
+| `verification.getKarma(identity)` | `verification.get_karma()` | `GET /verification/karma/:identity` | Typed request. "Not found" is HTTP 404. | Billed on a match | Global |
+| `creditBureaus.getCreditRegistry(bvn)` | `credit_bureaus.get_credit_registry()` | `GET /credit-check/cr/:bvn` | Typed request | Billed | Nigeria only |
+| `creditBureaus.getCreditRegistryLegacy(bvn)` | `credit_bureaus.get_credit_registry_legacy()` | `GET /creditbureaus/cr/:bvn` | Alias of `getCreditRegistry` | Billed | Nigeria only |
+| `creditBureaus.getCrc(bvn)` | `credit_bureaus.get_crc()` | `GET /credit-check/crc/:bvn` | Typed request | Billed | Nigeria only |
+| `creditBureaus.getCrcLegacy(bvn)` | `credit_bureaus.get_crc_legacy()` | `GET /creditbureaus/crc/:bvn` | Alias of `getCrc` | Billed | Nigeria only |
+| `creditBureaus.getFirstCentral(bvn)` | `credit_bureaus.get_first_central()` | `GET /creditbureaus/firstcentral/:bvn` | Typed request | Billed | Nigeria only |
+| `decisioning.listModels()` | `decisioning.list_models()` | `GET /decisioning/models` | Typed request | Free | Global |
+| `decisioning.getModelSettings(id)` | `decisioning.get_model_settings()` | `GET /decisioning/models/:id/settings` | Typed request | Free | Global |
+| `decisioning.scoreWithModel(id, input)` | `decisioning.score_with_model()` | `POST /decisioning/models/:id` | Pass-through | Billed | Not confirmed |
+| `decisioning.score(input)` | `decisioning.score()` | `POST /decisioning/scoring` | Pass-through | Billed | Not confirmed |
+| `profile.getWallet()` | `profile.get_wallet()` | `GET /profile/wallet` | Typed request | Free | Global |
+| `profile.listPricing()` | `profile.list_pricing()` | `GET /profile/pricing` | Typed request | Free | Global |
+| `profile.listAudit({ page?, limit? })` | `profile.list_audit()` | `GET /profile/audit` | Typed request, paginated | Free | Global |
+| `bankStatements.listBanks()` | `bank_statements.list_banks()` | `GET /bank-statements/mbs/banks` | Typed request | Free | Nigeria only |
+| `bankStatements.requestStatement(input)` | `bank_statements.request_statement()` | `POST /bank-statements/mbs/request` | Typed request | Free | Nigeria only |
+| `bankStatements.getStatement(input)` | `bank_statements.get_statement()` | `POST /bank-statements/mbs/statement` | Typed request | Billed | Nigeria only |
+| `statementAnalysis.submit(input)` | `statement_analysis.submit()` | `POST /statement-analysis` (JSON or multipart) | Typed request, HTTP 202 | Price by country | Global |
+| `statementAnalysis.get(analysisId)` | `statement_analysis.get()` | `GET /statement-analysis/:analysis_id` | Typed request | Free | Global |
+| `sms.listEntityAccounts(identifier)` | `sms.list_entity_accounts()` | `GET /oraculi/sms/entities/:identifier/accounts` | Typed request | Billed | Not confirmed |
+| `sms.listAccountTransactions(accountUuid)` | `sms.list_account_transactions()` | `GET /oraculi/sms/accounts/:account_uuid/transactions` | Typed request | Billed | Not confirmed |
+| `sms.listSessionAccounts(sessionId)` | `sms.list_session_accounts()` | `GET /oraculi/sms/:session_id/accounts` | Alias (legacy session route) | Billed | Not confirmed |
+| `sms.listSessionTransactions(sessionId)` | `sms.list_session_transactions()` | `GET /oraculi/sms/:session_id/transactions` | Alias (legacy session route) | Billed | Not confirmed |
+| `sms.listSessionAccountTransactions(sessionId, sender, accountNumber)` | `sms.list_session_account_transactions()` | `GET /oraculi/sms/:session_id/accounts/:sender/:account_number/transactions` | Alias (legacy session route) | Billed | Not confirmed |
+| `directDebit.lookupBalance(input)` | `direct_debit.lookup_balance()` | `POST /direct-debit/banks/balance-lookup` | Pass-through | Billed | Nigeria only |
+| `data.fetch(path, query?)` | `data.fetch()` | `GET /data/<global path>` | Typed envelope, paths, filters and sort columns, paginated (see below) | Free | Global |
+| `data.listOptions()` | `data.list_options()` | `GET /data/options` | Typed rows (`name`, `description`, `path`) | Free | Global |
+| `data.fetchCustom(path, query?)` | `data.fetch_custom()` | `GET /data/<organization path>` | Typed envelope, untyped path and filters | Free | Global |
 
 ## Dynamic operations
 
-The Webhook column marks routes that send a webhook if your app has a webhook URL. Adjutor sends the webhook even if the write fails.
+The Webhook column marks routes that send a webhook. When your app has a webhook URL, Adjutor sends the webhook for each write, also for a write that fails.
 
-| SDK method | Route | Status | Webhook |
-| --- | --- | --- | --- |
-| `customers.list()` | `GET /customers` | Dynamic, typed (`{ users }`), first page only, no page info | |
-| `customers.get(id)` | `GET /customers/:id` | Dynamic, typed (`{ user }` with kin, guarantors and virtual accounts) | |
-| `customers.create(input)` | `POST /customers` | Dynamic, typed (`{ user }`) | ✓ |
-| `customers.getOrCreate(input)` | `POST /customers/get-or-create` | Dynamic, typed request | ✓ |
-| `customers.onboard(input)` | `POST /onboard/customer` | Dynamic, typed request, extra fields allowed | |
-| `customers.update(id, input)` | `PATCH /customers/:id` | Dynamic, typed (`{ user }`) | ✓ |
-| `customers.activate(id)` | `PUT /customers/:id/activate` | Dynamic, typed (`data` is `null`) | ✓ |
-| `customers.listBankAccounts(id)` | `GET /customers/:id/bank-accounts` | Dynamic, typed (`{ banks }`) | |
-| `customers.addBankAccount(id, input)` | `POST /customers/:id/bank-accounts` | Dynamic, typed request | ✓ |
-| `customers.deleteBankAccount(id, bankAccountId)` | `DELETE /customers/:id/bank-accounts/:bankAccountId` | Dynamic | ✓ |
-| `customers.listCards(id)` | `GET /customers/:id/cards` | Dynamic, typed (`{ cards }`) | |
-| `customers.deactivateCard(id, cardId, { disabled? })` | `PATCH /customers/:id/cards/:cardId` | Dynamic, typed request | ✓ |
-| `customers.deleteCard(id, cardId)` | `DELETE /customers/:id/cards/:cardId` | Dynamic | ✓ |
-| `customers.listLogs(id)` | `GET /customers/:id/logs` | Dynamic | |
-| `wallets.listForCustomer(id)` | `GET /customers/:id/wallets` | Dynamic, typed (`{ wallets }`) | |
-| `wallets.listTransactions(id, walletId, { page?, limit?, since? })` | `GET /customers/:id/wallets/:walletId/transactions` | Dynamic, typed (`{ transactions, page_info }`). The only dynamic route that forwards query values. Returns all of the customer's transactions, for any wallet ID. | |
-| `loans.listProducts()` | `GET /loan-products` | Dynamic | |
-| `loans.listProductsLegacy()` | `GET /loans/products` | Dynamic, alias of `listProducts` | |
-| `loans.scoreCustomer(input)` | `POST /customers/loans/score` | Dynamic, typed request | ✓ |
-| `loans.getOffers(input)` | `POST /customers/loan-offers` | Dynamic, pass-through | |
-| `loans.request(input)` | `POST /customers/loans-request` | Dynamic, typed request | |
-| `loans.book(input)` | `POST /customers/loans` | Dynamic, typed request | ✓ |
-| `loans.getCustomerLoan(loanId)` | `GET /customers/loans/:id` | Dynamic, typed (the loan record) | |
-| `loans.listForCustomer(customerId)` | `GET /customers/:id/loans` | Dynamic | |
-| `loans.approve(loanId, input?)` | `PUT /customers/loans/:id` | Dynamic, typed request | ✓ |
-| `loans.repay(loanId, input)` | `POST /customers/loans/:id/repay` | Dynamic, typed request | ✓ |
-| `loans.reverseRepayment(loanId, transactionId, input)` | `POST /loans/:loan_id/repayments/:transaction_id/reverse` | Dynamic, typed request | |
-| `loans.terminate(loanId, { reason })` | `POST /loans/:id/terminate` | Dynamic, typed request | |
-| `directDebit.listMandateBanks()` | `GET /direct-debit-mandates/banks` | Dynamic | |
-| `directDebit.createMandate(input)` | `POST /direct-debit-mandates` | Dynamic, typed request (three variants) | ✓ |
-| `directDebit.getMandate(id)` | `GET /direct-debit-mandates/:id` | Dynamic | |
-| `directDebit.debitMandate(id, input)` | `POST /direct-debit-mandates/:id/debit` | Dynamic, typed request | ✓ |
-| `directDebit.activateMandate(id, input?)` | `PATCH /direct-debit-mandates/:id/activate` | Dynamic, pass-through | ✓ |
-| `directDebit.deactivateMandate(id, input?)` | `PATCH /direct-debit-mandates/:id/deactivate` | Dynamic, pass-through | ✓ |
-| `directDebit.cancelMandate(id, input?)` | `PATCH /direct-debit-mandates/:id/cancel` | Dynamic, pass-through | ✓ |
+| Node method | Python method | Route | Status | Webhook | Billed | Country |
+| --- | --- | --- | --- | --- | --- | --- |
+| `customers.list()` | `customers.list()` | `GET /customers` | Dynamic, typed (`{ users }`), first page only, no page info |  | Depends on your plan | Not confirmed |
+| `customers.get(id)` | `customers.get()` | `GET /customers/:id` | Dynamic, typed (`{ user }` with kin, guarantors and virtual accounts) |  | Depends on your plan | Not confirmed |
+| `customers.create(input)` | `customers.create()` | `POST /customers` | Dynamic, typed (`{ user }`) | ✓ | Depends on your plan | Nigeria only |
+| `customers.getOrCreate(input)` | `customers.get_or_create()` | `POST /customers/get-or-create` | Dynamic, typed request | ✓ | Depends on your plan | Nigeria only |
+| `customers.onboard(input)` | `customers.onboard()` | `POST /onboard/customer` | Dynamic, typed request, extra fields allowed |  | Depends on your plan | Not confirmed |
+| `customers.update(id, input)` | `customers.update()` | `PATCH /customers/:id` | Dynamic, typed (`{ user }`) | ✓ | Depends on your plan | Not confirmed |
+| `customers.activate(id)` | `customers.activate()` | `PUT /customers/:id/activate` | Dynamic, typed (`data` is `null`) | ✓ | Depends on your plan | Not confirmed |
+| `customers.listBankAccounts(id)` | `customers.list_bank_accounts()` | `GET /customers/:id/bank-accounts` | Dynamic, typed (`{ banks }`) |  | Depends on your plan | Not confirmed |
+| `customers.addBankAccount(id, input)` | `customers.add_bank_account()` | `POST /customers/:id/bank-accounts` | Dynamic, typed request | ✓ | Depends on your plan | Not confirmed |
+| `customers.deleteBankAccount(id, bankAccountId)` | `customers.delete_bank_account()` | `DELETE /customers/:id/bank-accounts/:bankAccountId` | Dynamic | ✓ | Depends on your plan | Not confirmed |
+| `customers.listCards(id)` | `customers.list_cards()` | `GET /customers/:id/cards` | Dynamic, typed (`{ cards }`) |  | Depends on your plan | Not confirmed |
+| `customers.deactivateCard(id, cardId, { disabled? })` | `customers.deactivate_card()` | `PATCH /customers/:id/cards/:cardId` | Dynamic, typed request | ✓ | Depends on your plan | Not confirmed |
+| `customers.deleteCard(id, cardId)` | `customers.delete_card()` | `DELETE /customers/:id/cards/:cardId` | Dynamic | ✓ | Depends on your plan | Not confirmed |
+| `customers.listLogs(id)` | `customers.list_logs()` | `GET /customers/:id/logs` | Dynamic |  | Depends on your plan | Not confirmed |
+| `wallets.listForCustomer(id)` | `wallets.list_for_customer()` | `GET /customers/:id/wallets` | Dynamic, typed (`{ wallets }`) |  | Depends on your plan | Not confirmed |
+| `wallets.listTransactions(id, walletId, { page?, limit?, since? })` | `wallets.list_transactions()` | `GET /customers/:id/wallets/:walletId/transactions` | Dynamic, typed (`{ transactions, page_info }`). The only dynamic route that forwards query values. Returns all of the customer's transactions, for any wallet ID. |  | Depends on your plan | Not confirmed |
+| `loans.listProducts()` | `loans.list_products()` | `GET /loan-products` | Dynamic |  | Depends on your plan | Not confirmed |
+| `loans.listProductsLegacy()` | `loans.list_products_legacy()` | `GET /loans/products` | Dynamic, alias of `listProducts` |  | Depends on your plan | Not confirmed |
+| `loans.scoreCustomer(input)` | `loans.score_customer()` | `POST /customers/loans/score` | Dynamic, typed request | ✓ | Depends on your plan | Nigeria only |
+| `loans.getOffers(input)` | `loans.get_offers()` | `POST /customers/loan-offers` | Dynamic, pass-through |  | Depends on your plan | Not confirmed |
+| `loans.request(input)` | `loans.request()` | `POST /customers/loans-request` | Dynamic, typed request |  | Depends on your plan | Not confirmed |
+| `loans.book(input)` | `loans.book()` | `POST /customers/loans` | Dynamic, typed request | ✓ | Depends on your plan | Not confirmed |
+| `loans.getCustomerLoan(loanId)` | `loans.get_customer_loan()` | `GET /customers/loans/:id` | Dynamic, typed (the loan record) |  | Depends on your plan | Not confirmed |
+| `loans.listForCustomer(customerId)` | `loans.list_for_customer()` | `GET /customers/:id/loans` | Dynamic |  | Depends on your plan | Not confirmed |
+| `loans.approve(loanId, input?)` | `loans.approve()` | `PUT /customers/loans/:id` | Dynamic, typed request | ✓ | Depends on your plan | Not confirmed |
+| `loans.repay(loanId, input)` | `loans.repay()` | `POST /customers/loans/:id/repay` | Dynamic, typed request | ✓ | Depends on your plan | Not confirmed |
+| `loans.reverseRepayment(loanId, transactionId, input)` | `loans.reverse_repayment()` | `POST /loans/:loan_id/repayments/:transaction_id/reverse` | Dynamic, typed request |  | Depends on your plan | Not confirmed |
+| `loans.terminate(loanId, { reason })` | `loans.terminate()` | `POST /loans/:id/terminate` | Dynamic, typed request |  | Depends on your plan | Not confirmed |
+| `directDebit.listMandateBanks()` | `direct_debit.list_mandate_banks()` | `GET /direct-debit-mandates/banks` | Dynamic |  | Depends on your plan | Nigeria only |
+| `directDebit.createMandate(input)` | `direct_debit.create_mandate()` | `POST /direct-debit-mandates` | Dynamic, typed request (three variants) | ✓ | Depends on your plan | Nigeria only |
+| `directDebit.getMandate(id)` | `direct_debit.get_mandate()` | `GET /direct-debit-mandates/:id` | Dynamic |  | Depends on your plan | Nigeria only |
+| `directDebit.debitMandate(id, input)` | `direct_debit.debit_mandate()` | `POST /direct-debit-mandates/:id/debit` | Dynamic, typed request | ✓ | Depends on your plan | Nigeria only |
+| `directDebit.activateMandate(id, input?)` | `direct_debit.activate_mandate()` | `PATCH /direct-debit-mandates/:id/activate` | Dynamic, pass-through | ✓ | Depends on your plan | Nigeria only |
+| `directDebit.deactivateMandate(id, input?)` | `direct_debit.deactivate_mandate()` | `PATCH /direct-debit-mandates/:id/deactivate` | Dynamic, pass-through | ✓ | Depends on your plan | Nigeria only |
+| `directDebit.cancelMandate(id, input?)` | `direct_debit.cancel_mandate()` | `PATCH /direct-debit-mandates/:id/cancel` | Dynamic, pass-through | ✓ | Depends on your plan | Nigeria only |
 
 ## Not in the SDK
 
