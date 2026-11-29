@@ -1,0 +1,42 @@
+name: Publish Python
+on:
+  push:
+    tags: ['python-v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-python
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish lendsqr to PyPI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: '3.12'
+
+      - name: Require the tag to be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Require the tag to match the package version
+        run: test "$GITHUB_REF_NAME" = "python-v$(uv version --short)"
+
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv build
+
+      - name: Publish with trusted publishing
+        run: uv publish --trusted-publishing always

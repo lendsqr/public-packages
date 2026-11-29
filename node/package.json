@@ -1,0 +1,74 @@
+{
+  "name": "lendsqr",
+  "version": "0.2.0",
+  "description": "Official Node.js and TypeScript library for the Lendsqr API",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lendsqr/lendsqr-sdk.git",
+    "directory": "node"
+  },
+  "homepage": "https://github.com/lendsqr/lendsqr-sdk/tree/main/node#readme",
+  "bugs": {
+    "url": "https://github.com/lendsqr/lendsqr-sdk/issues"
+  },
+  "keywords": [
+    "lendsqr",
+    "adjutor",
+    "lending",
+    "loans",
+    "kyc",
+    "bvn",
+    "credit",
+    "nigeria",
+    "api",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:live": "LENDSQR_LIVE_TEST=1 vitest run test/live.test.ts",
+    "lint:package": "publint --strict",
+    "lint:types": "attw --pack .",
+    "check": "npm run typecheck && npm test && npm run build && npm run lint:package && npm run lint:types",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@types/node": "^20.19.43",
+    "publint": "^0.3.25",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
