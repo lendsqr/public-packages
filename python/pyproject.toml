@@ -1,0 +1,53 @@
+[project]
+name = "lendsqr"
+version = "0.2.0"
+description = "Official Python library for the Lendsqr API"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Lendsqr", email = "engineering@lendsqr.com" }]
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27,<1"]
+keywords = ["lendsqr", "adjutor", "lending", "loans", "kyc", "bvn", "credit", "nigeria", "api", "sdk"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/lendsqr/lendsqr-sdk/tree/main/python"
+Repository = "https://github.com/lendsqr/lendsqr-sdk"
+Issues = "https://github.com/lendsqr/lendsqr-sdk/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.13", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lendsqr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "scripts"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"

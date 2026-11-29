@@ -6,3 +6,8 @@ coverage/
 .env*
 test-data/
 release/
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
