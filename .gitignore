@@ -12,3 +12,4 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 examples/node/package-lock.json
+site/

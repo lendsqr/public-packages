@@ -61,13 +61,15 @@
     "lint:package": "publint --strict",
     "lint:types": "attw --pack .",
     "check": "npm run typecheck && npm test && npm run build && npm run lint:package && npm run lint:types",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run check",
+    "docs": "typedoc"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@types/node": "^20.19.43",
     "publint": "^0.3.25",
     "tsup": "^8.5.1",
+    "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }

@@ -29,11 +29,11 @@ Use the SDK on a server only. Your secret key authorizes billed calls against yo
 lendsqr = Lendsqr(
     api_key=os.environ["LENDSQR_SECRET_KEY"],  # default: LENDSQR_SECRET_KEY
     base_url="https://adjutor.lendsqr.com/v2",  # default: LENDSQR_BASE_URL, then this URL
-    timeout=30.0,                               # default, in seconds, for the whole request
-    headers={"X-App-Version": "1.4.0"},         # sent on every call
-    request_id_provider=my_trace_id,            # default: a random UUID
+    timeout=30.0,  # default, in seconds, for the whole request
+    headers={"X-App-Version": "1.4.0"},  # sent on every call
+    request_id_provider=my_trace_id,  # default: a random UUID
     http_client=httpx.Client(proxy=PROXY_URL),  # your own client, which the SDK does not close
-    on_diagnostic=logger.debug,                 # optional, see Diagnostics
+    on_diagnostic=logger.debug,  # optional, see Diagnostics
 )
 ```
 
@@ -92,11 +92,11 @@ Each method returns a `LendsqrResponse`:
 ```python
 res = lendsqr.verification.get_bvn(bvn)
 
-res.body        # the JSON body: {"status", "message", "data", "meta"}
-res.status      # 200
-res.headers     # response headers, with lower-case names
+res.body  # the JSON body: {"status", "message", "data", "meta"}
+res.status  # 200
+res.headers  # response headers, with lower-case names
 res.request_id  # X-Request-ID
-res.trace_id    # X-Trace-ID, or None
+res.trace_id  # X-Trace-ID, or None
 res.rate_limit  # RateLimitInfo(limit, remaining, reset, retry_after)
 ```
 
@@ -176,25 +176,29 @@ res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
 ### Customers and loans
 
 ```python
-created = lendsqr.customers.create({
-    "bvn": bvn,
-    "bvn_phone_number": "+2348012345678",
-    "phone_number": "+2348012345678",
-    "dob": "1990-01-31",
-    "email": "ado.sule@example.com",
-    "account_number": "0123456789",
-    "bank_code": "058",
-    "city": "Lekki",
-    "address": "12 Admiralty Way, Lekki, Lagos",
-})
+created = lendsqr.customers.create(
+    {
+        "bvn": bvn,
+        "bvn_phone_number": "+2348012345678",
+        "phone_number": "+2348012345678",
+        "dob": "1990-01-31",
+        "email": "ado.sule@example.com",
+        "account_number": "0123456789",
+        "bank_code": "058",
+        "city": "Lekki",
+        "address": "12 Admiralty Way, Lekki, Lagos",
+    }
+)
 
-booked = lendsqr.loans.book({
-    "user_id": customer_id,
-    "product_id": product_id,
-    "requested_amount": 50000,
-    "proposed_tenor": 3,
-    "proposed_tenor_period": "months",
-})
+booked = lendsqr.loans.book(
+    {
+        "user_id": customer_id,
+        "product_id": product_id,
+        "requested_amount": 50000,
+        "proposed_tenor": 3,
+        "proposed_tenor_period": "months",
+    }
+)
 ```
 
 ### Statement upload

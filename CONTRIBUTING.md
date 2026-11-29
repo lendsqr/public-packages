@@ -70,9 +70,27 @@ Each SDK method maps to one Adjutor route. If you add or change a method, update
 - The Node operation table in `node/test/operations.test.ts`
 - The Python module in `python/src/lendsqr/_resources/sync.py`, then the generated async module
 - The Python operation table in `python/tests/test_operations.py`
-- The module page in `docs/modules/` and `docs/support-matrix.md`
+- The routes and statuses in `docs/support-matrix.md`
 
 If a public method is missing from an operation table, a test fails.
+
+Then write the module pages and the Billed and Country columns of the support matrix from the Python docstrings:
+
+```bash
+uv run --project python python scripts/generate_docs.py
+```
+
+If a generated page does not match the SDK, the `Docs` workflow fails.
+
+To build the docs site and the Node reference on your computer, run these commands from the repository root:
+
+```bash
+uv run --project python --group docs mkdocs serve
+```
+
+```bash
+npm run docs --prefix node
+```
 
 Each method doc says whether the call is billed and whether it works only in Nigeria or globally. Use the same text in the TSDoc and in the docstring.
 
