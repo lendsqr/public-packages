@@ -1,0 +1,9 @@
+{
+  "name": "lendsqr-examples",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "lendsqr": "file:../../node"
+  }
+}

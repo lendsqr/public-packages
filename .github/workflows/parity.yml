@@ -1,0 +1,41 @@
+name: Parity
+on:
+  pull_request:
+    paths: ['node/**', 'python/**', 'scripts/check_parity.py', '.github/workflows/parity.yml']
+  push:
+    branches: [dev, staging, main]
+    paths: ['node/**', 'python/**', 'scripts/check_parity.py', '.github/workflows/parity.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    name: Same methods in Node and Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: '3.12'
+
+      - run: npm ci && npm run build
+        working-directory: node
+
+      - run: uv sync --locked
+        working-directory: python
+
+      - run: uv run --project python python scripts/check_parity.py

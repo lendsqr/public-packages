@@ -1,0 +1,42 @@
+name: Publish Node
+on:
+  push:
+    tags: ['node-v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-node
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish lendsqr to npm
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+
+      - name: Require the tag to be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Require the tag to match the package version
+        run: test "$GITHUB_REF_NAME" = "node-v$(node -p "require('./package.json').version")"
+
+      - run: npm ci
+
+      - name: Publish with trusted publishing and provenance
+        run: npm publish
