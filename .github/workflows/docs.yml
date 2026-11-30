@@ -1,0 +1,52 @@
+name: Docs
+on:
+  pull_request:
+    paths: ['docs/**', 'node/**', 'python/**', 'scripts/generate_docs.py', 'mkdocs.yml', '.github/workflows/docs.yml']
+  push:
+    branches: [dev, staging, main]
+    paths: ['docs/**', 'node/**', 'python/**', 'scripts/generate_docs.py', 'mkdocs.yml', '.github/workflows/docs.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the docs site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: python/uv.lock
+
+      - name: Install the docs tools
+        run: |
+          uv sync --locked --group docs --project python
+          npm ci --prefix node
+
+      - name: Check that the module pages match the SDK
+        run: uv run --project python python scripts/generate_docs.py --check
+
+      - name: Build the site
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+        run: uv run --project python --group docs mkdocs build --strict
+
+      - name: Build the Node reference
+        working-directory: node
+        run: npm run docs

@@ -1,0 +1,69 @@
+site_name: Lendsqr SDKs
+site_description: The official Node.js and Python libraries for the Lendsqr API
+repo_url: https://github.com/lendsqr/lendsqr-sdk
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - content.tabs.link
+    - navigation.sections
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [python/src]
+          options:
+            docstring_style: google
+            show_source: false
+            show_signature_annotations: true
+            separate_signature: true
+            filters: ['!^_']
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Authentication and environments: authentication-and-environments.md
+  - Responses and errors: responses-and-errors.md
+  - Retries, timeouts and request IDs: retries-timeouts-and-request-ids.md
+  - Webhooks: webhooks.md
+  - Guides:
+      - Verify a Nigerian customer: guides/verify-a-nigerian-customer.md
+      - Lend to a customer: guides/lend-to-a-customer.md
+      - Analyze a bank statement: guides/analyze-a-bank-statement.md
+  - Modules:
+      - System: modules/system.md
+      - Reference: modules/reference.md
+      - Verification: modules/verification.md
+      - Credit bureaus: modules/credit-bureaus.md
+      - Decisioning: modules/decisioning.md
+      - Profile: modules/profile.md
+      - Bank statements: modules/bank-statements.md
+      - Statement analysis: modules/statement-analysis.md
+      - SMS: modules/sms.md
+      - Data: modules/data.md
+      - Customers: modules/customers.md
+      - Wallets: modules/wallets.md
+      - Loans: modules/loans.md
+      - Direct debit: modules/direct-debit.md
+  - Support matrix: support-matrix.md
+  - Migrate from raw HTTP: migration-from-raw-http.md
+  - API reference:
+      - Node: reference/node.md
+      - Python: reference/python.md
+  - Changelog: changelog.md

@@ -1,0 +1,96 @@
+name: Examples
+on:
+  pull_request:
+    paths: ['node/**', 'python/**', 'examples/**', '.github/workflows/examples.yml']
+  workflow_dispatch:
+    inputs:
+      billed:
+        description: Also run the billed examples
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    name: Examples against the test environment
+    runs-on: ubuntu-latest
+    env:
+      LENDSQR_SECRET_KEY: ${{ secrets.LENDSQR_TEST_SECRET_KEY }}
+      LENDSQR_BASE_URL: ${{ secrets.LENDSQR_TEST_BASE_URL }}
+      BILLED: ${{ github.event_name == 'workflow_dispatch' && inputs.billed }}
+    steps:
+      - name: Skip without test secrets
+        id: secrets
+        run: |
+          if [ -z "$LENDSQR_SECRET_KEY" ] || [ -z "$LENDSQR_BASE_URL" ]; then
+            echo "The test secrets are not set, so the examples are skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.secrets.outputs.present == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.secrets.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        if: steps.secrets.outputs.present == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Build the Node SDK
+        if: steps.secrets.outputs.present == 'true'
+        working-directory: node
+        run: npm ci && npm run build
+
+      - name: Install the Node examples
+        if: steps.secrets.outputs.present == 'true'
+        working-directory: examples/node
+        run: npm install --no-audit --no-fund
+
+      - name: Install the Python SDK
+        if: steps.secrets.outputs.present == 'true'
+        working-directory: python
+        run: uv sync --locked
+
+      - name: Run the free Node examples
+        if: steps.secrets.outputs.present == 'true'
+        working-directory: examples/node
+        run: |
+          for example in status-and-banks wallet-balance fetch-loans handle-errors; do
+            echo "::group::$example"
+            node "$example.mjs"
+            echo "::endgroup::"
+          done
+
+      - name: Run the free Python examples
+        if: steps.secrets.outputs.present == 'true'
+        run: |
+          for example in status_and_banks wallet_balance fetch_loans handle_errors async_status; do
+            echo "::group::$example"
+            uv run --project python python "examples/python/$example.py"
+            echo "::endgroup::"
+          done
+
+      - name: Run the billed examples
+        if: steps.secrets.outputs.present == 'true' && env.BILLED == 'true'
+        env:
+          EXAMPLE_ACCOUNT_NUMBER: ${{ secrets.EXAMPLE_ACCOUNT_NUMBER }}
+          EXAMPLE_BANK_CODE: ${{ secrets.EXAMPLE_BANK_CODE }}
+        run: |
+          (cd examples/node && node resolve-bank-account.mjs)
+          uv run --project python python examples/python/resolve_bank_account.py
