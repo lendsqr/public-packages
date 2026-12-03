@@ -68,7 +68,7 @@ class AsyncSystemModule(AsyncModule):
     """API status."""
 
     async def get_status(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
-        """Returns whether the Adjutor API is operational.
+        """Returns whether the Lendsqr API is operational.
 
         Free. Global.
         """
@@ -346,17 +346,17 @@ class AsyncDecisioningModule(AsyncModule):
 
 
 class AsyncProfileModule(AsyncModule):
-    """Your organization's Adjutor wallet, pricing and audit log."""
+    """Your organization's API wallet, pricing and audit log."""
 
     async def get_wallet(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
-        """Returns the balance of your organization's Adjutor wallet.
+        """Returns the balance of your organization's API wallet.
 
         Free. Global.
         """
         return await self._send("GET", "/profile/wallet", **options)
 
     async def list_pricing(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
-        """Lists the price of each Adjutor service for your organization.
+        """Lists the price of each API service for your organization.
 
         Free. Global.
         """
@@ -365,7 +365,7 @@ class AsyncProfileModule(AsyncModule):
     async def list_audit(
         self, query: ListAuditParams | None = None, **options: Unpack[RequestOptions]
     ) -> LendsqrResult:
-        """Lists your organization's Adjutor calls, one page at a time.
+        """Lists your organization's API calls, one page at a time.
 
         Free. Global.
 
@@ -412,7 +412,7 @@ class AsyncStatementAnalysisModule(AsyncModule):
     """Bank statement analysis."""
 
     async def submit(self, params: SubmitStatementParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
-        """Submits a bank statement for analysis. Adjutor returns HTTP 202 and an analysis ID.
+        """Submits a bank statement for analysis. The API returns HTTP 202 and an analysis ID.
 
         Billed. Global. The price depends on your country.
 
@@ -445,7 +445,7 @@ class AsyncStatementAnalysisModule(AsyncModule):
 
 
 class AsyncSmsModule(AsyncModule):
-    """Accounts and transactions from SMS data (Oraculi)."""
+    """Accounts and transactions from SMS data."""
 
     async def list_entity_accounts(self, identifier: str, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists the bank accounts found in a customer's SMS data.
@@ -508,7 +508,7 @@ class AsyncSmsModule(AsyncModule):
 
 
 class AsyncDataModule(AsyncModule):
-    """Notitia data: your organization's records as paginated tables."""
+    """Your organization's lending records as paginated tables."""
 
     async def fetch(
         self, path: DataPath, query: Mapping[str, QueryValue] | None = None, **options: Unpack[RequestOptions]
@@ -517,7 +517,7 @@ class AsyncDataModule(AsyncModule):
 
         Free. Global. The body has ``success``, ``data`` and ``meta``.
         The ``meta`` object has ``page``, ``limit``, ``total`` and ``total_pages``.
-        Adjutor returns only your organization's rows.
+        The API returns only your organization's rows.
 
         Args:
             path: A global data path, for example ``"/loans"``.
@@ -596,7 +596,7 @@ class AsyncCustomersModule(AsyncModule):
     async def onboard(self, params: OnboardCustomerParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Creates a customer with your organization's onboarding rules.
 
-        Global. Pricing depends on your plan. Depending on the rules, Adjutor can require ``gender``,
+        Global. Pricing depends on your plan. Depending on the rules, the API can require ``gender``,
         ``photo_url``, ``pin`` or ``bvn``. It reports one missing field per response.
 
         Args:
@@ -753,7 +753,7 @@ class AsyncWalletsModule(AsyncModule):
     ) -> LendsqrResult:
         """Lists wallet transactions, one page at a time.
 
-        Global. Pricing depends on your plan. Adjutor returns all of the customer's wallet transactions, for any
+        Global. Pricing depends on your plan. The API returns all of the customer's wallet transactions, for any
         wallet ID. Filter on ``wallet_id`` yourself.
 
         Args:
@@ -830,7 +830,7 @@ class AsyncLoansModule(AsyncModule):
     async def get_customer_loan(self, loan_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns a loan.
 
-        Global. Pricing depends on your plan. For a failed or abandoned loan request, Adjutor returns only the
+        Global. Pricing depends on your plan. For a failed or abandoned loan request, the API returns only the
         fields that the request shares with a loan.
 
         Args:
@@ -865,7 +865,7 @@ class AsyncLoansModule(AsyncModule):
         """Records or collects a repayment on a loan.
 
         Global. Sends a webhook. Pricing depends on your plan. After a timeout, look up the loan with
-        :meth:`get_customer_loan` before you try again, because Adjutor can still complete the repayment.
+        :meth:`get_customer_loan` before you try again, because the API can still complete the repayment.
 
         Args:
             loan_id: The loan ID.
@@ -952,7 +952,7 @@ class AsyncDirectDebitModule(AsyncModule):
         """Debits the bank account of a mandate.
 
         Nigeria only. Sends a webhook. Pricing depends on your plan. After a timeout, look up the mandate before
-        you try again, because Adjutor can still complete the debit.
+        you try again, because the API can still complete the debit.
 
         Args:
             mandate_id: The mandate ID.

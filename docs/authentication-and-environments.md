@@ -29,7 +29,7 @@ The client keeps the key private. Logging the client, or `repr()` in Python, doe
 
 Use the SDK on a server only. The key authorizes billed calls against your organization's wallet. Do not put the key in a browser app, a mobile app, or a public repository.
 
-If a key leaks, make a new key in the Adjutor dashboard. Then delete the old key.
+If a key leaks, make a new key in the Lendsqr dashboard. Then delete the old key.
 
 ## Environments
 
@@ -52,6 +52,6 @@ If your app is not live, production returns stored mock responses. A mock respon
 
 ## The wallet
 
-Billed calls charge your organization's Adjutor wallet. If the balance is too low, the call fails with `LendsqrApiError`. Free calls also need a wallet.
+Billed calls charge your organization's API wallet. If the balance is too low, the call fails with `LendsqrApiError`. Free calls also need a wallet.
 
 To read the balance and the prices, use `profile.getWallet` and `profile.listPricing`.

@@ -7,10 +7,10 @@ export type ListAuditQuery = {
   limit?: number;
 };
 
-/** Your organization's Adjutor wallet, pricing and audit log. */
+/** Your organization's API wallet, pricing and audit log. */
 export class ProfileModule extends Module {
   /**
-   * Returns the balance of your organization's Adjutor wallet.
+   * Returns the balance of your organization's API wallet.
    *
    * Free. Global.
    */
@@ -19,7 +19,7 @@ export class ProfileModule extends Module {
   }
 
   /**
-   * Lists the price of each Adjutor service for your organization.
+   * Lists the price of each API service for your organization.
    *
    * Free. Global.
    */
@@ -28,7 +28,7 @@ export class ProfileModule extends Module {
   }
 
   /**
-   * Lists your organization's Adjutor calls, one page at a time.
+   * Lists your organization's API calls, one page at a time.
    *
    * Free. Global.
    * @param query - `page` and `limit`.

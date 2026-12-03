@@ -10,7 +10,7 @@ Each method returns the full response. See [Responses and errors](../responses-a
 
 ## `submit`
 
-Submits a bank statement for analysis. Adjutor returns HTTP 202 and an analysis ID.
+Submits a bank statement for analysis. The API returns HTTP 202 and an analysis ID.
 
 `POST /statement-analysis`
 

@@ -6,11 +6,11 @@ This matrix covers version 0.2.0 of the Node and Python SDKs. The dynamic routes
 
 | Status | Meaning |
 | --- | --- |
-| Typed | Both the request and the response `data` are typed. The response types come from the Adjutor response schema and the Pecunia models. |
-| Typed request | The request is typed from Adjutor's own validation. The response `data` is `unknown`. |
+| Typed | Both the request and the response `data` are typed. The response types come from the API response schema. |
+| Typed request | The request is typed from the API's own validation. The response `data` is `unknown`. |
 | Pass-through | A provider or a decision model defines the request body, so the SDK sends it unchanged as `Record<string, unknown>`. The response `data` is `unknown`. |
 | Alias | A legacy route that still works. Its method is marked `@deprecated`. Use the current method instead. |
-| Dynamic | A route that is set in the database, not in code. Adjutor forwards query values only on routes set up to do so. The SDK accepts query values only on those routes. |
+| Dynamic | A route that is set in the database, not in code. The API forwards query values only on routes set up to do so. The SDK accepts query values only on those routes. |
 
 ## Billing and country
 
@@ -18,11 +18,11 @@ The Billed and Country columns come from the method docs. `scripts/generate_docs
 
 | Value | Meaning |
 | --- | --- |
-| Billed | Adjutor charges your organization's wallet after a successful call. The price is on `profile.listPricing()`. |
-| Billed on a match | When Adjutor finds the identity, it charges. A 404 is free. |
+| Billed | The API charges your organization's wallet after a successful call. The price is on `profile.listPricing()`. |
+| Billed on a match | When the API finds the identity, it charges. A 404 is free. |
 | Price by country | The price depends on the country of your organization. Some countries pay nothing. |
 | Depends on your plan | The route is dynamic, so its price is set for your organization. Ask Lendsqr for the price. |
-| Free | Adjutor does not charge. Your organization still needs an Adjutor wallet. |
+| Free | The API does not charge. Your organization still needs an API wallet. |
 | Nigeria only | The call needs Nigerian data, for example a BVN, a NUBAN account or a Nigerian bank. |
 | Global | The call works for organizations in any country. |
 | Global, Nigeria only with a BVN | The call works in any country with a customer ID. With a BVN, it works only in Nigeria. |
@@ -76,7 +76,7 @@ The Billed and Country columns come from the method docs. `scripts/generate_docs
 
 ## Dynamic operations
 
-The Webhook column marks routes that send a webhook. When your app has a webhook URL, Adjutor sends the webhook for each write, also for a write that fails.
+The Webhook column marks routes that send a webhook. When your app has a webhook URL, the API sends the webhook for each write, also for a write that fails.
 
 | Node method | Python method | Route | Status | Webhook | Billed | Country |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -122,11 +122,11 @@ The Webhook column marks routes that send a webhook. When your app has a webhook
 | --- | --- |
 | `POST /loans/initialize`, `POST /payments/initialize` | They return HTTP 410. |
 | `POST /customers/:id/wallets/:walletId/transactions` (wallet transfer) | The route sends the customer ID where the upstream path expects a wallet ID (`/admin/wallets/{{params.id}}/transactions`). |
-| Other global Notitia definitions (`/lenders*`, `/gpt-*`, `/merchants`, `/ntb`, `/essential-finance-ippis`, `/loans/gamma-transactions`) | Internal or for one partner. They are not public. |
+| Other global data paths (`/lenders*`, `/gpt-*`, `/merchants`, `/ntb`, `/essential-finance-ippis`, `/loans/gamma-transactions`) | Internal or for one partner. They are not public. |
 
-## Notitia data paths (`data.fetch`)
+## Data paths (`data.fetch`)
 
-`data.fetch` accepts these global data paths. Adjutor returns only the rows of your organization, so `org_id` is not a filter.
+`data.fetch` accepts these global data paths. The API returns only the rows of your organization, so `org_id` is not a filter.
 
 | Path | Filters | Sort (`orderby`) |
 | --- | --- | --- |

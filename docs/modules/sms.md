@@ -2,7 +2,7 @@
 
 # SMS
 
-Accounts and transactions from SMS data (Oraculi).
+Accounts and transactions from SMS data.
 
 Node: `lendsqr.sms`. Python: `lendsqr.sms`.
 

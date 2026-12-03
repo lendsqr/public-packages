@@ -8,7 +8,7 @@ import {
 } from './errors';
 import type { LendsqrResponse, Query, RateLimitInfo, RequestOptions } from './types';
 
-/** The production Adjutor v2 base URL. */
+/** The production Lendsqr API v2 base URL. */
 export const DEFAULT_BASE_URL = 'https://adjutor.lendsqr.com/v2';
 /** The default timeout in milliseconds, for the whole request. */
 export const DEFAULT_TIMEOUT_MS = 30_000;

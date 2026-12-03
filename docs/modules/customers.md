@@ -152,7 +152,7 @@ Creates a customer with your organization's onboarding rules.
 
 Billing: Depends on your plan. Country: Global.
 
-Depending on the rules, Adjutor can require `gender`, `photo_url`, `pin` or `bvn`. It reports one missing field per response.
+Depending on the rules, the API can require `gender`, `photo_url`, `pin` or `bvn`. It reports one missing field per response.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |

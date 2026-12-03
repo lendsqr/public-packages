@@ -8,7 +8,7 @@ export interface BankAccountInput {
   bank_code: string;
 }
 
-/** The phone number or email linked to the BVN. Adjutor sends the OTP there. */
+/** The phone number or email linked to the BVN. The API sends the OTP there. */
 export interface ConsentStartInput {
   contact: string;
 }

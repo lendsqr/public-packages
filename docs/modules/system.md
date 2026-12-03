@@ -10,7 +10,7 @@ Each method returns the full response. See [Responses and errors](../responses-a
 
 ## `getStatus` / `get_status`
 
-Returns whether the Adjutor API is operational.
+Returns whether the Lendsqr API is operational.
 
 `GET /status`
 

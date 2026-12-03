@@ -4,7 +4,7 @@ This page takes you from an empty project to your first API call.
 
 ## 1. Get a secret key
 
-Sign in to the Adjutor dashboard and open your app. Copy its secret key. The key starts with `sk_`.
+Sign in to the Lendsqr dashboard and open your app. Copy its secret key. The key starts with `sk_`.
 
 Keep the key on your server. The key authorizes billed calls against your organization's wallet.
 
@@ -36,7 +36,7 @@ export LENDSQR_SECRET_KEY=<your secret key>
 
 ## 4. Make a call
 
-The call below lists Nigerian banks and their codes. The call is free.
+The call below returns the balance of your organization's API wallet. Billed calls take their price from this wallet. The call is free, and it works in every country.
 
 === "Node"
 
@@ -45,7 +45,7 @@ The call below lists Nigerian banks and their codes. The call is free.
 
     const lendsqr = new Lendsqr();
 
-    const { body } = await lendsqr.reference.listBanks();
+    const { body } = await lendsqr.profile.getWallet();
     console.log(body.data);
     ```
 
@@ -55,44 +55,33 @@ The call below lists Nigerian banks and their codes. The call is free.
     from lendsqr import Lendsqr
 
     with Lendsqr() as lendsqr:
-        res = lendsqr.reference.list_banks()
+        res = lendsqr.profile.get_wallet()
         print(res.body["data"])
     ```
 
-The output is similar to this:
+## 5. List your loan products
 
-```json
-[
-  { "name": "Access Bank", "shortcode": "044", "longcode": "000014" }
-]
-```
-
-## 5. Look up a bank account
-
-The next call is billed, and it works only in Nigeria. It returns the name on a NUBAN account. NUBAN is the 10-digit Nigerian account number.
+A loan product sets the amounts, the tenors, the interest and the fees that you offer. You set up loan products in the Lendsqr dashboard. The price of this call depends on your plan.
 
 === "Node"
 
     ```ts
-    const { body } = await lendsqr.verification.resolveBankAccount({
-      account_number: '0123456789',
-      bank_code: '058'
-    });
-    console.log(body.data, body.meta?.cost);
+    const { body } = await lendsqr.loans.listProducts();
+    console.log(body.data);
     ```
 
 === "Python"
 
     ```python
-    res = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"})
-    print(res.body["data"], res.body.get("meta", {}).get("cost"))
+    res = lendsqr.loans.list_products()
+    print(res.body["data"])
     ```
 
-Billed calls return the price in `meta.cost` and `meta.currency`.
+Billed calls return the price in `meta.cost` and `meta.currency`. To see the price of each call, call `profile.listPricing()`.
 
 ## Next steps
 
+- [Lend to a customer](guides/lend-to-a-customer.md)
 - [Authentication and environments](authentication-and-environments.md)
 - [Responses and errors](responses-and-errors.md)
-- [Verify a Nigerian customer](guides/verify-a-nigerian-customer.md)
-- The [support matrix](support-matrix.md), which lists every method
+- The [support matrix](support-matrix.md), which lists every method and the countries where it works

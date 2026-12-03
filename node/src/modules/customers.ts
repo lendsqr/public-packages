@@ -132,7 +132,7 @@ export class CustomersModule extends Module {
   /**
    * Creates a customer with your organization's onboarding rules.
    *
-   * Global. Pricing depends on your plan. Depending on the rules, Adjutor can require `gender`,
+   * Global. Pricing depends on your plan. Depending on the rules, the API can require `gender`,
    * `photo_url`, `pin` or `bvn`. It reports one missing field per response.
    * @param input - The customer's details. Extra fields are sent unchanged.
    */

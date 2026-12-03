@@ -9,7 +9,7 @@ from lendsqr import Lendsqr
 
 # Reads the key from LENDSQR_SECRET_KEY.
 with Lendsqr() as lendsqr:
-    res = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"})
+    res = lendsqr.loans.list_products()
     print(res.body["data"])
 ```
 
@@ -57,29 +57,29 @@ The SDK URL-encodes every ID that goes into a path. If an ID is empty, `.` or `.
 from lendsqr import AsyncLendsqr
 
 async with AsyncLendsqr() as lendsqr:
-    res = await lendsqr.reference.list_banks()
+    res = await lendsqr.loans.list_products()
 ```
 
 If you cancel the task, the SDK cancels the request and raises `asyncio.CancelledError` unchanged.
 
 ## Modules
 
-| Module | Covers |
-| --- | --- |
-| `system` | API status |
-| `reference` | Banks, states, LGAs |
-| `verification` | Bank accounts, BVN (with consent and OTP), NIN, selfie match, Karma, ecosystem |
-| `credit_bureaus` | Credit Registry, CRC, FirstCentral |
-| `decisioning` | Decision models and scoring |
-| `profile` | Adjutor wallet, pricing, audit log |
-| `bank_statements` | My Bank Statement (MBS) requests |
-| `statement_analysis` | Statement upload and analysis |
-| `sms` | SMS-derived accounts and transactions |
-| `data` | Notitia data (`/data/*`) |
-| `customers` | Customers, bank accounts, cards, logs |
-| `wallets` | Customer wallets and wallet transactions |
-| `loans` | Products, scoring, offers, booking, approval, repayment, termination |
-| `direct_debit` | Mandates, debits, mandate banks, balance lookup |
+| Module | Covers | Countries |
+| --- | --- | --- |
+| `customers` | Customers, bank accounts, cards, logs | All. `create` and `get_or_create` need a BVN, so they work in Nigeria only. |
+| `loans` | Products, offers, booking, approval, repayment, termination | All. `score_customer` works in Nigeria only. |
+| `decisioning` | Decision models and scoring | All |
+| `statement_analysis` | Statement upload and analysis | All |
+| `data` | Your lending records (`/data/*`) | All |
+| `wallets` | Customer wallets and wallet transactions | All |
+| `profile` | API wallet, pricing, audit log | All |
+| `system` | API status | All |
+| `reference` | Banks, states, LGAs | All. `list_banks` lists Nigerian banks. |
+| `verification` | Bank accounts, BVN (with consent and OTP), NIN, selfie match, Karma, ecosystem | Nigeria. `get_karma` works in all countries. |
+| `credit_bureaus` | Credit Registry, CRC, FirstCentral | Nigeria |
+| `bank_statements` | Statements requested from the customer's bank | Nigeria |
+| `sms` | Accounts and transactions from SMS alerts | Nigeria |
+| `direct_debit` | Mandates, debits, mandate banks, balance lookup | Nigeria |
 
 The method names are the Node names in snake_case. For example, `verification.getBvn` in Node is `verification.get_bvn` in Python. [docs/support-matrix.md](../docs/support-matrix.md) lists each method with the route it calls.
 
@@ -108,8 +108,8 @@ All errors extend `LendsqrError`.
 
 | Error | Raised when | Fields |
 | --- | --- | --- |
-| `LendsqrApiError` | Adjutor returns a status outside 2xx | `status`, `body`, `headers`, `request_id`, `trace_id`, `rate_limit`, `method`, `route` |
-| `LendsqrRateLimitError` | Adjutor returns 429. Extends `LendsqrApiError`. | `rate_limit.retry_after`, in seconds |
+| `LendsqrApiError` | The API returns a status outside 2xx | `status`, `body`, `headers`, `request_id`, `trace_id`, `rate_limit`, `method`, `route` |
+| `LendsqrRateLimitError` | The API returns 429. Extends `LendsqrApiError`. | `rate_limit.retry_after`, in seconds |
 | `LendsqrTransportError` | No response arrives | `reason` (`"network"` or `"timeout"`), `request_id`, `__cause__` |
 | `LendsqrConfigError` | A client option or a per-call `timeout` is not valid | |
 
@@ -124,18 +124,18 @@ except LendsqrApiError as error:
     print(error.status, error, error.body, error.request_id)
 except LendsqrTransportError as error:
     if error.reason == "timeout":
-        ...  # Adjutor can still complete the repayment. Look it up before you try again.
+        ...  # The API can still complete the repayment. Look it up before you try again.
 ```
 
 If the response body has a `message`, `str(error)` is that value. The SDK does not interpret status codes.
 
 ## Retries, timeouts and request IDs
 
-The SDK does not retry. Many Adjutor calls are billed or move money, so a repeated call can charge twice or act twice.
+The SDK does not retry. Many API calls are billed or move money, so a repeated call can charge twice or act twice.
 
 - After a 4xx response, fix the cause, or wait for `retry_after` on a 429.
 - After a timeout or network error on a read, you can call again.
-- After a timeout or network error on a write, Adjutor can still complete the write. Look up its state first, for example with `loans.get_customer_loan`.
+- After a timeout or network error on a write, the API can still complete the write. Look up its state first, for example with `loans.get_customer_loan`.
 
 Every method takes these keyword arguments:
 
@@ -143,7 +143,7 @@ Every method takes these keyword arguments:
 lendsqr.credit_bureaus.get_crc(bvn, timeout=60.0, request_id="order-1234", headers={"X-Tenant": "lagos"})
 ```
 
-The timeout covers the whole request, including the time to read the body. Adjutor keeps only request IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$` and replaces other IDs. `res.request_id` is always the ID that Adjutor used. If you report a problem to Lendsqr support, include this ID.
+The timeout covers the whole request, including the time to read the body. The API keeps only request IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$` and replaces other IDs. `res.request_id` is always the ID that the API used. If you report a problem to Lendsqr support, include this ID.
 
 A request ID is not an idempotency key. Sending the same ID again does not make a repeated write safe.
 
@@ -161,34 +161,23 @@ Response bodies contain BVNs, phone numbers and account numbers. If you log bodi
 
 ## Examples
 
-The examples use an invented Nigerian customer, Ado John Sule. `bvn` holds the customer's BVN. Never put a real BVN in code, tests or docs.
-
-### BVN consent (OTP)
-
-```python
-# Adjutor sends an OTP to the phone number or email linked to the BVN.
-lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
-
-# Submit the OTP from the customer. The limit is 5 attempts in 15 minutes.
-res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
-```
+The examples use invented people. John Doe is the customer for calls that work in every country. Ado John Sule, in Nigeria, is the customer for calls that work only in Nigeria. Never put a real identity number, phone number or account number in code, tests or docs.
 
 ### Customers and loans
 
 ```python
-created = lendsqr.customers.create(
+onboarded = lendsqr.customers.onboard(
     {
-        "bvn": bvn,
-        "bvn_phone_number": "+2348012345678",
-        "phone_number": "+2348012345678",
+        "first_name": "John",
+        "last_name": "Doe",
+        "phone_number": "+12025550123",
+        "email": "john.doe@example.com",
         "dob": "1990-01-31",
-        "email": "ado.sule@example.com",
-        "account_number": "0123456789",
-        "bank_code": "058",
-        "city": "Lekki",
-        "address": "12 Admiralty Way, Lekki, Lagos",
+        "address": "1 Main Street, Springfield",
     }
 )
+
+products = lendsqr.loans.list_products()
 
 booked = lendsqr.loans.book(
     {
@@ -199,16 +188,33 @@ booked = lendsqr.loans.book(
         "proposed_tenor_period": "months",
     }
 )
+
+lendsqr.loans.approve(loan_id)
+lendsqr.loans.repay(loan_id, {"amount": 50000})
 ```
 
-### Statement upload
+### Statement analysis
 
 ```python
 with open("statement.pdf", "rb") as statement:
     res = lendsqr.statement_analysis.submit({"files": [{"data": statement, "filename": "statement.pdf"}]})
 ```
 
-### Notitia data
+### Nigeria only
+
+These calls use a BVN or a Nigerian bank account. See the [Nigeria guide](../docs/countries/nigeria.md).
+
+```python
+# The API sends an OTP to the phone number or email linked to the BVN.
+lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
+
+# Submit the OTP from the customer. The limit is 5 attempts in 15 minutes.
+res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
+
+report = lendsqr.credit_bureaus.get_credit_registry(bvn)
+```
+
+### Lending data
 
 ```python
 res = lendsqr.data.fetch("/loans", {"status": "active", "orderby": "created_on", "orderdir": "desc", "limit": 100})

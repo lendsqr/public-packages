@@ -10,7 +10,7 @@ export interface StatusBody {
 /** API status. */
 export class SystemModule extends Module {
   /**
-   * Returns whether the Adjutor API is operational.
+   * Returns whether the Lendsqr API is operational.
    *
    * Free. Global.
    */

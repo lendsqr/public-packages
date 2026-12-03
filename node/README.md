@@ -10,7 +10,7 @@ import { Lendsqr } from 'lendsqr';
 // Reads the key from LENDSQR_SECRET_KEY.
 const lendsqr = new Lendsqr();
 
-const { body } = await lendsqr.verification.resolveBankAccount({ account_number: '0123456789', bank_code: '058' });
+const { body } = await lendsqr.loans.listProducts();
 console.log(body.data);
 ```
 
@@ -55,22 +55,22 @@ The SDK URL-encodes every ID that goes into a path. If an ID is empty, `.` or `.
 
 ## Modules
 
-| Module | Covers |
-| --- | --- |
-| `system` | API status |
-| `reference` | Banks, states, LGAs |
-| `verification` | Bank accounts, BVN (with consent and OTP), NIN, selfie match, Karma, ecosystem |
-| `creditBureaus` | Credit Registry, CRC, FirstCentral |
-| `decisioning` | Decision models and scoring |
-| `profile` | Adjutor wallet, pricing, audit log |
-| `bankStatements` | My Bank Statement (MBS) requests |
-| `statementAnalysis` | Statement upload and analysis |
-| `sms` | SMS-derived accounts and transactions |
-| `data` | Notitia data (`/data/*`) |
-| `customers` | Customers, bank accounts, cards, logs |
-| `wallets` | Customer wallets and wallet transactions |
-| `loans` | Products, scoring, offers, booking, approval, repayment, termination |
-| `directDebit` | Mandates, debits, mandate banks, balance lookup |
+| Module | Covers | Countries |
+| --- | --- | --- |
+| `customers` | Customers, bank accounts, cards, logs | All. `create` and `getOrCreate` need a BVN, so they work in Nigeria only. |
+| `loans` | Products, offers, booking, approval, repayment, termination | All. `scoreCustomer` works in Nigeria only. |
+| `decisioning` | Decision models and scoring | All |
+| `statementAnalysis` | Statement upload and analysis | All |
+| `data` | Your lending records (`/data/*`) | All |
+| `wallets` | Customer wallets and wallet transactions | All |
+| `profile` | API wallet, pricing, audit log | All |
+| `system` | API status | All |
+| `reference` | Banks, states, LGAs | All. `listBanks` lists Nigerian banks. |
+| `verification` | Bank accounts, BVN (with consent and OTP), NIN, selfie match, Karma, ecosystem | Nigeria. `getKarma` works in all countries. |
+| `creditBureaus` | Credit Registry, CRC, FirstCentral | Nigeria |
+| `bankStatements` | Statements requested from the customer's bank | Nigeria |
+| `sms` | Accounts and transactions from SMS alerts | Nigeria |
+| `directDebit` | Mandates, debits, mandate banks, balance lookup | Nigeria |
 
 [docs/support-matrix.md](../docs/support-matrix.md) lists each method with the route it calls.
 
@@ -86,16 +86,16 @@ res.status;    // 200
 res.headers;   // response headers, with lower-case names
 res.requestId; // X-Request-ID
 res.traceId;   // X-Trace-ID
-res.rateLimit; // { limit, remaining, reset, retryAfter }, when Adjutor sends them
+res.rateLimit; // { limit, remaining, reset, retryAfter }, when the API sends them
 ```
 
-Most bodies use the standard Adjutor envelope, `LendsqrEnvelope<TData>`. Billed calls on static routes also have `meta.cost` and `meta.currency`.
+Most bodies use the standard Lendsqr API envelope, `LendsqrEnvelope<TData>`. Billed calls on static routes also have `meta.cost` and `meta.currency`.
 
-`data` has field types for customers, bank accounts, cards, wallets, wallet transactions and a single loan. These are the routes where Adjutor applies a response schema. All fields are optional, because Adjutor leaves out fields that the upstream did not return. On other routes, `data` is `unknown`, because the shape depends on the provider and on your organization's configuration.
+`data` has field types for customers, bank accounts, cards, wallets, wallet transactions and a single loan. These are the routes where the API applies a response schema. All fields are optional, because the API leaves out fields that the upstream did not return. On other routes, `data` is `unknown`, because the shape depends on the provider and on your organization's configuration.
 
-`data.fetch` uses the Notitia envelope: `{ success, data, meta: { page, limit, total, total_pages } }`.
+`data.fetch` uses the data envelope: `{ success, data, meta: { page, limit, total, total_pages } }`.
 
-Request bodies use the same snake_case field names as the REST API. The types come from Adjutor's request validation.
+Request bodies use the same snake_case field names as the REST API. The types come from the API's request validation.
 
 ## Errors
 
@@ -103,8 +103,8 @@ All errors extend `LendsqrError`. `instanceof` works across the ESM and CommonJS
 
 | Error | Thrown when | Fields |
 | --- | --- | --- |
-| `LendsqrApiError` | Adjutor returns a status outside 2xx | `status`, `body`, `headers`, `requestId`, `traceId`, `rateLimit`, `method`, `route` |
-| `LendsqrRateLimitError` | Adjutor returns 429. Extends `LendsqrApiError`. | `rateLimit.retryAfter`, in seconds |
+| `LendsqrApiError` | The API returns a status outside 2xx | `status`, `body`, `headers`, `requestId`, `traceId`, `rateLimit`, `method`, `route` |
+| `LendsqrRateLimitError` | The API returns 429. Extends `LendsqrApiError`. | `rateLimit.retryAfter`, in seconds |
 | `LendsqrTransportError` | No response arrives | `reason` (`network`, `timeout` or `aborted`), `requestId`, `cause` |
 | `LendsqrConfigError` | A client option or a per-call `timeoutMs` is not valid | |
 
@@ -119,7 +119,7 @@ try {
   } else if (error instanceof LendsqrApiError) {
     console.error(error.status, error.message, error.body, error.requestId);
   } else if (error instanceof LendsqrTransportError && error.reason === 'timeout') {
-    // Adjutor can still complete the repayment. Look it up before you try again.
+    // The API can still complete the repayment. Look it up before you try again.
   }
 }
 ```
@@ -128,11 +128,11 @@ If the response body has a `message`, `error.message` is that value. The SDK doe
 
 ## Retries, timeouts and request IDs
 
-The SDK does not retry. Many Adjutor calls are billed or move money, so a repeated call can charge twice or act twice.
+The SDK does not retry. Many API calls are billed or move money, so a repeated call can charge twice or act twice.
 
 - After a 4xx response, fix the cause, or wait for `retryAfter` on a 429.
 - After a timeout or network error on a read, you can call again.
-- After a timeout or network error on a write, Adjutor can still complete the write. Look up its state first, for example with `loans.getCustomerLoan`.
+- After a timeout or network error on a write, the API can still complete the write. Look up its state first, for example with `loans.getCustomerLoan`.
 
 Set a default timeout with `timeoutMs`. To change it for one call, pass `{ timeoutMs }`. To cancel a call, pass `{ signal }`:
 
@@ -141,7 +141,7 @@ const controller = new AbortController();
 const pending = lendsqr.creditBureaus.getCrc(bvn, { signal: controller.signal, timeoutMs: 60_000 });
 ```
 
-Each call sends `X-Request-ID`. To use your own ID, pass `{ requestId }`. Adjutor keeps only IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$` and replaces other IDs. `res.requestId` is always the ID that Adjutor used. If you report a problem to Lendsqr support, include this ID.
+Each call sends `X-Request-ID`. To use your own ID, pass `{ requestId }`. The API keeps only IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$` and replaces other IDs. `res.requestId` is always the ID that the API used. If you report a problem to Lendsqr support, include this ID.
 
 A request ID is not an idempotency key. Sending the same ID again does not make a repeated write safe.
 
@@ -159,60 +159,73 @@ Response bodies contain BVNs, phone numbers and account numbers. If you log bodi
 
 ## Examples
 
-The examples use an invented Nigerian customer, Ado John Sule. `bvn` holds the customer's BVN. Never put a real BVN in code, tests or docs.
-
-### BVN consent (OTP)
-
-```ts
-// Adjutor sends an OTP to the phone number or email linked to the BVN.
-await lendsqr.verification.startBvnConsent(bvn, { contact: '+2348012345678' });
-
-// Submit the OTP from the customer. The limit is 5 attempts in 15 minutes.
-const { body } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
-```
-
-`startBvnAccountsConsent` and `completeBvnAccountsConsent` work the same way for the accounts linked to a BVN.
-
-### Credit check and decisioning
-
-```ts
-const report = await lendsqr.creditBureaus.getCreditRegistry(bvn);
-
-const { body: models } = await lendsqr.decisioning.listModels();
-const { body: settings } = await lendsqr.decisioning.getModelSettings(modelId);
-const { body: decision } = await lendsqr.decisioning.scoreWithModel(modelId, { bvn, amount: 50000 });
-```
+The examples use invented people. John Doe is the customer for calls that work in every country. Ado John Sule, in Nigeria, is the customer for calls that work only in Nigeria. Never put a real identity number, phone number or account number in code, tests or docs.
 
 ### Customers and loans
 
 ```ts
-const { body: created } = await lendsqr.customers.create({
-  bvn, bvn_phone_number: '+2348012345678', phone_number: '+2348012345678',
-  dob: '1990-01-31', email: 'ado.sule@example.com',
-  account_number: '0123456789', bank_code: '058',
-  city: 'Lekki', address: '12 Admiralty Way, Lekki, Lagos'
+const { body: onboarded } = await lendsqr.customers.onboard({
+  first_name: 'John', last_name: 'Doe',
+  phone_number: '+12025550123', email: 'john.doe@example.com',
+  dob: '1990-01-31', address: '1 Main Street, Springfield'
 });
+
+const { body: products } = await lendsqr.loans.listProducts();
 
 const { body: booked } = await lendsqr.loans.book({
   user_id: customerId, product_id: productId,
   requested_amount: 50000, proposed_tenor: 3, proposed_tenor_period: 'months'
 });
+
+await lendsqr.loans.approve(loanId);
+await lendsqr.loans.repay(loanId, { amount: 50000 });
 ```
 
 `customers.onboard` checks your organization's onboarding rules. Depending on those rules, it can require `gender`, `photo_url`, `pin` or `bvn`. It reports one missing field per response.
 
-### Direct debit
+### Decisioning
 
 ```ts
+const { body: models } = await lendsqr.decisioning.listModels();
+const { body: settings } = await lendsqr.decisioning.getModelSettings(modelId);
+const { body: decision } = await lendsqr.decisioning.scoreWithModel(modelId, { user_id: customerId, amount: 50000 });
+```
+
+The decision model defines the body of `scoreWithModel`. `getModelSettings` lists the fields that the model needs, and the SDK sends them unchanged.
+
+### Statement analysis
+
+```ts
+import { openAsBlob } from 'node:fs';
+
+const { body } = await lendsqr.statementAnalysis.submit({
+  files: [{ data: await openAsBlob('statement.pdf'), filename: 'statement.pdf' }]
+});
+```
+
+### Nigeria only
+
+These calls use a BVN or a Nigerian bank account. See the [Nigeria guide](../docs/countries/nigeria.md).
+
+```ts
+// The API sends an OTP to the phone number or email linked to the BVN.
+await lendsqr.verification.startBvnConsent(bvn, { contact: '+2348012345678' });
+
+// Submit the OTP from the customer. The limit is 5 attempts in 15 minutes.
+const { body: identity } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
+
+const { body: report } = await lendsqr.creditBureaus.getCreditRegistry(bvn);
+
 const { body: mandate } = await lendsqr.directDebit.createMandate({
   user_id: customerId, account_number: '0123456789', bank_code: '058',
   amount: 25000, start_date: '2026-12-01', provider: 'lendsqr'
 });
-
 await lendsqr.directDebit.debitMandate(mandateId, { amount: 25000, comments: 'December repayment' });
 ```
 
-### Notitia data
+`startBvnAccountsConsent` and `completeBvnAccountsConsent` work the same way for the accounts linked to a BVN.
+
+### Lending data
 
 `data.fetch` knows the global data paths and the filter and sort columns of each path. TypeScript rejects other paths and columns.
 
@@ -248,14 +261,14 @@ Legacy routes such as `/misc/banks`, `/creditbureaus/cr/:bvn` and `/loans/produc
 
 - The SDK has no method for wallet transfer (`POST /customers/:id/wallets/:walletId/transactions`). The upstream route uses the customer ID as the wallet ID.
 - `POST /loans/initialize` and `POST /payments/initialize` return HTTP 410, so they have no methods.
-- Most dynamic lists do not take filter or page options, because Adjutor does not forward them. `wallets.listTransactions`, `profile.listAudit` and `data.fetch` take page options.
+- Most dynamic lists do not take filter or page options, because the API does not forward them. `wallets.listTransactions`, `profile.listAudit` and `data.fetch` take page options.
 - `customers.list()` returns the first page only. In production its response has no page information.
 - `wallets.listTransactions()` returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
-- A Notitia path with no definition returns 404. A Notitia database error also returns 404.
+- A data path with no definition returns 404. A data service error also returns 404.
 - If an identity is not on Karma, `verification.getKarma` throws `LendsqrApiError` with status 404. The body still has `status: "success"`, so use `error.status`.
-- If the ID for `loans.getCustomerLoan` belongs to a failed or abandoned loan request, Adjutor returns only the fields that the request shares with a loan.
-- If your app has a webhook URL, some writes send a webhook. Adjutor sends it whether the write succeeded or failed, so check the status in the event.
-- If your app is not live, Adjutor in production returns stored mock responses. Mock responses do not follow the SDK types, and a route with no mock returns `{}`.
+- If the ID for `loans.getCustomerLoan` belongs to a failed or abandoned loan request, the API returns only the fields that the request shares with a loan.
+- If your app has a webhook URL, some writes send a webhook. The API sends it whether the write succeeded or failed, so check the status in the event.
+- If your app is not live, the API in production returns stored mock responses. Mock responses do not follow the SDK types, and a route with no mock returns `{}`.
 
 ## Development
 
