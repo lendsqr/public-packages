@@ -188,7 +188,7 @@ Returns a loan.
 
 Billing: Depends on your plan. Country: Global.
 
-For a failed or abandoned loan request, Adjutor returns only the fields that the request shares with a loan.
+For a failed or abandoned loan request, the API returns only the fields that the request shares with a loan.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -280,7 +280,7 @@ Records or collects a repayment on a loan.
 
 Billing: Depends on your plan. Country: Global.
 
-Sends a webhook. After a timeout, look up the loan with `get_customer_loan` before you try again, because Adjutor can still complete the repayment.
+Sends a webhook. After a timeout, look up the loan with `get_customer_loan` before you try again, because the API can still complete the repayment.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |

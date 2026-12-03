@@ -12,7 +12,7 @@ Each method returns the full response, not only the body.
     res.body;      // the parsed JSON body
     res.status;    // 200
     res.headers;   // response headers, with lower-case names
-    res.requestId; // the X-Request-ID that Adjutor used
+    res.requestId; // the X-Request-ID that the API used
     res.traceId;   // X-Trace-ID, or null
     res.rateLimit; // { limit, remaining, reset, retryAfter }
     ```
@@ -25,7 +25,7 @@ Each method returns the full response, not only the body.
     res.body        # the parsed JSON body
     res.status      # 200
     res.headers     # response headers, with lower-case names
-    res.request_id  # the X-Request-ID that Adjutor used
+    res.request_id  # the X-Request-ID that the API used
     res.trace_id    # X-Trace-ID, or None
     res.rate_limit  # RateLimitInfo(limit, remaining, reset, retry_after)
     ```
@@ -34,7 +34,7 @@ The SDK does not change the body. If the body is not JSON, `body` is the text.
 
 ## The body
 
-Most routes return the Adjutor envelope:
+Most routes return the standard Lendsqr API envelope:
 
 ```json
 {
@@ -52,7 +52,7 @@ Most routes return the Adjutor envelope:
 | `data` | The result. Its shape depends on the route. |
 | `meta` | On billed static routes, `cost` and `currency` of the call |
 
-The `data` paths of Notitia use a different envelope. Notitia is the Lendsqr data service behind `data.fetch`.
+The `data.fetch` paths use a different envelope.
 
 ```json
 {
@@ -68,8 +68,8 @@ Every error extends `LendsqrError`.
 
 | Error | When | Main fields |
 | --- | --- | --- |
-| `LendsqrApiError` | Adjutor returns a status outside 2xx | `status`, `body`, `route`, request ID |
-| `LendsqrRateLimitError` | Adjutor returns HTTP 429. It extends `LendsqrApiError`. | `retryAfter` / `retry_after`, in seconds |
+| `LendsqrApiError` | The API returns a status outside 2xx | `status`, `body`, `route`, request ID |
+| `LendsqrRateLimitError` | The API returns HTTP 429. It extends `LendsqrApiError`. | `retryAfter` / `retry_after`, in seconds |
 | `LendsqrTransportError` | No response arrives | `reason`: `network`, `timeout`, or `aborted` in Node |
 | `LendsqrConfigError` | An option is not valid. The SDK sends nothing. | |
 
@@ -121,7 +121,7 @@ The `route` field is the route template, for example `/verification/bvn/:bvn`. T
 | Other 4xx | For example, a low wallet balance or a service that your app cannot use | Read `body.message`. |
 | 404 | No record matches, or the route does not exist | For Karma and ecosystem lookups, a 404 means "not found" and is free. |
 | 429 | Too many calls | Wait `retryAfter` seconds. |
-| 5xx | Adjutor or a provider failed | For a read, call again later. For a write, look up the state first. |
+| 5xx | The API or a provider failed | For a read, call again later. For a write, look up the state first. |
 
 ## Personal data
 

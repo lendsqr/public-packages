@@ -1,4 +1,4 @@
-// Free. Asks for a data path that does not exist and shows the typed error.
+// Free. Works in every country. Asks for a data path that does not exist and shows the typed error.
 import { Lendsqr, LendsqrApiError } from 'lendsqr';
 
 const lendsqr = new Lendsqr();

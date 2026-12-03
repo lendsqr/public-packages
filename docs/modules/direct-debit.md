@@ -137,7 +137,7 @@ Debits the bank account of a mandate.
 
 Billing: Depends on your plan. Country: Nigeria only.
 
-Sends a webhook. After a timeout, look up the mandate before you try again, because Adjutor can still complete the debit.
+Sends a webhook. After a timeout, look up the mandate before you try again, because the API can still complete the debit.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |

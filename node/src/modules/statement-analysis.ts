@@ -28,7 +28,7 @@ export type SubmitStatementInput = StatementTransactionsInput | StatementFilesIn
 /** Bank statement analysis. */
 export class StatementAnalysisModule extends Module {
   /**
-   * Submits a bank statement for analysis. Adjutor returns HTTP 202 and an analysis ID.
+   * Submits a bank statement for analysis. The API returns HTTP 202 and an analysis ID.
    *
    * Billed. Global. The price depends on your country.
    *

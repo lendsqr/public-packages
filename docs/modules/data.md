@@ -2,7 +2,7 @@
 
 # Data
 
-Notitia data: your organization's records as paginated tables.
+Your organization's lending records as paginated tables.
 
 Node: `lendsqr.data`. Python: `lendsqr.data`.
 
@@ -16,7 +16,7 @@ Returns one page of a global data path.
 
 Billing: Free. Country: Global.
 
-The body has `success`, `data` and `meta`. The `meta` object has `page`, `limit`, `total` and `total_pages`. Adjutor returns only your organization's rows.
+The body has `success`, `data` and `meta`. The `meta` object has `page`, `limit`, `total` and `total_pages`. The API returns only your organization's rows.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |

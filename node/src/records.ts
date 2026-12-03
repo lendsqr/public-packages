@@ -1,11 +1,11 @@
-/** A date or date-time string, as Adjutor sends it. */
+/** A date or date-time string, as the API sends it. */
 export type IsoDate = string;
-/** A boolean that Adjutor can send as `true`, `false`, `1` or `0`. */
+/** A boolean that the API can send as `true`, `false`, `1` or `0`. */
 export type Flag = boolean | 0 | 1;
 /** A related record whose shape depends on your organization. */
 export type RelatedRecord = Record<string, unknown>;
 
-/** A customer, as Adjutor returns it. Every field is optional, because Adjutor leaves out fields that the upstream did not return. */
+/** A customer, as the API returns it. Every field is optional, because the API leaves out fields that the upstream did not return. */
 export interface CustomerRecord {
   id?: number;
   org_id?: number;

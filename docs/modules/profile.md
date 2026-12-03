@@ -2,7 +2,7 @@
 
 # Profile
 
-Your organization's Adjutor wallet, pricing and audit log.
+Your organization's API wallet, pricing and audit log.
 
 Node: `lendsqr.profile`. Python: `lendsqr.profile`.
 
@@ -10,7 +10,7 @@ Each method returns the full response. See [Responses and errors](../responses-a
 
 ## `getWallet` / `get_wallet`
 
-Returns the balance of your organization's Adjutor wallet.
+Returns the balance of your organization's API wallet.
 
 `GET /profile/wallet`
 
@@ -32,7 +32,7 @@ This method takes no parameters.
 
 ## `listPricing` / `list_pricing`
 
-Lists the price of each Adjutor service for your organization.
+Lists the price of each API service for your organization.
 
 `GET /profile/pricing`
 
@@ -54,7 +54,7 @@ This method takes no parameters.
 
 ## `listAudit` / `list_audit`
 
-Lists your organization's Adjutor calls, one page at a time.
+Lists your organization's API calls, one page at a time.
 
 `GET /profile/audit`
 

@@ -40,7 +40,7 @@ Lists wallet transactions, one page at a time.
 
 Billing: Depends on your plan. Country: Global.
 
-Adjutor returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
+The API returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |

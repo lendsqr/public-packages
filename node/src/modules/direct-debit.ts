@@ -121,7 +121,7 @@ export class DirectDebitModule extends Module {
    * Debits the bank account of a mandate.
    *
    * Nigeria only. Sends a webhook. Pricing depends on your plan. After a timeout, look up the mandate before
-   * you try again, because Adjutor can still complete the debit.
+   * you try again, because the API can still complete the debit.
    * @param mandateId - The mandate ID.
    * @param input - `amount` and `comments`, with optional `schedule_id`.
    */

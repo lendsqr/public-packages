@@ -43,23 +43,24 @@ nav:
   - Retries, timeouts and request IDs: retries-timeouts-and-request-ids.md
   - Webhooks: webhooks.md
   - Guides:
-      - Verify a Nigerian customer: guides/verify-a-nigerian-customer.md
       - Lend to a customer: guides/lend-to-a-customer.md
       - Analyze a bank statement: guides/analyze-a-bank-statement.md
+  - Country guides:
+      - Nigeria: countries/nigeria.md
   - Modules:
+      - Customers: modules/customers.md
+      - Loans: modules/loans.md
+      - Decisioning: modules/decisioning.md
+      - Statement analysis: modules/statement-analysis.md
+      - Data: modules/data.md
+      - Wallets: modules/wallets.md
+      - Profile: modules/profile.md
       - System: modules/system.md
       - Reference: modules/reference.md
       - Verification: modules/verification.md
       - Credit bureaus: modules/credit-bureaus.md
-      - Decisioning: modules/decisioning.md
-      - Profile: modules/profile.md
       - Bank statements: modules/bank-statements.md
-      - Statement analysis: modules/statement-analysis.md
       - SMS: modules/sms.md
-      - Data: modules/data.md
-      - Customers: modules/customers.md
-      - Wallets: modules/wallets.md
-      - Loans: modules/loans.md
       - Direct debit: modules/direct-debit.md
   - Support matrix: support-matrix.md
   - Migrate from raw HTTP: migration-from-raw-http.md

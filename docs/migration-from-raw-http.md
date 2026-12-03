@@ -10,9 +10,9 @@ The SDK sends the same requests as the REST API. Paths, bodies and status codes 
 
     ```ts
     const res = await fetch(`https://adjutor.lendsqr.com/v2/verification/bvn/${bvn}`, {
-      headers: { Authorization: `Bearer ${process.env.ADJUTOR_KEY}` }
+      headers: { Authorization: `Bearer ${process.env.LENDSQR_SECRET_KEY}` }
     });
-    if (!res.ok) throw new Error(`Adjutor ${res.status}`);
+    if (!res.ok) throw new Error(`Lendsqr ${res.status}`);
     const body = await res.json();
     ```
 
@@ -29,7 +29,7 @@ The SDK sends the same requests as the REST API. Paths, bodies and status codes 
     ```python
     res = requests.get(
         f"https://adjutor.lendsqr.com/v2/verification/bvn/{bvn}",
-        headers={"Authorization": f"Bearer {os.environ['ADJUTOR_KEY']}"},
+        headers={"Authorization": f"Bearer {os.environ['LENDSQR_SECRET_KEY']}"},
         timeout=30,
     )
     res.raise_for_status()

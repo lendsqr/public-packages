@@ -93,7 +93,7 @@ Billing: Billed. Country: Nigeria only.
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
-| `contact` | body, `str` | Yes | The phone number or email linked to the BVN. Adjutor sends the OTP there. |
+| `contact` | body, `str` | Yes | The phone number or email linked to the BVN. The API sends the OTP there. |
 
 === "Node"
 
@@ -145,7 +145,7 @@ Billing: Billed. Country: Nigeria only.
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
-| `contact` | body, `str` | Yes | The phone number or email linked to the BVN. Adjutor sends the OTP there. |
+| `contact` | body, `str` | Yes | The phone number or email linked to the BVN. The API sends the OTP there. |
 
 === "Node"
 

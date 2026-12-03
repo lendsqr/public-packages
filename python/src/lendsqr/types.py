@@ -1,4 +1,4 @@
-"""Request parameter types. Field names match the Adjutor REST API, so they are snake_case."""
+"""Request parameter types. Field names match the Lendsqr REST API, so they are snake_case."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ class BankAccountParams(TypedDict):
 
 class ConsentStartParams(TypedDict):
     contact: str
-    """The phone number or email linked to the BVN. Adjutor sends the OTP there."""
+    """The phone number or email linked to the BVN. The API sends the OTP there."""
 
 
 class ConsentCompleteParams(TypedDict):
@@ -432,4 +432,4 @@ DataPath = Literal[
     "/users",
     "/wallets",
 ]
-"""The global Notitia data paths that ``data.fetch`` accepts."""
+"""The global data paths that ``data.fetch`` accepts."""

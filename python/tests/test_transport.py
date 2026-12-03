@@ -214,7 +214,7 @@ class TestErrors:
         recorder = Recorder(respond=lambda _r: httpx.Response(502, content="Bad gateway"))
         with pytest.raises(LendsqrApiError) as info:
             sync_client(recorder).reference.list_banks()
-        assert str(info.value) == "Adjutor responded with HTTP 502"
+        assert str(info.value) == "Lendsqr API responded with HTTP 502"
         assert info.value.body == "Bad gateway"
 
     def test_raises_a_rate_limit_error_on_429(self) -> None:
@@ -251,7 +251,9 @@ class TestErrors:
 
         with pytest.raises(LendsqrTransportError) as info:
             sync_client(Recorder(respond=fail)).verification.get_nin("12345678901")
-        assert str(info.value) == "Adjutor request failed before a response was received: GET /verification/nin/:nin"
+        assert str(info.value) == (
+            "Lendsqr API request failed before a response was received: GET /verification/nin/:nin"
+        )
         assert "12345678901" not in repr(vars(info.value))
 
 

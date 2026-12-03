@@ -30,7 +30,7 @@ export class LendsqrConfigError extends LendsqrError {
 type ApiErrorDetails = LendsqrResponse<unknown> & { method: string; route: string };
 
 /**
- * Adjutor returned a status outside 2xx. `message` is the `message` from the response body when it has one. The SDK
+ * The API returned a status outside 2xx. `message` is the `message` from the response body when it has one. The SDK
  * does not interpret status codes, so check `status` and `body` yourself.
  */
 export class LendsqrApiError extends LendsqrError {
@@ -45,16 +45,16 @@ export class LendsqrApiError extends LendsqrError {
   readonly body: unknown;
   /** The response headers, with lower-case names. */
   readonly headers: Record<string, string>;
-  /** The `X-Request-ID` that Adjutor used. */
+  /** The `X-Request-ID` that the API used. */
   readonly requestId: string;
-  /** The `X-Trace-ID` of the response, when Adjutor sends one. */
+  /** The `X-Trace-ID` of the response, when the API sends one. */
   readonly traceId: string | undefined;
   /** The rate-limit headers of the response. */
   readonly rateLimit: RateLimitInfo;
 
   constructor(details: ApiErrorDetails) {
     const apiMessage = (details.body as { message?: unknown } | null)?.message;
-    super(typeof apiMessage === 'string' ? apiMessage : `Adjutor responded with HTTP ${details.status}`);
+    super(typeof apiMessage === 'string' ? apiMessage : `Lendsqr API responded with HTTP ${details.status}`);
     this.method = details.method;
     this.route = details.route;
     this.status = details.status;
@@ -66,7 +66,7 @@ export class LendsqrApiError extends LendsqrError {
   }
 }
 
-/** Adjutor returned HTTP 429. Wait `rateLimit.retryAfter` seconds before you call again. */
+/** The API returned HTTP 429. Wait `rateLimit.retryAfter` seconds before you call again. */
 export class LendsqrRateLimitError extends LendsqrApiError {
   override name = 'LendsqrRateLimitError';
 }
@@ -84,7 +84,7 @@ interface TransportErrorDetails {
 
 /**
  * No response arrived, because of a network error, the timeout or a cancelled signal. After a timeout on a write,
- * Adjutor can still complete the write. Look up its state before you call again. The original error is `cause`.
+ * The API can still complete the write. Look up its state before you call again. The original error is `cause`.
  */
 export class LendsqrTransportError extends LendsqrError {
   override name = 'LendsqrTransportError';
@@ -107,7 +107,7 @@ export class LendsqrTransportError extends LendsqrError {
 }
 
 const transportMessage = ({ reason, method, route }: TransportErrorDetails) => {
-  if (reason === 'timeout') return `Adjutor request timed out: ${method} ${route}`;
-  if (reason === 'aborted') return `Adjutor request was aborted: ${method} ${route}`;
-  return `Adjutor request failed before a response was received: ${method} ${route}`;
+  if (reason === 'timeout') return `Lendsqr API request timed out: ${method} ${route}`;
+  if (reason === 'aborted') return `Lendsqr API request was aborted: ${method} ${route}`;
+  return `Lendsqr API request failed before a response was received: ${method} ${route}`;
 };

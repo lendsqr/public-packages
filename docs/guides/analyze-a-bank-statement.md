@@ -31,7 +31,7 @@ You can send a PDF or the transactions as JSON. The SDK sends files as multipart
     analysis_id = body["data"]["analysis_id"]
     ```
 
-Adjutor returns HTTP 202. The analysis runs after the response.
+The API returns HTTP 202. The analysis runs after the response.
 
 If the PDF has a password, send it in `password`.
 
