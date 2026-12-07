@@ -1,32 +1,45 @@
 # Lendsqr SDKs
 
-The official Node.js and Python libraries for the Lendsqr API. Use them to verify customers, read credit reports, analyze bank statements and lend.
+The Lendsqr SDKs give your server code typed access to the Lendsqr API. Use them to onboard customers, book and approve loans, collect repayments, score customers and analyze bank statements. Most calls work in every country where Lendsqr operates.
 
-=== "Node"
+## Install
 
-    ```bash
-    npm install lendsqr
-    ```
+Node.js:
 
-    ```ts
-    import { Lendsqr } from 'lendsqr';
+```bash
+npm install lendsqr
+```
 
-    const lendsqr = new Lendsqr();
-    const { body } = await lendsqr.reference.listBanks();
-    ```
+Python:
 
-=== "Python"
+```bash
+pip install lendsqr
+```
 
-    ```bash
-    pip install lendsqr
-    ```
+## Make your first call
 
-    ```python
-    from lendsqr import Lendsqr
+Set your secret key in the `LENDSQR_SECRET_KEY` environment variable. Then list your loan products.
 
-    lendsqr = Lendsqr()
-    res = lendsqr.reference.list_banks()
-    ```
+Node.js:
+
+```ts
+import { Lendsqr } from 'lendsqr';
+
+const lendsqr = new Lendsqr();
+
+const { body } = await lendsqr.loans.listProducts();
+console.log(body.data);
+```
+
+Python:
+
+```python
+from lendsqr import Lendsqr
+
+with Lendsqr() as lendsqr:
+    res = lendsqr.loans.list_products()
+    print(res.body["data"])
+```
 
 ## Start here
 
@@ -38,9 +51,14 @@ The official Node.js and Python libraries for the Lendsqr API. Use them to verif
 
 ## Guides
 
-- [Verify a Nigerian customer](guides/verify-a-nigerian-customer.md)
-- [Lend to a customer](guides/lend-to-a-customer.md)
-- [Analyze a bank statement](guides/analyze-a-bank-statement.md)
+- [Lend to a customer](guides/lend-to-a-customer.md): create a customer, book a loan, approve it and record a repayment.
+- [Analyze a bank statement](guides/analyze-a-bank-statement.md): send a statement and read the analysis.
+
+## Country guides
+
+Some calls use national identity or bank data, so they work in one country only. Today, all of these calls are for Nigeria.
+
+- [Nigeria](countries/nigeria.md): BVN, NIN, bank account lookup, credit bureaus and direct debit.
 
 ## Reference
 
@@ -48,4 +66,4 @@ Each module page lists the methods, the parameters, an example in both languages
 
 ## Example data
 
-The docs use two invented people. Ado John Sule is in Lekki, Lagos, Nigeria. John Doe is in Springfield, outside Nigeria. Methods that work only in Nigeria use Ado John Sule. No example holds a real BVN, NIN or account number.
+The docs use invented people. John Doe, in Springfield, is the customer for calls that work in every country. Ado John Sule, in Lekki, Lagos, is the customer for calls that work only in Nigeria. No example holds a real identity number, phone number or account number.

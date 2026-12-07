@@ -20,7 +20,7 @@ class Lendsqr:
     Args:
         api_key: Your secret key. The default is the ``LENDSQR_SECRET_KEY`` environment variable. Use the client
             on a server only, because the key authorizes billed calls against your wallet.
-        base_url: The API base URL. The default is ``LENDSQR_BASE_URL``, then ``https://adjutor.lendsqr.com/v2``.
+        base_url: The API base URL. The default is ``LENDSQR_BASE_URL``, then the production URL.
         timeout: The timeout in seconds for the whole request. The default is 30.
         headers: Headers to send on every call.
         request_id_provider: Returns the ``X-Request-ID`` for each call. The default is a random UUID.
@@ -109,7 +109,7 @@ class AsyncLendsqr:
 
     Args:
         api_key: Your secret key. The default is the ``LENDSQR_SECRET_KEY`` environment variable.
-        base_url: The API base URL. The default is ``LENDSQR_BASE_URL``, then ``https://adjutor.lendsqr.com/v2``.
+        base_url: The API base URL. The default is ``LENDSQR_BASE_URL``, then the production URL.
         timeout: The timeout in seconds for the whole request. The default is 30.
         headers: Headers to send on every call.
         request_id_provider: Returns the ``X-Request-ID`` for each call. The default is a random UUID.

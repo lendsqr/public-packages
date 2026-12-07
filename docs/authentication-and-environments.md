@@ -11,17 +11,17 @@ The SDK finds the key in this order:
 
 If neither has a key, the constructor raises `LendsqrConfigError`.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const lendsqr = new Lendsqr({ apiKey: await secrets.get('lendsqr') });
-    ```
+```ts
+const lendsqr = new Lendsqr({ apiKey: await secrets.get('lendsqr') });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr = Lendsqr(api_key=secrets.get("lendsqr"))
-    ```
+```python
+lendsqr = Lendsqr(api_key=secrets.get("lendsqr"))
+```
 
 The client keeps the key private. Logging the client, or `repr()` in Python, does not show the key. Diagnostics events show `[REDACTED]` for the `Authorization` header.
 
@@ -29,7 +29,7 @@ The client keeps the key private. Logging the client, or `repr()` in Python, doe
 
 Use the SDK on a server only. The key authorizes billed calls against your organization's wallet. Do not put the key in a browser app, a mobile app, or a public repository.
 
-If a key leaks, make a new key in the Adjutor dashboard. Then delete the old key.
+If a key leaks, make a new key in the Lendsqr dashboard. Then delete the old key.
 
 ## Environments
 
@@ -37,7 +37,7 @@ The SDK finds the base URL in this order:
 
 1. The `baseUrl` option in Node, or the `base_url` argument in Python
 2. The `LENDSQR_BASE_URL` environment variable
-3. The production URL, `https://adjutor.lendsqr.com/v2`
+3. The production URL
 
 To use a test environment, set `LENDSQR_BASE_URL` to the URL that Lendsqr gives you. Use the key of that environment.
 
@@ -52,6 +52,6 @@ If your app is not live, production returns stored mock responses. A mock respon
 
 ## The wallet
 
-Billed calls charge your organization's Adjutor wallet. If the balance is too low, the call fails with `LendsqrApiError`. Free calls also need a wallet.
+Billed calls charge your organization's wallet. If the balance is too low, the call fails with `LendsqrApiError`. Free calls also need a wallet.
 
 To read the balance and the prices, use `profile.getWallet` and `profile.listPricing`.

@@ -1,6 +1,6 @@
 import type { LendsqrTransportError } from './errors';
 
-/** The standard Adjutor response body. */
+/** The standard Lendsqr API response body. */
 export interface LendsqrEnvelope<TData = unknown> {
   /** `"success"` or `"error"`. */
   status: string;
@@ -18,19 +18,19 @@ export interface LendsqrBillingMeta {
   [key: string]: unknown;
 }
 
-/** The rate-limit headers of a response. Each field is `undefined` when Adjutor did not send the header. */
+/** The rate-limit headers of a response. Each field is `undefined` when the API did not send the header. */
 export interface RateLimitInfo {
   /** Requests allowed in the current window (`X-RateLimit-Limit`). */
   limit?: number | undefined;
   /** Requests left in the current window (`X-RateLimit-Remaining`). */
   remaining?: number | undefined;
-  /** When the window resets, as Adjutor sends it (`X-RateLimit-Reset`). */
+  /** When the window resets, as the API sends it (`X-RateLimit-Reset`). */
   reset?: number | undefined;
   /** Seconds to wait before the next request, sent with HTTP 429 (`Retry-After`). */
   retryAfter?: number | undefined;
 }
 
-/** A successful (2xx) response. The body is the JSON that Adjutor returned, unchanged. */
+/** A successful (2xx) response. The body is the JSON that the API returned, unchanged. */
 export interface LendsqrResponse<TBody> {
   /** The parsed JSON body. A body that is not JSON is a string, and an empty body is `null`. */
   body: TBody;
@@ -38,9 +38,9 @@ export interface LendsqrResponse<TBody> {
   status: number;
   /** The response headers, with lower-case names. */
   headers: Record<string, string>;
-  /** The `X-Request-ID` that Adjutor used. Include it when you report a problem to Lendsqr support. */
+  /** The `X-Request-ID` that the API used. Include it when you report a problem to Lendsqr support. */
   requestId: string;
-  /** The `X-Trace-ID` of the response, when Adjutor sends one. */
+  /** The `X-Trace-ID` of the response, when the API sends one. */
   traceId: string | undefined;
   /** The rate-limit headers of the response. */
   rateLimit: RateLimitInfo;
@@ -52,7 +52,7 @@ export type LendsqrResult<TData = unknown> = Promise<LendsqrResponse<LendsqrEnve
 /** Options for one call. Pass them as the last argument of any SDK method. */
 export interface RequestOptions {
   /**
-   * The `X-Request-ID` to send. Adjutor keeps IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$` and replaces
+   * The `X-Request-ID` to send. The API keeps IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$` and replaces
    * other IDs. A request ID is not an idempotency key.
    */
   requestId?: string;

@@ -204,7 +204,7 @@ export class LoansModule extends Module {
   /**
    * Returns a loan.
    *
-   * Global. Pricing depends on your plan. For a failed or abandoned loan request, Adjutor returns only the
+   * Global. Pricing depends on your plan. For a failed or abandoned loan request, the API returns only the
    * fields that the request shares with a loan.
    * @param loanId - The loan ID.
    */
@@ -237,7 +237,7 @@ export class LoansModule extends Module {
    * Records or collects a repayment on a loan.
    *
    * Global. Sends a webhook. Pricing depends on your plan. After a timeout, look up the loan with
-   * `getCustomerLoan()` before you try again, because Adjutor can still complete the repayment.
+   * `getCustomerLoan()` before you try again, because the API can still complete the repayment.
    * @param loanId - The loan ID.
    * @param input - `amount`, with the payment source, such as `card_id`, `mandate_id` or `use_wallet`.
    */

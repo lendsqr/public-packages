@@ -1,4 +1,4 @@
-// Free. Reads the newest page of your organization's loans from Notitia.
+// Free. Works in every country. Reads the newest page of your organization's loans.
 import { Lendsqr } from 'lendsqr';
 
 const lendsqr = new Lendsqr();

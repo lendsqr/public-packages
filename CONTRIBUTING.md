@@ -64,7 +64,7 @@ If `async_.py` does not match the output of the script, CI fails.
 
 ## Adding or changing an endpoint
 
-Each SDK method maps to one Adjutor route. If you add or change a method, update these files in the same change:
+Each SDK method maps to one API route. If you add or change a method, update these files in the same change:
 
 - The Node module in `node/src/modules/`
 - The Node operation table in `node/test/operations.test.ts`
@@ -92,7 +92,7 @@ uv run --project python --group docs mkdocs serve
 npm run docs --prefix node
 ```
 
-Each method doc says whether the call is billed and whether it works only in Nigeria or globally. Use the same text in the TSDoc and in the docstring.
+Each method doc says whether the call is billed and whether it works in every country or in one country only. Use the same text in the TSDoc and in the docstring.
 
 Use route templates for paths, for example `route('/verification/bvn/:bvn', { bvn })`. Diagnostics events and error messages carry the template, so IDs such as BVNs never reach logs.
 
@@ -102,16 +102,20 @@ Use these invented people in docs, examples and tests:
 
 | Persona | Name | Phone | Email | Address |
 | --- | --- | --- | --- | --- |
-| Nigerian | Ado John Sule | `+2348012345678` | `ado.sule@example.com` | 12 Admiralty Way, Lekki, Lagos |
 | Global | John Doe | `+12025550123` | `john.doe@example.com` | 1 Main Street, Springfield |
+| Nigerian | Ado John Sule | `+2348012345678` | `ado.sule@example.com` | 12 Admiralty Way, Lekki, Lagos |
 
-Use the Nigerian persona for methods that work only in Nigeria. Write amounts in Naira, for example ₦50,000. Use bank code `058` in examples.
+Lendsqr serves lenders in many countries, so lead with the global persona and with calls that work in every country. Write amounts without a currency symbol, for example 50,000, because the currency is the currency of the organization.
+
+Use the Nigerian persona only for methods that work only in Nigeria. Put these examples in the Nigeria guide or under a "Nigeria only" heading. In those examples, write amounts in Naira, for example ₦50,000, and use bank code `058`.
+
+Use the public names of products. Do not use the names of internal services in docs, examples or method docs.
 
 Never put a real BVN, NIN, account number or phone number in code, tests or docs.
 
 ## Live test
 
-`node/test/live.test.ts` calls a running Adjutor gateway. `npm test` skips it. The test makes read-only calls by default.
+`node/test/live.test.ts` calls a running API gateway. `npm test` skips it. The test makes read-only calls by default.
 
 ```bash
 LENDSQR_SECRET_KEY=<test key> LENDSQR_BASE_URL=<gateway URL> npm run test:live

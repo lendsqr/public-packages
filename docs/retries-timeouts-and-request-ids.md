@@ -11,73 +11,73 @@ Many calls are billed or move money. A second call can charge twice, book a seco
 | HTTP 5xx | Call again later. | Look up the state first. |
 | Timeout or network error | Call again. | Look up the state first. |
 
-After a timeout on a write, Adjutor can still complete the write. For example, after a timeout on `loans.repay`, read the loan with `loans.getCustomerLoan`. Then decide.
+After a timeout on a write, the API can still complete the write. For example, after a timeout on `loans.repay`, read the loan with `loans.getCustomerLoan`. Then decide.
 
 ## Timeouts
 
 The timeout covers the whole call, from the first byte sent to the last byte of the body. The default is 30 seconds.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const lendsqr = new Lendsqr({ timeoutMs: 20_000 });
+```ts
+const lendsqr = new Lendsqr({ timeoutMs: 20_000 });
 
-    // For one call:
-    await lendsqr.creditBureaus.getCrc(bvn, { timeoutMs: 60_000 });
-    ```
+// For one call:
+await lendsqr.creditBureaus.getCrc(bvn, { timeoutMs: 60_000 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr = Lendsqr(timeout=20.0)
+```python
+lendsqr = Lendsqr(timeout=20.0)
 
-    # For one call:
-    lendsqr.credit_bureaus.get_crc(bvn, timeout=60.0)
-    ```
+# For one call:
+lendsqr.credit_bureaus.get_crc(bvn, timeout=60.0)
+```
 
 A timeout raises `LendsqrTransportError` with reason `timeout`.
 
 ## Cancel a call
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const controller = new AbortController();
-    const pending = lendsqr.creditBureaus.getCrc(bvn, { signal: controller.signal });
-    controller.abort();
-    ```
+```ts
+const controller = new AbortController();
+const pending = lendsqr.creditBureaus.getCrc(bvn, { signal: controller.signal });
+controller.abort();
+```
 
-    The call raises `LendsqrTransportError` with reason `aborted`.
+The call raises `LendsqrTransportError` with reason `aborted`.
 
-=== "Python"
+Python:
 
-    ```python
-    task = asyncio.create_task(lendsqr.credit_bureaus.get_crc(bvn))  # with AsyncLendsqr
-    task.cancel()
-    ```
+```python
+task = asyncio.create_task(lendsqr.credit_bureaus.get_crc(bvn))  # with AsyncLendsqr
+task.cancel()
+```
 
-    The call raises `asyncio.CancelledError` unchanged.
+The call raises `asyncio.CancelledError` unchanged.
 
 ## Request IDs
 
 Each call sends an `X-Request-ID` header. By default, the ID is a random UUID. You can send your own ID:
 
-=== "Node"
+Node.js:
 
-    ```ts
-    await lendsqr.loans.book(input, { requestId: `book-${orderId}` });
-    ```
+```ts
+await lendsqr.loans.book(input, { requestId: `book-${orderId}` });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr.loans.book(params, request_id=f"book-{order_id}")
-    ```
+```python
+lendsqr.loans.book(params, request_id=f"book-{order_id}")
+```
 
-Adjutor keeps only IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`. It replaces other IDs with its own ID. The response and the error always hold the ID that Adjutor used. To report a problem to Lendsqr support, include this ID.
+The API keeps only IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`. It replaces other IDs with its own ID. The response and the error always hold the ID that the API used. To report a problem to Lendsqr support, include this ID.
 
-A request ID is not an idempotency key. An idempotency key makes a repeated write safe. Adjutor has no idempotency keys, so a second write with the same request ID acts again.
+A request ID is not an idempotency key. An idempotency key makes a repeated write safe. The API has no idempotency keys, so a second write with the same request ID acts again.
 
 ## Rate limits
 
-When Adjutor sends rate-limit headers, the SDK parses them into `rateLimit` / `rate_limit`. The fields are `limit`, `remaining`, `reset` and `retryAfter` / `retry_after`. If a header is missing, its field is `null` / `None`.
+When the API sends rate-limit headers, the SDK parses them into `rateLimit` / `rate_limit`. The fields are `limit`, `remaining`, `reset` and `retryAfter` / `retry_after`. If a header is missing, its field is `null` / `None`.

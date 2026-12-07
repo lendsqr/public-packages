@@ -35,7 +35,7 @@ describe.skipIf(!enabled)('live gateway', { timeout: 60_000 }, () => {
     if (state) expect((await lendsqr.reference.listLgas(state.id)).status).toBe(200);
   });
 
-  it('reads Notitia data', async () => {
+  it('reads lending data', async () => {
     expect((await lendsqr.data.listOptions()).status).toBe(200);
     const loans = await lendsqr.data.fetch('/loans', { limit: 1 });
     expect(loans.body.meta.page).toBe(1);

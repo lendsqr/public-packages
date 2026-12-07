@@ -18,17 +18,17 @@ Billing: Free. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.decisioning.listModels();
-    ```
+```ts
+const { body } = await lendsqr.decisioning.listModels();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.decisioning.list_models()
-    ```
+```python
+res = lendsqr.decisioning.list_models()
+```
 
 ## `getModelSettings` / `get_model_settings`
 
@@ -42,17 +42,17 @@ Billing: Free. Country: Global.
 | --- | --- | --- | --- |
 | `model_id` | path | Yes | The decision model ID from `list_models`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.decisioning.getModelSettings(modelId);
-    ```
+```ts
+const { body } = await lendsqr.decisioning.getModelSettings(modelId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.decisioning.get_model_settings(model_id)
-    ```
+```python
+res = lendsqr.decisioning.get_model_settings(model_id)
+```
 
 ## `scoreWithModel` / `score_with_model`
 
@@ -67,17 +67,17 @@ Billing: Billed. Country: Global.
 | `model_id` | path | Yes | The decision model ID. |
 | `params` | body | Yes | The fields that the model needs. `get_model_settings` lists them. The SDK sends them unchanged. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.decisioning.scoreWithModel(modelId, { /* the fields of the decision model */ });
-    ```
+```ts
+const { body } = await lendsqr.decisioning.scoreWithModel(modelId, { /* the fields of the decision model */ });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.decisioning.score_with_model(model_id, {...})  # the fields of the decision model
-    ```
+```python
+res = lendsqr.decisioning.score_with_model(model_id, {...})  # the fields of the decision model
+```
 
 ## `score`
 
@@ -91,17 +91,17 @@ Billing: Billed. Country: Global.
 | --- | --- | --- | --- |
 | `params` | body | Yes | The fields that the model needs. The SDK sends them unchanged. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.decisioning.score({ /* the fields of your decision model */ });
-    ```
+```ts
+const { body } = await lendsqr.decisioning.score({ /* the fields of your decision model */ });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.decisioning.score({...})  # the fields of your decision model
-    ```
+```python
+res = lendsqr.decisioning.score({...})  # the fields of your decision model
+```
 
 ## Errors
 

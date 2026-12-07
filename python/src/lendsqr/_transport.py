@@ -20,7 +20,7 @@ from ._types import DiagnosticEvent, LendsqrResponse, RateLimitInfo, TransportFa
 from ._version import __version__
 
 DEFAULT_BASE_URL = "https://adjutor.lendsqr.com/v2"
-"""The production Adjutor v2 base URL."""
+"""The production Lendsqr API v2 base URL."""
 DEFAULT_TIMEOUT = 30.0
 """The default timeout in seconds, for the whole request."""
 
@@ -29,7 +29,7 @@ class RequestOptions(TypedDict, total=False):
     """Options for one call. Pass them as keyword arguments to any SDK method."""
 
     request_id: str
-    """The ``X-Request-ID`` to send. Adjutor keeps IDs that match ``^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`` and
+    """The ``X-Request-ID`` to send. The API keeps IDs that match ``^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`` and
     replaces other IDs. A request ID is not an idempotency key."""
     timeout: float
     """The timeout for this call in seconds, for the whole request. It replaces the client timeout."""

@@ -18,17 +18,17 @@ Billing: Free. Country: Nigeria only.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.reference.listBanks();
-    ```
+```ts
+const { body } = await lendsqr.reference.listBanks();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.reference.list_banks()
-    ```
+```python
+res = lendsqr.reference.list_banks()
+```
 
 ## `listStates` / `list_states`
 
@@ -42,17 +42,17 @@ Billing: Free. Country: Global.
 | --- | --- | --- | --- |
 | `country` | query, `str` | No | The ISO 3166-1 alpha-3 country code, for example `"NGA"`. Nigeria is the default. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.reference.listStates({ country: 'NGA' });
-    ```
+```ts
+const { body } = await lendsqr.reference.listStates({ country: 'NGA' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.reference.list_states({"country": "NGA"})
-    ```
+```python
+res = lendsqr.reference.list_states({"country": "NGA"})
+```
 
 ## `listLgas` / `list_lgas`
 
@@ -66,17 +66,17 @@ Billing: Free. Country: Global.
 | --- | --- | --- | --- |
 | `state_id` | path | Yes | The state ID from `list_states`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.reference.listLgas(stateId);
-    ```
+```ts
+const { body } = await lendsqr.reference.listLgas(stateId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.reference.list_lgas(state_id)
-    ```
+```python
+res = lendsqr.reference.list_lgas(state_id)
+```
 
 ## `listBanksLegacy` / `list_banks_legacy`
 
@@ -90,17 +90,17 @@ Billing: Free. Country: Nigeria only.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.reference.listBanksLegacy();
-    ```
+```ts
+const { body } = await lendsqr.reference.listBanksLegacy();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.reference.list_banks_legacy()
-    ```
+```python
+res = lendsqr.reference.list_banks_legacy()
+```
 
 ## Errors
 

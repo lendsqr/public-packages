@@ -2,7 +2,7 @@
 
 # Profile
 
-Your organization's Adjutor wallet, pricing and audit log.
+Your organization's wallet, pricing and audit log.
 
 Node: `lendsqr.profile`. Python: `lendsqr.profile`.
 
@@ -10,7 +10,7 @@ Each method returns the full response. See [Responses and errors](../responses-a
 
 ## `getWallet` / `get_wallet`
 
-Returns the balance of your organization's Adjutor wallet.
+Returns the balance of your organization's wallet.
 
 `GET /profile/wallet`
 
@@ -18,21 +18,21 @@ Billing: Free. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.profile.getWallet();
-    ```
+```ts
+const { body } = await lendsqr.profile.getWallet();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.profile.get_wallet()
-    ```
+```python
+res = lendsqr.profile.get_wallet()
+```
 
 ## `listPricing` / `list_pricing`
 
-Lists the price of each Adjutor service for your organization.
+Lists the price of each API service for your organization.
 
 `GET /profile/pricing`
 
@@ -40,21 +40,21 @@ Billing: Free. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.profile.listPricing();
-    ```
+```ts
+const { body } = await lendsqr.profile.listPricing();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.profile.list_pricing()
-    ```
+```python
+res = lendsqr.profile.list_pricing()
+```
 
 ## `listAudit` / `list_audit`
 
-Lists your organization's Adjutor calls, one page at a time.
+Lists your organization's API calls, one page at a time.
 
 `GET /profile/audit`
 
@@ -65,17 +65,17 @@ Billing: Free. Country: Global.
 | `page` | query, `int` | No |  |
 | `limit` | query, `int` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.profile.listAudit({ page: 1, limit: 20 });
-    ```
+```ts
+const { body } = await lendsqr.profile.listAudit({ page: 1, limit: 20 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.profile.list_audit({"page": 1, "limit": 20})
-    ```
+```python
+res = lendsqr.profile.list_audit({"page": 1, "limit": 20})
+```
 
 ## Errors
 

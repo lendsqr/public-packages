@@ -20,17 +20,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.creditBureaus.getCreditRegistry(bvn);
-    ```
+```ts
+const { body } = await lendsqr.creditBureaus.getCreditRegistry(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.credit_bureaus.get_credit_registry(bvn)
-    ```
+```python
+res = lendsqr.credit_bureaus.get_credit_registry(bvn)
+```
 
 ## `getCrc` / `get_crc`
 
@@ -44,17 +44,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.creditBureaus.getCrc(bvn);
-    ```
+```ts
+const { body } = await lendsqr.creditBureaus.getCrc(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.credit_bureaus.get_crc(bvn)
-    ```
+```python
+res = lendsqr.credit_bureaus.get_crc(bvn)
+```
 
 ## `getFirstCentral` / `get_first_central`
 
@@ -68,17 +68,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.creditBureaus.getFirstCentral(bvn);
-    ```
+```ts
+const { body } = await lendsqr.creditBureaus.getFirstCentral(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.credit_bureaus.get_first_central(bvn)
-    ```
+```python
+res = lendsqr.credit_bureaus.get_first_central(bvn)
+```
 
 ## `getCreditRegistryLegacy` / `get_credit_registry_legacy`
 
@@ -94,17 +94,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `bvn` | path | Yes |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.creditBureaus.getCreditRegistryLegacy(bvn);
-    ```
+```ts
+const { body } = await lendsqr.creditBureaus.getCreditRegistryLegacy(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.credit_bureaus.get_credit_registry_legacy(bvn)
-    ```
+```python
+res = lendsqr.credit_bureaus.get_credit_registry_legacy(bvn)
+```
 
 ## `getCrcLegacy` / `get_crc_legacy`
 
@@ -120,17 +120,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `bvn` | path | Yes |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.creditBureaus.getCrcLegacy(bvn);
-    ```
+```ts
+const { body } = await lendsqr.creditBureaus.getCrcLegacy(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.credit_bureaus.get_crc_legacy(bvn)
-    ```
+```python
+res = lendsqr.credit_bureaus.get_crc_legacy(bvn)
+```
 
 ## Errors
 

@@ -7,7 +7,7 @@ from typing import Any, Generic, Literal, TypedDict, TypeVar
 BodyT = TypeVar("BodyT")
 
 Id = str | int
-"""A record ID. Adjutor accepts numeric IDs as numbers or strings."""
+"""A record ID. The API accepts numeric IDs as numbers or strings."""
 
 QueryValue = str | int | float | bool | None
 Query = Mapping[str, QueryValue]
@@ -18,21 +18,21 @@ TransportFailureReason = Literal["network", "timeout", "aborted"]
 
 @dataclass(frozen=True)
 class RateLimitInfo:
-    """The rate-limit headers of a response. Each field is ``None`` when Adjutor did not send the header."""
+    """The rate-limit headers of a response. Each field is ``None`` when the API did not send the header."""
 
     limit: int | float | None = None
     """Requests allowed in the current window (``X-RateLimit-Limit``)."""
     remaining: int | float | None = None
     """Requests left in the current window (``X-RateLimit-Remaining``)."""
     reset: int | float | None = None
-    """When the window resets, as Adjutor sends it (``X-RateLimit-Reset``)."""
+    """When the window resets, as the API sends it (``X-RateLimit-Reset``)."""
     retry_after: int | float | None = None
     """Seconds to wait before the next request, sent with HTTP 429 (``Retry-After``)."""
 
 
 @dataclass(frozen=True)
 class LendsqrResponse(Generic[BodyT]):
-    """A successful (2xx) response. The body is the JSON that Adjutor returned, unchanged."""
+    """A successful (2xx) response. The body is the JSON that the API returned, unchanged."""
 
     body: BodyT
     """The parsed JSON body. A body that is not JSON is a ``str``, and an empty body is ``None``."""
@@ -41,15 +41,15 @@ class LendsqrResponse(Generic[BodyT]):
     headers: dict[str, str]
     """The response headers, with lower-case names."""
     request_id: str
-    """The ``X-Request-ID`` that Adjutor used. Include it when you report a problem to Lendsqr support."""
+    """The ``X-Request-ID`` that the API used. Include it when you report a problem to Lendsqr support."""
     trace_id: str | None
-    """The ``X-Trace-ID`` of the response, when Adjutor sends one."""
+    """The ``X-Trace-ID`` of the response, when the API sends one."""
     rate_limit: RateLimitInfo
     """The rate-limit headers of the response."""
 
 
 Envelope = dict[str, Any]
-"""The standard Adjutor body: ``{"status", "message", "data", "meta"?}``. Billed calls add ``meta.cost`` and
+"""The standard Lendsqr API body: ``{"status", "message", "data", "meta"?}``. Billed calls add ``meta.cost`` and
 ``meta.currency``."""
 
 LendsqrResult = LendsqrResponse[Any]

@@ -1,7 +1,7 @@
 import type { HttpMethod, RoutePath, Transport, TransportRequest } from '../transport';
 import type { LendsqrEnvelope, LendsqrResult, RequestOptions } from '../types';
 
-/** A record ID. Adjutor accepts numeric IDs as numbers or strings. */
+/** A record ID. The API accepts numeric IDs as numbers or strings. */
 export type Id = string | number;
 
 export abstract class Module {
