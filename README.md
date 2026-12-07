@@ -1,48 +1,66 @@
-# Lendsqr SDKs
+# Lendsqr SDKs for Node.js and Python
 
-The official libraries for the Lendsqr API, for Node.js and Python. Use them to onboard customers, lend, collect repayments, score customers and analyze bank statements. Most calls work in every country where Lendsqr operates.
+The Lendsqr SDKs give your server code typed access to the Lendsqr API. Use them to onboard customers, book and approve loans, collect repayments, score customers and analyze bank statements. Most calls work in every country where Lendsqr operates.
 
-| Language | Package | Install | Folder |
-| --- | --- | --- | --- |
-| Node.js and TypeScript | `lendsqr` on npm | `npm install lendsqr` | [node/](node/) |
-| Python | `lendsqr` on PyPI | `pip install lendsqr` | [python/](python/) |
+## Documentation
 
-Both SDKs have the same 14 modules and the same 77 methods. If the method lists differ, a CI check fails.
+Start with the [quickstart](docs/quickstart.md). The [docs](docs/index.md) also have guides, a page for each module and the [support matrix](docs/support-matrix.md), which lists every method with its price and its countries.
+
+## Requirements
+
+- Node.js 20 or later, or Python 3.11 or later
+- A Lendsqr secret key, from the Lendsqr dashboard
+
+## Installation
+
+Node.js:
+
+```bash
+npm install lendsqr
+```
+
+Python:
+
+```bash
+pip install lendsqr
+```
+
+## Usage
+
+Set your secret key in the `LENDSQR_SECRET_KEY` environment variable. Then list your loan products.
+
+Node.js:
 
 ```ts
 import { Lendsqr } from 'lendsqr';
 
 const lendsqr = new Lendsqr();
+
 const { body } = await lendsqr.loans.listProducts();
+console.log(body.data);
 ```
+
+Python:
 
 ```python
 from lendsqr import Lendsqr
 
-lendsqr = Lendsqr()
-res = lendsqr.loans.list_products()
+with Lendsqr() as lendsqr:
+    res = lendsqr.loans.list_products()
+    print(res.body["data"])
 ```
 
-Both clients read the secret key from `LENDSQR_SECRET_KEY`. Use the SDKs on a server only, because the key authorizes billed calls against your organization's wallet.
+Use the SDKs on your server only. Your secret key authorizes billed calls against your organization's wallet.
 
-## Repository layout
+## Guides
 
-| Folder | Contents |
-| --- | --- |
-| [node/](node/) | The Node.js and TypeScript SDK |
-| [python/](python/) | The Python SDK |
-| [docs/](docs/) | The guides and the reference for each module |
-| [examples/](examples/) | Runnable examples in both languages |
-| [scripts/](scripts/) | The parity check and the docs generator |
+- [Lend to a customer](docs/guides/lend-to-a-customer.md): create a customer, book a loan, approve it and record a repayment.
+- [Analyze a bank statement](docs/guides/analyze-a-bank-statement.md): send a statement and read the analysis.
+- [Nigeria](docs/countries/nigeria.md): verify a BVN, look up a bank account, read a credit report and set up a direct debit.
 
-## Documentation
+## More about each SDK
 
-- [Quickstart](docs/quickstart.md)
-- [Lend to a customer](docs/guides/lend-to-a-customer.md)
-- [Analyze a bank statement](docs/guides/analyze-a-bank-statement.md)
-- [Nigeria](docs/countries/nigeria.md), for the calls that work only in Nigeria
-- [Support matrix](docs/support-matrix.md), which lists each method, its route, whether it is billed, and where it works
-- [Node README](node/README.md) and [Python README](python/README.md)
+The [Node.js README](node/README.md) and the [Python README](python/README.md) cover the options, the errors, the timeouts and the request IDs. The [examples](examples/) folder has programs that you can run.
 
 ## Contributing
 

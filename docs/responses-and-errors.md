@@ -4,31 +4,31 @@
 
 Each method returns the full response, not only the body.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const res = await lendsqr.profile.getWallet();
+```ts
+const res = await lendsqr.profile.getWallet();
 
-    res.body;      // the parsed JSON body
-    res.status;    // 200
-    res.headers;   // response headers, with lower-case names
-    res.requestId; // the X-Request-ID that the API used
-    res.traceId;   // X-Trace-ID, or null
-    res.rateLimit; // { limit, remaining, reset, retryAfter }
-    ```
+res.body;      // the parsed JSON body
+res.status;    // 200
+res.headers;   // response headers, with lower-case names
+res.requestId; // the X-Request-ID that the API used
+res.traceId;   // X-Trace-ID, or null
+res.rateLimit; // { limit, remaining, reset, retryAfter }
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.profile.get_wallet()
+```python
+res = lendsqr.profile.get_wallet()
 
-    res.body        # the parsed JSON body
-    res.status      # 200
-    res.headers     # response headers, with lower-case names
-    res.request_id  # the X-Request-ID that the API used
-    res.trace_id    # X-Trace-ID, or None
-    res.rate_limit  # RateLimitInfo(limit, remaining, reset, retry_after)
-    ```
+res.body        # the parsed JSON body
+res.status      # 200
+res.headers     # response headers, with lower-case names
+res.request_id  # the X-Request-ID that the API used
+res.trace_id    # X-Trace-ID, or None
+res.rate_limit  # RateLimitInfo(limit, remaining, reset, retry_after)
+```
 
 The SDK does not change the body. If the body is not JSON, `body` is the text.
 
@@ -77,40 +77,40 @@ If the body has a `message`, the error message is that text. The SDK does not in
 
 The `route` field is the route template, for example `/verification/bvn/:bvn`. The template never holds the IDs of the call, so you can log it.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    import { LendsqrApiError, LendsqrRateLimitError, LendsqrTransportError } from 'lendsqr';
+```ts
+import { LendsqrApiError, LendsqrRateLimitError, LendsqrTransportError } from 'lendsqr';
 
-    try {
-      await lendsqr.verification.getBvn(bvn);
-    } catch (error) {
-      if (error instanceof LendsqrRateLimitError) {
-        await sleep(error.rateLimit.retryAfter * 1000);
-      } else if (error instanceof LendsqrApiError) {
-        console.error(error.status, error.message, error.route, error.requestId);
-      } else if (error instanceof LendsqrTransportError) {
-        console.error(error.reason, error.requestId);
-      } else {
-        throw error;
-      }
-    }
-    ```
+try {
+  await lendsqr.verification.getBvn(bvn);
+} catch (error) {
+  if (error instanceof LendsqrRateLimitError) {
+    await sleep(error.rateLimit.retryAfter * 1000);
+  } else if (error instanceof LendsqrApiError) {
+    console.error(error.status, error.message, error.route, error.requestId);
+  } else if (error instanceof LendsqrTransportError) {
+    console.error(error.reason, error.requestId);
+  } else {
+    throw error;
+  }
+}
+```
 
-=== "Python"
+Python:
 
-    ```python
-    from lendsqr import LendsqrApiError, LendsqrRateLimitError, LendsqrTransportError
+```python
+from lendsqr import LendsqrApiError, LendsqrRateLimitError, LendsqrTransportError
 
-    try:
-        lendsqr.verification.get_bvn(bvn)
-    except LendsqrRateLimitError as error:
-        time.sleep(error.rate_limit.retry_after or 1)
-    except LendsqrApiError as error:
-        print(error.status, error, error.route, error.request_id)
-    except LendsqrTransportError as error:
-        print(error.reason, error.request_id)
-    ```
+try:
+    lendsqr.verification.get_bvn(bvn)
+except LendsqrRateLimitError as error:
+    time.sleep(error.rate_limit.retry_after or 1)
+except LendsqrApiError as error:
+    print(error.status, error, error.route, error.request_id)
+except LendsqrTransportError as error:
+    print(error.reason, error.request_id)
+```
 
 ## Common status codes
 

@@ -7,10 +7,10 @@ export type ListAuditQuery = {
   limit?: number;
 };
 
-/** Your organization's API wallet, pricing and audit log. */
+/** Your organization's wallet, pricing and audit log. */
 export class ProfileModule extends Module {
   /**
-   * Returns the balance of your organization's API wallet.
+   * Returns the balance of your organization's wallet.
    *
    * Free. Global.
    */

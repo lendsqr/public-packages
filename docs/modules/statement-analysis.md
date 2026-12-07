@@ -29,17 +29,17 @@ Send either `transactions` as JSON or `files` such as PDFs. The SDK sends files 
 | `product` | body, `dict[str, Any]` | No |  |
 | `options` | body, `dict[str, Any]` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.statementAnalysis.submit({ files: [{ data: await openAsBlob('statement.pdf'), filename: 'statement.pdf' }] });
-    ```
+```ts
+const { body } = await lendsqr.statementAnalysis.submit({ files: [{ data: await openAsBlob('statement.pdf'), filename: 'statement.pdf' }] });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.statement_analysis.submit({"files": [{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}]})
-    ```
+```python
+res = lendsqr.statement_analysis.submit({"files": [{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}]})
+```
 
 ## `get`
 
@@ -53,17 +53,17 @@ Billing: Free. Country: Global.
 | --- | --- | --- | --- |
 | `analysis_id` | path | Yes | The ID that `submit` returned. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.statementAnalysis.get(analysisId);
-    ```
+```ts
+const { body } = await lendsqr.statementAnalysis.get(analysisId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.statement_analysis.get(analysis_id)
-    ```
+```python
+res = lendsqr.statement_analysis.get(analysis_id)
+```
 
 ## Errors
 

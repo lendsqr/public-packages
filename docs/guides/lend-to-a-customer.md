@@ -12,31 +12,31 @@ Set up a loan product in the Lendsqr dashboard. A loan product sets the amounts,
 
 `customers.onboard` creates the customer with the onboarding rules of your organization. Your rules decide which optional fields are required.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: onboarded } = await lendsqr.customers.onboard({
-      first_name: 'John',
-      last_name: 'Doe',
-      phone_number: '+12025550123',
-      email: 'john.doe@example.com',
-      dob: '1990-01-31',
-      address: '1 Main Street, Springfield'
-    });
-    ```
+```ts
+const { body: onboarded } = await lendsqr.customers.onboard({
+  first_name: 'John',
+  last_name: 'Doe',
+  phone_number: '+12025550123',
+  email: 'john.doe@example.com',
+  dob: '1990-01-31',
+  address: '1 Main Street, Springfield'
+});
+```
 
-=== "Python"
+Python:
 
-    ```python
-    onboarded = lendsqr.customers.onboard({
-        "first_name": "John",
-        "last_name": "Doe",
-        "phone_number": "+12025550123",
-        "email": "john.doe@example.com",
-        "dob": "1990-01-31",
-        "address": "1 Main Street, Springfield",
-    }).body
-    ```
+```python
+onboarded = lendsqr.customers.onboard({
+    "first_name": "John",
+    "last_name": "Doe",
+    "phone_number": "+12025550123",
+    "email": "john.doe@example.com",
+    "dob": "1990-01-31",
+    "address": "1 Main Street, Springfield",
+}).body
+```
 
 The response holds the new customer. The next steps use the customer's ID as `customerId` in Node and `customer_id` in Python.
 
@@ -44,17 +44,17 @@ If a required field is missing, the call fails with `LendsqrApiError`. The messa
 
 ## 2. Pick a loan product
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: products } = await lendsqr.loans.listProducts();
-    ```
+```ts
+const { body: products } = await lendsqr.loans.listProducts();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    products = lendsqr.loans.list_products().body
-    ```
+```python
+products = lendsqr.loans.list_products().body
+```
 
 Each product has an ID. The next steps use it as `productId` in Node and `product_id` in Python.
 
@@ -62,45 +62,45 @@ Each product has an ID. The next steps use it as `productId` in Node and `produc
 
 `loans.getOffers` returns the amounts and tenors that the customer can get. Your loan products set the offers. The SDK sends the body unchanged, and the fields in it depend on your loan products. The example sends the customer ID and the product ID.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: offers } = await lendsqr.loans.getOffers({ user_id: customerId, product_id: productId });
-    ```
+```ts
+const { body: offers } = await lendsqr.loans.getOffers({ user_id: customerId, product_id: productId });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    offers = lendsqr.loans.get_offers({"user_id": customer_id, "product_id": product_id}).body
-    ```
+```python
+offers = lendsqr.loans.get_offers({"user_id": customer_id, "product_id": product_id}).body
+```
 
 ## 4. Book the loan
 
 The customer picks an offer. Book the loan with the amount and the tenor of that offer.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: booked } = await lendsqr.loans.book({
-      user_id: customerId,
-      product_id: productId,
-      requested_amount: 50000,
-      proposed_tenor: 3,
-      proposed_tenor_period: 'months'
-    });
-    ```
+```ts
+const { body: booked } = await lendsqr.loans.book({
+  user_id: customerId,
+  product_id: productId,
+  requested_amount: 50000,
+  proposed_tenor: 3,
+  proposed_tenor_period: 'months'
+});
+```
 
-=== "Python"
+Python:
 
-    ```python
-    booked = lendsqr.loans.book({
-        "user_id": customer_id,
-        "product_id": product_id,
-        "requested_amount": 50000,
-        "proposed_tenor": 3,
-        "proposed_tenor_period": "months",
-    }).body
-    ```
+```python
+booked = lendsqr.loans.book({
+    "user_id": customer_id,
+    "product_id": product_id,
+    "requested_amount": 50000,
+    "proposed_tenor": 3,
+    "proposed_tenor_period": "months",
+}).body
+```
 
 The response holds the new loan. The next steps use its ID as `loanId` in Node and `loan_id` in Python.
 
@@ -108,47 +108,47 @@ The response holds the new loan. The next steps use its ID as `loanId` in Node a
 
 Approval sends the money to the customer. Approve the loan only when the customer meets your own lending rules.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    await lendsqr.loans.approve(loanId);
-    ```
+```ts
+await lendsqr.loans.approve(loanId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr.loans.approve(loan_id)
-    ```
+```python
+lendsqr.loans.approve(loan_id)
+```
 
 ## 6. Record a repayment
 
-=== "Node"
+Node.js:
 
-    ```ts
-    await lendsqr.loans.repay(loanId, { amount: 50000 });
-    ```
+```ts
+await lendsqr.loans.repay(loanId, { amount: 50000 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr.loans.repay(loan_id, {"amount": 50000})
-    ```
+```python
+lendsqr.loans.repay(loan_id, {"amount": 50000})
+```
 
 If the repayment times out, the API can still complete it. Read the loan with `loans.getCustomerLoan` before you call again. See [Retries, timeouts and request IDs](../retries-timeouts-and-request-ids.md).
 
 ## 7. Read the loan
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: loan } = await lendsqr.loans.getCustomerLoan(loanId);
-    ```
+```ts
+const { body: loan } = await lendsqr.loans.getCustomerLoan(loanId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    loan = lendsqr.loans.get_customer_loan(loan_id).body
-    ```
+```python
+loan = lendsqr.loans.get_customer_loan(loan_id).body
+```
 
 ## Next steps
 

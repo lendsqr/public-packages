@@ -1,6 +1,6 @@
 # Support matrix
 
-This matrix covers version 0.2.0 of the Node and Python SDKs. The dynamic routes were checked against the production `adjutor.api_service_routes` table on 2026-11-14. Every path is relative to the base URL, which defaults to `https://adjutor.lendsqr.com/v2`.
+This matrix covers version 0.2.0 of the Node and Python SDKs. The dynamic routes were checked against the production route configuration on 2026-11-14. Every path is relative to the base URL.
 
 ## Statuses
 
@@ -22,7 +22,7 @@ The Billed and Country columns come from the method docs. `scripts/generate_docs
 | Billed on a match | When the API finds the identity, it charges. A 404 is free. |
 | Price by country | The price depends on the country of your organization. Some countries pay nothing. |
 | Depends on your plan | The route is dynamic, so its price is set for your organization. Ask Lendsqr for the price. |
-| Free | The API does not charge. Your organization still needs an API wallet. |
+| Free | The API does not charge. Your organization still needs a wallet. |
 | Nigeria only | The call needs Nigerian data, for example a BVN, a NUBAN account or a Nigerian bank. |
 | Global | The call works for organizations in any country. |
 | Global, Nigeria only with a BVN | The call works in any country with a customer ID. With a BVN, it works only in Nigeria. |

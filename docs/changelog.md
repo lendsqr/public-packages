@@ -18,7 +18,7 @@ Not released yet.
 - The Node package is now `lendsqr` on npm. It was `@lendsqr/lendsqr-sdk` on GitHub Packages.
 - The Node client class is now `Lendsqr`. It was `LendsqrClient`.
 - The license is now MIT.
-- Transport error messages now start with `Lendsqr API`, for example `Lendsqr API request timed out: GET /status`. They started with `Adjutor`.
+- Transport error messages now start with `Lendsqr API`, for example `Lendsqr API request timed out: GET /status`.
 - The docs and examples lead with calls that work in every country. The calls that work only in Nigeria are in the Nigeria guide.
 
 ### Fixed

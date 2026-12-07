@@ -18,23 +18,23 @@ The calls on this page are billed, except where the page says otherwise. The exa
 
 The API sends an OTP to the phone number or email linked to the BVN. The customer gives you the OTP.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    await lendsqr.verification.startBvnConsent(bvn, { contact: '+2348012345678' });
+```ts
+await lendsqr.verification.startBvnConsent(bvn, { contact: '+2348012345678' });
 
-    // Later, with the OTP from the customer:
-    const { body: identity } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
-    ```
+// Later, with the OTP from the customer:
+const { body: identity } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
+```python
+lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
 
-    # Later, with the OTP from the customer:
-    identity = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp}).body
-    ```
+# Later, with the OTP from the customer:
+identity = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp}).body
+```
 
 The customer has 5 attempts in 15 minutes.
 
@@ -42,84 +42,84 @@ The customer has 5 attempts in 15 minutes.
 
 Compare a selfie of the customer with the photo on the BVN record. The image must be at a public URL.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: match } = await lendsqr.verification.compareBvnSelfie(bvn, {
-      image: 'https://example.com/ado-sule-selfie.jpg'
-    });
-    ```
+```ts
+const { body: match } = await lendsqr.verification.compareBvnSelfie(bvn, {
+  image: 'https://example.com/ado-sule-selfie.jpg'
+});
+```
 
-=== "Python"
+Python:
 
-    ```python
-    match = lendsqr.verification.compare_bvn_selfie(bvn, {"image": "https://example.com/ado-sule-selfie.jpg"}).body
-    ```
+```python
+match = lendsqr.verification.compare_bvn_selfie(bvn, {"image": "https://example.com/ado-sule-selfie.jpg"}).body
+```
 
 ## 3. Look up the bank account
 
 Make sure that the name on the account matches the name on the BVN. The account number is a NUBAN, the 10-digit Nigerian account number. To get the bank codes, call `reference.listBanks()`, which is free.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: account } = await lendsqr.verification.resolveBankAccount({
-      account_number: '0123456789',
-      bank_code: '058'
-    });
-    ```
+```ts
+const { body: account } = await lendsqr.verification.resolveBankAccount({
+  account_number: '0123456789',
+  bank_code: '058'
+});
+```
 
-=== "Python"
+Python:
 
-    ```python
-    account = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"}).body
-    ```
+```python
+account = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"}).body
+```
 
 ## 4. Look for unpaid loans
 
 Karma is the Lendsqr list of borrowers who did not repay. Karma works in every country. A 404 means that the customer is not on Karma, and a 404 is free.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    import { LendsqrApiError } from 'lendsqr';
+```ts
+import { LendsqrApiError } from 'lendsqr';
 
-    let onKarma = true;
-    try {
-      await lendsqr.verification.getKarma(bvn);
-    } catch (error) {
-      if (!(error instanceof LendsqrApiError) || error.status !== 404) throw error;
-      onKarma = false;
-    }
-    ```
+let onKarma = true;
+try {
+  await lendsqr.verification.getKarma(bvn);
+} catch (error) {
+  if (!(error instanceof LendsqrApiError) || error.status !== 404) throw error;
+  onKarma = false;
+}
+```
 
-=== "Python"
+Python:
 
-    ```python
-    from lendsqr import LendsqrApiError
+```python
+from lendsqr import LendsqrApiError
 
-    try:
-        lendsqr.verification.get_karma(bvn)
-        on_karma = True
-    except LendsqrApiError as error:
-        if error.status != 404:
-            raise
-        on_karma = False
-    ```
+try:
+    lendsqr.verification.get_karma(bvn)
+    on_karma = True
+except LendsqrApiError as error:
+    if error.status != 404:
+        raise
+    on_karma = False
+```
 
 ## 5. Read a credit report
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: report } = await lendsqr.creditBureaus.getCreditRegistry(bvn);
-    ```
+```ts
+const { body: report } = await lendsqr.creditBureaus.getCreditRegistry(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    report = lendsqr.credit_bureaus.get_credit_registry(bvn).body
-    ```
+```python
+report = lendsqr.credit_bureaus.get_credit_registry(bvn).body
+```
 
 ## 6. Lend
 
@@ -129,30 +129,30 @@ Follow [Lend to a customer](../guides/lend-to-a-customer.md). In Nigeria, you ca
 
 A mandate lets you debit the customer's bank account on the due dates. The price depends on your plan.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: mandate } = await lendsqr.directDebit.createMandate({
-      user_id: customerId,
-      account_number: '0123456789',
-      bank_code: '058',
-      amount: 50000,
-      start_date: '2026-12-01',
-      provider: 'lendsqr'
-    });
-    ```
+```ts
+const { body: mandate } = await lendsqr.directDebit.createMandate({
+  user_id: customerId,
+  account_number: '0123456789',
+  bank_code: '058',
+  amount: 50000,
+  start_date: '2026-12-01',
+  provider: 'lendsqr'
+});
+```
 
-=== "Python"
+Python:
 
-    ```python
-    mandate = lendsqr.direct_debit.create_mandate({
-        "user_id": customer_id,
-        "account_number": "0123456789",
-        "bank_code": "058",
-        "amount": 50000,
-        "start_date": "2026-12-01",
-        "provider": "lendsqr",
-    }).body
-    ```
+```python
+mandate = lendsqr.direct_debit.create_mandate({
+    "user_id": customer_id,
+    "account_number": "0123456789",
+    "bank_code": "058",
+    "amount": 50000,
+    "start_date": "2026-12-01",
+    "provider": "lendsqr",
+}).body
+```
 
 If a debit times out, the API can still complete it. Look up the mandate before you call again.

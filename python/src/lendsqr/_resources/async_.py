@@ -346,10 +346,10 @@ class AsyncDecisioningModule(AsyncModule):
 
 
 class AsyncProfileModule(AsyncModule):
-    """Your organization's API wallet, pricing and audit log."""
+    """Your organization's wallet, pricing and audit log."""
 
     async def get_wallet(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
-        """Returns the balance of your organization's API wallet.
+        """Returns the balance of your organization's wallet.
 
         Free. Global.
         """

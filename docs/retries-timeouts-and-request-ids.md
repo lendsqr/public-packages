@@ -17,62 +17,62 @@ After a timeout on a write, the API can still complete the write. For example, a
 
 The timeout covers the whole call, from the first byte sent to the last byte of the body. The default is 30 seconds.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const lendsqr = new Lendsqr({ timeoutMs: 20_000 });
+```ts
+const lendsqr = new Lendsqr({ timeoutMs: 20_000 });
 
-    // For one call:
-    await lendsqr.creditBureaus.getCrc(bvn, { timeoutMs: 60_000 });
-    ```
+// For one call:
+await lendsqr.creditBureaus.getCrc(bvn, { timeoutMs: 60_000 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr = Lendsqr(timeout=20.0)
+```python
+lendsqr = Lendsqr(timeout=20.0)
 
-    # For one call:
-    lendsqr.credit_bureaus.get_crc(bvn, timeout=60.0)
-    ```
+# For one call:
+lendsqr.credit_bureaus.get_crc(bvn, timeout=60.0)
+```
 
 A timeout raises `LendsqrTransportError` with reason `timeout`.
 
 ## Cancel a call
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const controller = new AbortController();
-    const pending = lendsqr.creditBureaus.getCrc(bvn, { signal: controller.signal });
-    controller.abort();
-    ```
+```ts
+const controller = new AbortController();
+const pending = lendsqr.creditBureaus.getCrc(bvn, { signal: controller.signal });
+controller.abort();
+```
 
-    The call raises `LendsqrTransportError` with reason `aborted`.
+The call raises `LendsqrTransportError` with reason `aborted`.
 
-=== "Python"
+Python:
 
-    ```python
-    task = asyncio.create_task(lendsqr.credit_bureaus.get_crc(bvn))  # with AsyncLendsqr
-    task.cancel()
-    ```
+```python
+task = asyncio.create_task(lendsqr.credit_bureaus.get_crc(bvn))  # with AsyncLendsqr
+task.cancel()
+```
 
-    The call raises `asyncio.CancelledError` unchanged.
+The call raises `asyncio.CancelledError` unchanged.
 
 ## Request IDs
 
 Each call sends an `X-Request-ID` header. By default, the ID is a random UUID. You can send your own ID:
 
-=== "Node"
+Node.js:
 
-    ```ts
-    await lendsqr.loans.book(input, { requestId: `book-${orderId}` });
-    ```
+```ts
+await lendsqr.loans.book(input, { requestId: `book-${orderId}` });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    lendsqr.loans.book(params, request_id=f"book-{order_id}")
-    ```
+```python
+lendsqr.loans.book(params, request_id=f"book-{order_id}")
+```
 
 The API keeps only IDs that match `^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`. It replaces other IDs with its own ID. The response and the error always hold the ID that the API used. To report a problem to Lendsqr support, include this ID.
 
