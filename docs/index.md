@@ -1,32 +1,45 @@
 # Lendsqr SDKs
 
-The official Node.js and Python libraries for the Lendsqr API. Use them to onboard customers, lend, collect repayments, score customers and analyze bank statements. Lenders use the API in many countries, and most calls work in every country.
+The Lendsqr SDKs give your server code typed access to the Lendsqr API. Use them to onboard customers, book and approve loans, collect repayments, score customers and analyze bank statements. Most calls work in every country where Lendsqr operates.
 
-=== "Node"
+## Install
 
-    ```bash
-    npm install lendsqr
-    ```
+Node.js:
 
-    ```ts
-    import { Lendsqr } from 'lendsqr';
+```bash
+npm install lendsqr
+```
 
-    const lendsqr = new Lendsqr();
-    const { body } = await lendsqr.loans.listProducts();
-    ```
+Python:
 
-=== "Python"
+```bash
+pip install lendsqr
+```
 
-    ```bash
-    pip install lendsqr
-    ```
+## Make your first call
 
-    ```python
-    from lendsqr import Lendsqr
+Set your secret key in the `LENDSQR_SECRET_KEY` environment variable. Then list your loan products.
 
-    lendsqr = Lendsqr()
+Node.js:
+
+```ts
+import { Lendsqr } from 'lendsqr';
+
+const lendsqr = new Lendsqr();
+
+const { body } = await lendsqr.loans.listProducts();
+console.log(body.data);
+```
+
+Python:
+
+```python
+from lendsqr import Lendsqr
+
+with Lendsqr() as lendsqr:
     res = lendsqr.loans.list_products()
-    ```
+    print(res.body["data"])
+```
 
 ## Start here
 

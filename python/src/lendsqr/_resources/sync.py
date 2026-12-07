@@ -341,10 +341,10 @@ class DecisioningModule(SyncModule):
 
 
 class ProfileModule(SyncModule):
-    """Your organization's API wallet, pricing and audit log."""
+    """Your organization's wallet, pricing and audit log."""
 
     def get_wallet(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
-        """Returns the balance of your organization's API wallet.
+        """Returns the balance of your organization's wallet.
 
         Free. Global.
         """

@@ -18,17 +18,17 @@ Billing: Free. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.system.getStatus();
-    ```
+```ts
+const { body } = await lendsqr.system.getStatus();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.system.get_status()
-    ```
+```python
+res = lendsqr.system.get_status()
+```
 
 ## Errors
 

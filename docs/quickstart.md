@@ -10,21 +10,21 @@ Keep the key on your server. The key authorizes billed calls against your organi
 
 ## 2. Install the SDK
 
-=== "Node"
+Node.js:
 
-    ```bash
-    npm install lendsqr
-    ```
+```bash
+npm install lendsqr
+```
 
-    The SDK needs Node.js 20 or later.
+The SDK needs Node.js 20 or later.
 
-=== "Python"
+Python:
 
-    ```bash
-    pip install lendsqr
-    ```
+```bash
+pip install lendsqr
+```
 
-    The SDK needs Python 3.11 or later.
+The SDK needs Python 3.11 or later.
 
 ## 3. Set the key
 
@@ -36,46 +36,46 @@ export LENDSQR_SECRET_KEY=<your secret key>
 
 ## 4. Make a call
 
-The call below returns the balance of your organization's API wallet. Billed calls take their price from this wallet. The call is free, and it works in every country.
+The call below returns the balance of your organization's wallet. Billed calls take their price from this wallet. The call is free, and it works in every country.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    import { Lendsqr } from 'lendsqr';
+```ts
+import { Lendsqr } from 'lendsqr';
 
-    const lendsqr = new Lendsqr();
+const lendsqr = new Lendsqr();
 
-    const { body } = await lendsqr.profile.getWallet();
-    console.log(body.data);
-    ```
+const { body } = await lendsqr.profile.getWallet();
+console.log(body.data);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    from lendsqr import Lendsqr
+```python
+from lendsqr import Lendsqr
 
-    with Lendsqr() as lendsqr:
-        res = lendsqr.profile.get_wallet()
-        print(res.body["data"])
-    ```
+with Lendsqr() as lendsqr:
+    res = lendsqr.profile.get_wallet()
+    print(res.body["data"])
+```
 
 ## 5. List your loan products
 
 A loan product sets the amounts, the tenors, the interest and the fees that you offer. You set up loan products in the Lendsqr dashboard. The price of this call depends on your plan.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.listProducts();
-    console.log(body.data);
-    ```
+```ts
+const { body } = await lendsqr.loans.listProducts();
+console.log(body.data);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.list_products()
-    print(res.body["data"])
-    ```
+```python
+res = lendsqr.loans.list_products()
+print(res.body["data"])
+```
 
 Billed calls return the price in `meta.cost` and `meta.currency`. To see the price of each call, call `profile.listPricing()`.
 

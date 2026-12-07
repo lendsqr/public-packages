@@ -19,7 +19,7 @@ const MAX_TIMEOUT_MS = 2_147_483_647;
 export interface LendsqrClientOptions {
   /** Your secret key. The default is the `LENDSQR_SECRET_KEY` environment variable. */
   apiKey?: string;
-  /** The API base URL. The default is `LENDSQR_BASE_URL`, then `https://adjutor.lendsqr.com/v2`. */
+  /** The API base URL. The default is `LENDSQR_BASE_URL`, then the production URL. */
   baseUrl?: string;
   /** The timeout in milliseconds for the whole request. The default is 30,000. */
   timeoutMs?: number;

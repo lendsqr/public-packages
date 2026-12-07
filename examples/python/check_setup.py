@@ -1,4 +1,4 @@
-"""Free. Works in every country. Shows the API status, your API wallet and the number of priced services."""
+"""Free. Works in every country. Shows the API status, your wallet and the number of priced services."""
 
 from lendsqr import Lendsqr
 

@@ -21,17 +21,17 @@ Billing: Billed. Country: Nigeria only.
 | `account_number` | body, `str` | Yes | The 10-digit NUBAN account number. |
 | `bank_code` | body, `str` | Yes | The bank code from `reference.list_banks()`, for example `"058"`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.resolveBankAccount({ account_number: '0123456789', bank_code: '058' });
-    ```
+```ts
+const { body } = await lendsqr.verification.resolveBankAccount({ account_number: '0123456789', bank_code: '058' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"})
-    ```
+```python
+res = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"})
+```
 
 ## `resolveBankAccountWithBvn` / `resolve_bank_account_with_bvn`
 
@@ -46,17 +46,17 @@ Billing: Billed. Country: Nigeria only.
 | `account_number` | body, `str` | Yes | The 10-digit NUBAN account number. |
 | `bank_code` | body, `str` | Yes | The bank code from `reference.list_banks()`, for example `"058"`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.resolveBankAccountWithBvn({ account_number: '0123456789', bank_code: '058' });
-    ```
+```ts
+const { body } = await lendsqr.verification.resolveBankAccountWithBvn({ account_number: '0123456789', bank_code: '058' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.resolve_bank_account_with_bvn({"account_number": "0123456789", "bank_code": "058"})
-    ```
+```python
+res = lendsqr.verification.resolve_bank_account_with_bvn({"account_number": "0123456789", "bank_code": "058"})
+```
 
 ## `getBvn` / `get_bvn`
 
@@ -70,17 +70,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.getBvn(bvn);
-    ```
+```ts
+const { body } = await lendsqr.verification.getBvn(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.get_bvn(bvn)
-    ```
+```python
+res = lendsqr.verification.get_bvn(bvn)
+```
 
 ## `startBvnConsent` / `start_bvn_consent`
 
@@ -95,17 +95,17 @@ Billing: Billed. Country: Nigeria only.
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 | `contact` | body, `str` | Yes | The phone number or email linked to the BVN. The API sends the OTP there. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.startBvnConsent(bvn, { contact: '+2348012345678' });
-    ```
+```ts
+const { body } = await lendsqr.verification.startBvnConsent(bvn, { contact: '+2348012345678' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
-    ```
+```python
+res = lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
+```
 
 ## `completeBvnConsent` / `complete_bvn_consent`
 
@@ -122,17 +122,17 @@ The limit is 5 attempts in 15 minutes.
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 | `otp` | body, `str` | Yes | The OTP that the customer received. The limit is 5 attempts in 15 minutes. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
-    ```
+```ts
+const { body } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
-    ```
+```python
+res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
+```
 
 ## `startBvnAccountsConsent` / `start_bvn_accounts_consent`
 
@@ -147,17 +147,17 @@ Billing: Billed. Country: Nigeria only.
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 | `contact` | body, `str` | Yes | The phone number or email linked to the BVN. The API sends the OTP there. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.startBvnAccountsConsent(bvn, { contact: '+2348012345678' });
-    ```
+```ts
+const { body } = await lendsqr.verification.startBvnAccountsConsent(bvn, { contact: '+2348012345678' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.start_bvn_accounts_consent(bvn, {"contact": "+2348012345678"})
-    ```
+```python
+res = lendsqr.verification.start_bvn_accounts_consent(bvn, {"contact": "+2348012345678"})
+```
 
 ## `completeBvnAccountsConsent` / `complete_bvn_accounts_consent`
 
@@ -172,17 +172,17 @@ Billing: Billed. Country: Nigeria only.
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 | `otp` | body, `str` | Yes | The OTP that the customer received. The limit is 5 attempts in 15 minutes. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.completeBvnAccountsConsent(bvn, { otp });
-    ```
+```ts
+const { body } = await lendsqr.verification.completeBvnAccountsConsent(bvn, { otp });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.complete_bvn_accounts_consent(bvn, {"otp": otp})
-    ```
+```python
+res = lendsqr.verification.complete_bvn_accounts_consent(bvn, {"otp": otp})
+```
 
 ## `compareBvnSelfie` / `compare_bvn_selfie`
 
@@ -197,17 +197,17 @@ Billing: Billed. Country: Nigeria only.
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 | `image` | body, `str` | Yes | A public URL of the customer's selfie. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.compareBvnSelfie(bvn, { image: 'https://example.com/ado-sule-selfie.jpg' });
-    ```
+```ts
+const { body } = await lendsqr.verification.compareBvnSelfie(bvn, { image: 'https://example.com/ado-sule-selfie.jpg' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.compare_bvn_selfie(bvn, {"image": "https://example.com/ado-sule-selfie.jpg"})
-    ```
+```python
+res = lendsqr.verification.compare_bvn_selfie(bvn, {"image": "https://example.com/ado-sule-selfie.jpg"})
+```
 
 ## `getNin` / `get_nin`
 
@@ -221,17 +221,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `nin` | path | Yes | The 11-digit NIN. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.getNin(nin);
-    ```
+```ts
+const { body } = await lendsqr.verification.getNin(nin);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.get_nin(nin)
-    ```
+```python
+res = lendsqr.verification.get_nin(nin)
+```
 
 ## `getEcosystem` / `get_ecosystem`
 
@@ -247,17 +247,17 @@ A BVN with no record returns HTTP 404.
 | --- | --- | --- | --- |
 | `bvn` | path | Yes | The 11-digit Bank Verification Number. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.getEcosystem(bvn);
-    ```
+```ts
+const { body } = await lendsqr.verification.getEcosystem(bvn);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.get_ecosystem(bvn)
-    ```
+```python
+res = lendsqr.verification.get_ecosystem(bvn)
+```
 
 ## `getKarma` / `get_karma`
 
@@ -273,17 +273,17 @@ An identity that is not on Karma raises `LendsqrApiError` with status 404, and t
 | --- | --- | --- | --- |
 | `identity` | path | Yes | A BVN, phone number, email, or account number. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.verification.getKarma(identity);
-    ```
+```ts
+const { body } = await lendsqr.verification.getKarma(identity);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.verification.get_karma(identity)
-    ```
+```python
+res = lendsqr.verification.get_karma(identity)
+```
 
 ## Errors
 

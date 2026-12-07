@@ -41,25 +41,25 @@ The API sends a `POST` request with a JSON body. The body has four fields of its
 
 The API does not sign webhooks. Anyone who knows your URL can send a request to it. Step 4 makes sure that you act only on the real state.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    app.post('/webhooks/lendsqr', express.json(), async (req, res) => {
-      res.sendStatus(200);
-      const event = req.body;
-      if (await seen(event.webhook_id) || event.event_status !== 'success') return;
-      await handle(event);
-    });
-    ```
+```ts
+app.post('/webhooks/lendsqr', express.json(), async (req, res) => {
+  res.sendStatus(200);
+  const event = req.body;
+  if (await seen(event.webhook_id) || event.event_status !== 'success') return;
+  await handle(event);
+});
+```
 
-=== "Python"
+Python:
 
-    ```python
-    @app.post("/webhooks/lendsqr")
-    async def lendsqr_webhook(event: dict) -> Response:
-        if not await seen(event["webhook_id"]) and event["event_status"] == "success":
-            background.add_task(handle, event)
-        return Response(status_code=200)
-    ```
+```python
+@app.post("/webhooks/lendsqr")
+async def lendsqr_webhook(event: dict) -> Response:
+    if not await seen(event["webhook_id"]) and event["event_status"] == "success":
+        background.add_task(handle, event)
+    return Response(status_code=200)
+```
 
 The SDKs have no webhook helpers, because the API sends no signature.

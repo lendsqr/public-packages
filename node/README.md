@@ -34,7 +34,7 @@ Use the SDK on a server only. Your secret key authorizes billed calls against yo
 ```ts
 const lendsqr = new Lendsqr({
   apiKey: process.env.LENDSQR_SECRET_KEY,   // default: LENDSQR_SECRET_KEY
-  baseUrl: 'https://adjutor.lendsqr.com/v2', // default: LENDSQR_BASE_URL, then this URL
+  baseUrl: process.env.LENDSQR_BASE_URL, // default: LENDSQR_BASE_URL, then the production URL
   timeoutMs: 30_000,                         // default, for the whole request
   headers: { 'X-App-Version': '1.4.0' },     // sent on every call
   requestIdProvider: () => myTraceId(),      // default: crypto.randomUUID()
@@ -63,7 +63,7 @@ The SDK URL-encodes every ID that goes into a path. If an ID is empty, `.` or `.
 | `statementAnalysis` | Statement upload and analysis | All |
 | `data` | Your lending records (`/data/*`) | All |
 | `wallets` | Customer wallets and wallet transactions | All |
-| `profile` | API wallet, pricing, audit log | All |
+| `profile` | Wallet, pricing, audit log | All |
 | `system` | API status | All |
 | `reference` | Banks, states, LGAs | All. `listBanks` lists Nigerian banks. |
 | `verification` | Bank accounts, BVN (with consent and OTP), NIN, selfie match, Karma, ecosystem | Nigeria. `getKarma` works in all countries. |

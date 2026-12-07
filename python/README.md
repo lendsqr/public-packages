@@ -28,7 +28,7 @@ Use the SDK on a server only. Your secret key authorizes billed calls against yo
 ```python
 lendsqr = Lendsqr(
     api_key=os.environ["LENDSQR_SECRET_KEY"],  # default: LENDSQR_SECRET_KEY
-    base_url="https://adjutor.lendsqr.com/v2",  # default: LENDSQR_BASE_URL, then this URL
+    base_url=os.environ["LENDSQR_BASE_URL"],  # default: LENDSQR_BASE_URL, then the production URL
     timeout=30.0,  # default, in seconds, for the whole request
     headers={"X-App-Version": "1.4.0"},  # sent on every call
     request_id_provider=my_trace_id,  # default: a random UUID
@@ -72,7 +72,7 @@ If you cancel the task, the SDK cancels the request and raises `asyncio.Cancelle
 | `statement_analysis` | Statement upload and analysis | All |
 | `data` | Your lending records (`/data/*`) | All |
 | `wallets` | Customer wallets and wallet transactions | All |
-| `profile` | API wallet, pricing, audit log | All |
+| `profile` | Wallet, pricing, audit log | All |
 | `system` | API status | All |
 | `reference` | Banks, states, LGAs | All. `list_banks` lists Nigerian banks. |
 | `verification` | Bank accounts, BVN (with consent and OTP), NIN, selfie match, Karma, ecosystem | Nigeria. `get_karma` works in all countries. |
