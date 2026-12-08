@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { Lendsqr, type LendsqrClientOptions } from '../src';
+import { Lendsqr, type LendsqrOptions } from '../src';
 
 export interface RecordedRequest {
   url: URL;
@@ -14,7 +14,7 @@ export const jsonResponse = (status: number, body: unknown, headers: Record<stri
 export const createTestClient = (
   respond: (request: RecordedRequest) => Response | Promise<Response> = () =>
     jsonResponse(200, { status: 'success', message: 'Successful', data: {} }),
-  options: Partial<LendsqrClientOptions> = {}
+  options: Partial<LendsqrOptions> = {}
 ) => {
   const requests: RecordedRequest[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
