@@ -65,7 +65,7 @@ Billing: Billed. Country: Global.
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `model_id` | path | Yes | The decision model ID. |
-| `params` | body | Yes | The fields that the model needs. `get_model_settings` lists them. The SDK sends them unchanged. |
+| `**fields` | body | Yes | The fields that the model needs. `get_model_settings` lists them. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -76,7 +76,7 @@ const { body } = await lendsqr.decisioning.scoreWithModel(modelId, { /* the fiel
 Python:
 
 ```python
-res = lendsqr.decisioning.score_with_model(model_id, {...})  # the fields of the decision model
+res = lendsqr.decisioning.score_with_model(model_id, **fields)  # the fields of the decision model
 ```
 
 ## `score`
@@ -89,7 +89,7 @@ Billing: Billed. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `params` | body | Yes | The fields that the model needs. The SDK sends them unchanged. |
+| `**fields` | body | Yes | The fields that the model needs. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -100,7 +100,7 @@ const { body } = await lendsqr.decisioning.score({ /* the fields of your decisio
 Python:
 
 ```python
-res = lendsqr.decisioning.score({...})  # the fields of your decision model
+res = lendsqr.decisioning.score(**fields)  # the fields of your decision model
 ```
 
 ## Errors

@@ -10,13 +10,13 @@ import time
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, TypedDict
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
 
 from ._errors import LendsqrApiError, LendsqrConfigError, LendsqrError, LendsqrRateLimitError, LendsqrTransportError
-from ._types import DiagnosticEvent, LendsqrResponse, RateLimitInfo, TransportFailureReason
+from ._types import DiagnosticEvent, LendsqrResponse, RateLimitInfo, RequestOptions, TransportFailureReason
 from ._version import __version__
 
 DEFAULT_BASE_URL = "https://adjutor.lendsqr.com/v2"
@@ -25,16 +25,14 @@ DEFAULT_TIMEOUT = 30.0
 """The default timeout in seconds, for the whole request."""
 
 
-class RequestOptions(TypedDict, total=False):
-    """Options for one call. Pass them as keyword arguments to any SDK method."""
+_OPTION_KEYS = frozenset(RequestOptions.__annotations__)
 
-    request_id: str
-    """The ``X-Request-ID`` to send. The API keeps IDs that match ``^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`` and
-    replaces other IDs. A request ID is not an idempotency key."""
-    timeout: float
-    """The timeout for this call in seconds, for the whole request. It replaces the client timeout."""
-    headers: Mapping[str, str]
-    """Extra headers for this call. They cannot replace ``Authorization`` or ``X-Request-ID``."""
+
+def split_options(arguments: Mapping[str, object]) -> tuple[dict[str, Any], RequestOptions]:
+    """Separates the call options (``request_id``, ``timeout``, ``headers``) from the request fields."""
+    fields = {key: value for key, value in arguments.items() if key not in _OPTION_KEYS}
+    options = {key: value for key, value in arguments.items() if key in _OPTION_KEYS}
+    return fields, cast(RequestOptions, options)
 
 
 @dataclass(frozen=True)

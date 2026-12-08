@@ -28,14 +28,14 @@ const { body: onboarded } = await lendsqr.customers.onboard({
 Python:
 
 ```python
-onboarded = lendsqr.customers.onboard({
-    "first_name": "John",
-    "last_name": "Doe",
-    "phone_number": "+12025550123",
-    "email": "john.doe@example.com",
-    "dob": "1990-01-31",
-    "address": "1 Main Street, Springfield",
-}).body
+onboarded = lendsqr.customers.onboard(
+    first_name="John",
+    last_name="Doe",
+    phone_number="+12025550123",
+    email="john.doe@example.com",
+    dob="1990-01-31",
+    address="1 Main Street, Springfield",
+).body
 ```
 
 The response holds the new customer. The next steps use the customer's ID as `customerId` in Node and `customer_id` in Python.
@@ -71,7 +71,7 @@ const { body: offers } = await lendsqr.loans.getOffers({ user_id: customerId, pr
 Python:
 
 ```python
-offers = lendsqr.loans.get_offers({"user_id": customer_id, "product_id": product_id}).body
+offers = lendsqr.loans.get_offers(user_id=customer_id, product_id=product_id).body
 ```
 
 ## 4. Book the loan
@@ -93,13 +93,13 @@ const { body: booked } = await lendsqr.loans.book({
 Python:
 
 ```python
-booked = lendsqr.loans.book({
-    "user_id": customer_id,
-    "product_id": product_id,
-    "requested_amount": 50000,
-    "proposed_tenor": 3,
-    "proposed_tenor_period": "months",
-}).body
+booked = lendsqr.loans.book(
+    user_id=customer_id,
+    product_id=product_id,
+    requested_amount=50000,
+    proposed_tenor=3,
+    proposed_tenor_period="months",
+).body
 ```
 
 The response holds the new loan. The next steps use its ID as `loanId` in Node and `loan_id` in Python.
@@ -131,7 +131,7 @@ await lendsqr.loans.repay(loanId, { amount: 50000 });
 Python:
 
 ```python
-lendsqr.loans.repay(loan_id, {"amount": 50000})
+lendsqr.loans.repay(loan_id, amount=50000)
 ```
 
 If the repayment times out, the API can still complete it. Read the loan with `loans.getCustomerLoan` before you call again. See [Retries, timeouts and request IDs](../retries-timeouts-and-request-ids.md).

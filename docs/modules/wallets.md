@@ -59,7 +59,7 @@ const { body } = await lendsqr.wallets.listTransactions(customerId, walletId, { 
 Python:
 
 ```python
-res = lendsqr.wallets.list_transactions(customer_id, wallet_id, {"page": 1, "limit": 20})
+res = lendsqr.wallets.list_transactions(customer_id, wallet_id, page=1, limit=20)
 ```
 
 ## Errors

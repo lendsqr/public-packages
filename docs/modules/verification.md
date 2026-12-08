@@ -30,7 +30,7 @@ const { body } = await lendsqr.verification.resolveBankAccount({ account_number:
 Python:
 
 ```python
-res = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"})
+res = lendsqr.verification.resolve_bank_account(account_number="0123456789", bank_code="058")
 ```
 
 ## `resolveBankAccountWithBvn` / `resolve_bank_account_with_bvn`
@@ -55,7 +55,7 @@ const { body } = await lendsqr.verification.resolveBankAccountWithBvn({ account_
 Python:
 
 ```python
-res = lendsqr.verification.resolve_bank_account_with_bvn({"account_number": "0123456789", "bank_code": "058"})
+res = lendsqr.verification.resolve_bank_account_with_bvn(account_number="0123456789", bank_code="058")
 ```
 
 ## `getBvn` / `get_bvn`
@@ -104,7 +104,7 @@ const { body } = await lendsqr.verification.startBvnConsent(bvn, { contact: '+23
 Python:
 
 ```python
-res = lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
+res = lendsqr.verification.start_bvn_consent(bvn, contact="+2348012345678")
 ```
 
 ## `completeBvnConsent` / `complete_bvn_consent`
@@ -131,7 +131,7 @@ const { body } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
 Python:
 
 ```python
-res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
+res = lendsqr.verification.complete_bvn_consent(bvn, otp=otp)
 ```
 
 ## `startBvnAccountsConsent` / `start_bvn_accounts_consent`
@@ -156,7 +156,7 @@ const { body } = await lendsqr.verification.startBvnAccountsConsent(bvn, { conta
 Python:
 
 ```python
-res = lendsqr.verification.start_bvn_accounts_consent(bvn, {"contact": "+2348012345678"})
+res = lendsqr.verification.start_bvn_accounts_consent(bvn, contact="+2348012345678")
 ```
 
 ## `completeBvnAccountsConsent` / `complete_bvn_accounts_consent`
@@ -181,7 +181,7 @@ const { body } = await lendsqr.verification.completeBvnAccountsConsent(bvn, { ot
 Python:
 
 ```python
-res = lendsqr.verification.complete_bvn_accounts_consent(bvn, {"otp": otp})
+res = lendsqr.verification.complete_bvn_accounts_consent(bvn, otp=otp)
 ```
 
 ## `compareBvnSelfie` / `compare_bvn_selfie`
@@ -206,7 +206,7 @@ const { body } = await lendsqr.verification.compareBvnSelfie(bvn, { image: 'http
 Python:
 
 ```python
-res = lendsqr.verification.compare_bvn_selfie(bvn, {"image": "https://example.com/ado-sule-selfie.jpg"})
+res = lendsqr.verification.compare_bvn_selfie(bvn, image="https://example.com/ado-sule-selfie.jpg")
 ```
 
 ## `getNin` / `get_nin`

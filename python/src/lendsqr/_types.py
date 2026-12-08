@@ -92,3 +92,15 @@ DiagnosticEvent = RequestEvent | ResponseEvent | ErrorEvent
 """An event for the ``on_diagnostic`` hook. ``route`` is the route template, for example
 ``/verification/bvn/:bvn``, so IDs in the path never reach the hook. Credential headers are redacted, and events
 never include bodies or query values."""
+
+
+class RequestOptions(TypedDict, total=False):
+    """Options for one call. Pass them as keyword arguments to any SDK method."""
+
+    request_id: str
+    """The ``X-Request-ID`` to send. The API keeps IDs that match ``^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$`` and
+    replaces other IDs. A request ID is not an idempotency key."""
+    timeout: float
+    """The timeout for this call in seconds, for the whole request. It replaces the client timeout."""
+    headers: Mapping[str, str]
+    """Extra headers for this call. They cannot replace ``Authorization`` or ``X-Request-ID``."""

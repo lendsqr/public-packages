@@ -93,6 +93,7 @@ FIXED = {
     "page": 1,
     "limit": 20,
 }
+OPTION_KEYS = frozenset(param_types.RequestOptions.__annotations__)
 VARIABLES = {"user_id": "customer_id"}
 EXTRA_FIELDS = {
     "loans.book": ["user_id", "product_id", "proposed_tenor_period"],
@@ -237,16 +238,15 @@ def parse_method(module: str, cls: type, name: str) -> Method:
     http, path = send.group(1), path_literal.group(1)
     path = path.replace("{join_path(path)}", "<path>")
     params = inspect.signature(function).parameters
-    path_params = [p for p in params if p not in ("self", "options", "params", "query")]
+    keywords = next((p for p in params.values() if p.kind is inspect.Parameter.VAR_KEYWORD), None)
+    path_params = [p for p, v in params.items() if p != "self" and v is not keywords]
     if name in ("fetch", "fetch_custom"):
         path_params = []
     params_type = None
-    for key in ("params", "query"):
-        annotation = params[key].annotation if key in params else None
-        if isinstance(annotation, str):
-            params_type = getattr(param_types, annotation.split(" | ")[0], None)
-            if params_type is not None:
-                break
+    if keywords is not None and isinstance(keywords.annotation, str):
+        unpacked = re.fullmatch(r"Unpack\[(\w+)\]", keywords.annotation)
+        if unpacked:
+            params_type = getattr(param_types, unpacked.group(1), None)
     return Method(
         module=module,
         name=name,
@@ -260,7 +260,7 @@ def parse_method(module: str, cls: type, name: str) -> Method:
         deprecated_for=deprecated_for,
         params_type=params_type,
         path_params=path_params,
-        query_param="query" if "query" in params else None,
+        query_param="query" if keywords is not None and keywords.name == "query" else None,
     )
 
 
@@ -323,8 +323,7 @@ def object_literal(fields: list[tuple[str, str]], language: str) -> str:
     if language == "node":
         inner = ", ".join(key if key == value else f"{key}: {value}" for key, value in fields)
         return "{ " + inner + " }"
-    inner = ", ".join(f'"{key}": {value}' for key, value in fields)
-    return "{" + inner + "}"
+    return ", ".join(f"{key}={value}" for key, value in fields)
 
 
 def call_example(method: Method, language: str) -> str:
@@ -339,10 +338,10 @@ def call_example(method: Method, language: str) -> str:
         if language == "node":
             args = ["{ files: [{ data: await openAsBlob('statement.pdf'), filename: 'statement.pdf' }] }"]
         else:
-            args = ['{"files": [{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}]}']
+            args = ['files=[{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}]']
     elif key in PASS_THROUGH_NOTE:
         note = PASS_THROUGH_NOTE[key]
-        args.append(f"{{ /* {note} */ }}" if language == "node" else "{...}")
+        args.append(f"{{ /* {note} */ }}" if language == "node" else "**fields")
     elif method.params_type is not None:
         typed = method.params_type
         fields = [(f, field_value(f, method, language)) for f in example_fields(method, typed)]
@@ -367,13 +366,16 @@ def params_table(method: Method, docs: dict[str, dict[str, str]]) -> list[str]:
         place = "query" if method.http == "GET" else "body"
         required_names = required_fields(typed.__name__)
         for field in typed.__annotations__:
+            if field in OPTION_KEYS:
+                continue
             required = "Yes" if field in required_names else "No"
             description = plain(docs.get(typed.__name__, {}).get(field, ""))
             rows.append(f"| `{field}` | {place}, `{annotations.get(field, '')}` | {required} | {description} |")
     elif method.query_param and method.args.get("query"):
-        rows.append(f"| `query` | query | No | {plain(method.args['query'])} |")
-    elif method.args.get("params"):
-        rows.append(f"| `params` | body | Yes | {plain(method.args['params'])} |")
+        rows.append(f"| `**query` | query | No | {plain(method.args['query'])} |")
+    elif method.args.get("fields") or method.args.get("params"):
+        text = method.args.get("fields") or method.args["params"]
+        rows.append(f"| `**fields` | body | Yes | {plain(text)} |")
     if not rows:
         return ["This method takes no parameters."]
     return ["| Name | In | Required | Description |", "| --- | --- | --- | --- |", *rows]

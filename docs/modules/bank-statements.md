@@ -55,7 +55,7 @@ const { body } = await lendsqr.bankStatements.requestStatement({ account_number:
 Python:
 
 ```python
-res = lendsqr.bank_statements.request_statement({"account_number": "0123456789", "bank_id": bank_id, "phone": "+2348012345678", "applicant_name": "Ado John Sule"})
+res = lendsqr.bank_statements.request_statement(account_number="0123456789", bank_id=bank_id, phone="+2348012345678", applicant_name="Ado John Sule")
 ```
 
 ## `getStatement` / `get_statement`
@@ -82,7 +82,7 @@ const { body } = await lendsqr.bankStatements.getStatement({ account_number: '01
 Python:
 
 ```python
-res = lendsqr.bank_statements.get_statement({"account_number": "0123456789", "ticket_no": ticket_no, "password": password})
+res = lendsqr.bank_statements.get_statement(account_number="0123456789", ticket_no=ticket_no, password=password)
 ```
 
 ## Errors

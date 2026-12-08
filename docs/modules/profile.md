@@ -74,7 +74,7 @@ const { body } = await lendsqr.profile.listAudit({ page: 1, limit: 20 });
 Python:
 
 ```python
-res = lendsqr.profile.list_audit({"page": 1, "limit": 20})
+res = lendsqr.profile.list_audit(page=1, limit=20)
 ```
 
 ## Errors

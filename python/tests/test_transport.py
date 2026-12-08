@@ -96,7 +96,7 @@ class TestConfiguration:
 class TestHeaders:
     def test_sends_bearer_auth_json_and_a_request_id(self) -> None:
         recorder = Recorder()
-        sync_client(recorder).verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"})
+        sync_client(recorder).verification.resolve_bank_account(account_number="0123456789", bank_code="058")
         headers = recorder.requests[0].headers
         assert headers["authorization"] == "Bearer sk_test_secret"
         assert headers["content-type"] == "application/json"
@@ -120,7 +120,7 @@ class TestHeaders:
     def test_per_call_content_type_replaces_the_default(self) -> None:
         recorder = Recorder()
         sync_client(recorder).customers.update(
-            1, {"city": "Lekki"}, headers={"content-type": "application/json; charset=utf-8"}
+            1, city="Lekki", headers={"content-type": "application/json; charset=utf-8"}
         )
         assert recorder.requests[0].headers.get_list("content-type") == ["application/json; charset=utf-8"]
 
@@ -271,7 +271,7 @@ class TestTimeouts:
 
         with pytest.raises(LendsqrTransportError) as info:
             sync_client(Recorder(respond=slow), timeout=0.02).loans.book(
-                {"bvn": "22212345678", "requested_amount": 1000, "proposed_tenor": 1}
+                bvn="22212345678", requested_amount=1000, proposed_tenor=1
             )
         assert info.value.reason == "timeout"
 
@@ -334,7 +334,7 @@ class TestRetries:
         with pytest.raises(LendsqrApiError):
             client.reference.list_banks()
         with pytest.raises(LendsqrApiError):
-            client.direct_debit.debit_mandate(1, {"amount": 100, "comments": "x"})
+            client.direct_debit.debit_mandate(1, amount=100, comments="x")
         assert len(recorder.requests) == 2
 
     def test_never_retries_a_network_error(self) -> None:
@@ -345,7 +345,7 @@ class TestRetries:
             raise httpx.ConnectError("down", request=request)
 
         with pytest.raises(LendsqrTransportError):
-            sync_client(Recorder(respond=fail)).loans.repay(1, {"amount": 100})
+            sync_client(Recorder(respond=fail)).loans.repay(1, amount=100)
         assert len(calls) == 1
 
 
@@ -356,7 +356,8 @@ class TestDiagnostics:
             respond=lambda _r: json_response(200, {"status": "success", "message": "ok", "data": {"bvn": "222"}})
         )
         sync_client(recorder, on_diagnostic=events.append).verification.resolve_bank_account(
-            {"account_number": "0123456789", "bank_code": "058"},
+            account_number="0123456789",
+            bank_code="058",
             headers={"Cookie": "session=1", "Proxy-Authorization": "Basic p", "X-Auth-Token": "t"},
         )
         serialized = json.dumps(events)
@@ -372,7 +373,7 @@ class TestDiagnostics:
         events: list[DiagnosticEvent] = []
         client = sync_client(Recorder(), on_diagnostic=events.append)
         client.verification.get_bvn("22212345678")
-        client.data.fetch("/users", {"phone_number": "+2348012345678"})
+        client.data.fetch("/users", phone_number="+2348012345678")
         assert [event["route"] for event in events] == [
             "/verification/bvn/:bvn",
             "/verification/bvn/:bvn",
@@ -386,7 +387,7 @@ class TestDiagnostics:
         def broken(_event: DiagnosticEvent) -> None:
             raise RuntimeError("logger down")
 
-        response = sync_client(Recorder(), on_diagnostic=broken).loans.repay(1, {"amount": 100})
+        response = sync_client(Recorder(), on_diagnostic=broken).loans.repay(1, amount=100)
         assert response.status == 200
 
     def test_emits_an_error_event_on_transport_failure(self) -> None:

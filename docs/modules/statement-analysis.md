@@ -23,7 +23,7 @@ Send either `transactions` as JSON or `files` such as PDFs. The SDK sends files 
 | `transactions` | body, `dict[str, Any] | list[Any]` | No |  |
 | `files` | body, `list[StatementFile]` | No |  |
 | `password` | body, `str` | No | The password of an encrypted PDF. |
-| `request_id` | body, `str` | No | Your own reference for the analysis. |
+| `reference` | body, `str` | No | Your own reference for the analysis. The SDK sends it as `request_id` in the body. |
 | `source_trust` | body, `Literal['open_banking', 'caller_system', 'borrower_supplied']` | No |  |
 | `metadata` | body, `dict[str, Any]` | No |  |
 | `product` | body, `dict[str, Any]` | No |  |
@@ -38,7 +38,7 @@ const { body } = await lendsqr.statementAnalysis.submit({ files: [{ data: await 
 Python:
 
 ```python
-res = lendsqr.statement_analysis.submit({"files": [{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}]})
+res = lendsqr.statement_analysis.submit(files=[{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}])
 ```
 
 ## `get`

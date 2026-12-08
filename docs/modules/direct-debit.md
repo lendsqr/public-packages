@@ -18,7 +18,7 @@ Billing: Billed. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `params` | body | Yes | The fields that the provider needs. The SDK sends them unchanged. |
+| `**fields` | body | Yes | The fields that the provider needs. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -29,7 +29,7 @@ const { body } = await lendsqr.directDebit.lookupBalance({ /* the fields of the 
 Python:
 
 ```python
-res = lendsqr.direct_debit.lookup_balance({...})  # the fields of the provider
+res = lendsqr.direct_debit.lookup_balance(**fields)  # the fields of the provider
 ```
 
 ## `listMandateBanks` / `list_mandate_banks`
@@ -102,7 +102,7 @@ const { body } = await lendsqr.directDebit.createMandate({ amount: 50000, start_
 Python:
 
 ```python
-res = lendsqr.direct_debit.create_mandate({"amount": 50000, "start_date": "2026-12-01", "user_id": customer_id, "account_number": "0123456789", "bank_code": "058", "provider": "lendsqr"})
+res = lendsqr.direct_debit.create_mandate(amount=50000, start_date="2026-12-01", user_id=customer_id, account_number="0123456789", bank_code="058", provider="lendsqr")
 ```
 
 ## `getMandate` / `get_mandate`
@@ -155,7 +155,7 @@ const { body } = await lendsqr.directDebit.debitMandate(mandateId, { amount: 500
 Python:
 
 ```python
-res = lendsqr.direct_debit.debit_mandate(mandate_id, {"amount": 50000, "comments": "December repayment"})
+res = lendsqr.direct_debit.debit_mandate(mandate_id, amount=50000, comments="December repayment")
 ```
 
 ## `activateMandate` / `activate_mandate`
@@ -171,7 +171,7 @@ Sends a webhook.
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `mandate_id` | path | Yes | The mandate ID. |
-| `params` | body | Yes | Fields that the provider needs. The SDK sends them unchanged. |
+| `**fields` | body | Yes | Fields that the provider needs. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -182,7 +182,7 @@ const { body } = await lendsqr.directDebit.activateMandate(mandateId, { /* the f
 Python:
 
 ```python
-res = lendsqr.direct_debit.activate_mandate(mandate_id, {...})  # the fields of the provider
+res = lendsqr.direct_debit.activate_mandate(mandate_id, **fields)  # the fields of the provider
 ```
 
 ## `deactivateMandate` / `deactivate_mandate`
@@ -198,7 +198,7 @@ Sends a webhook.
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `mandate_id` | path | Yes | The mandate ID. |
-| `params` | body | Yes | Fields that the provider needs. The SDK sends them unchanged. |
+| `**fields` | body | Yes | Fields that the provider needs. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -209,7 +209,7 @@ const { body } = await lendsqr.directDebit.deactivateMandate(mandateId, { /* the
 Python:
 
 ```python
-res = lendsqr.direct_debit.deactivate_mandate(mandate_id, {...})  # the fields of the provider
+res = lendsqr.direct_debit.deactivate_mandate(mandate_id, **fields)  # the fields of the provider
 ```
 
 ## `cancelMandate` / `cancel_mandate`
@@ -225,7 +225,7 @@ Sends a webhook.
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `mandate_id` | path | Yes | The mandate ID. |
-| `params` | body | Yes | Fields that the provider needs. The SDK sends them unchanged. |
+| `**fields` | body | Yes | Fields that the provider needs. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -236,7 +236,7 @@ const { body } = await lendsqr.directDebit.cancelMandate(mandateId, { /* the fie
 Python:
 
 ```python
-res = lendsqr.direct_debit.cancel_mandate(mandate_id, {...})  # the fields of the provider
+res = lendsqr.direct_debit.cancel_mandate(mandate_id, **fields)  # the fields of the provider
 ```
 
 ## Errors
