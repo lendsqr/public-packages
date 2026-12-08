@@ -61,7 +61,7 @@ with Lendsqr() as lendsqr:
 
 ## 5. List your loan products
 
-A loan product sets the amounts, the tenors, the interest and the fees that you offer. You set up loan products in the Lendsqr dashboard. The price of this call depends on your plan.
+A loan product sets the amounts, the tenors, the interest and the fees that you offer. You set up loan products in the Lendsqr dashboard. Your subscription plan covers this call, so it has no charge.
 
 Node.js:
 

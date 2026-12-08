@@ -8,13 +8,17 @@ Node: `lendsqr.creditBureaus`. Python: `lendsqr.credit_bureaus`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `getCreditRegistry` / `get_credit_registry`
 
 Returns the Credit Registry report of a BVN.
 
 `GET /credit-check/cr/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 1500 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -32,13 +36,56 @@ Python:
 res = lendsqr.credit_bureaus.get_credit_registry(bvn)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bvn": "22123456789",
+    "name": "ADO JOHN SULE",
+    "summary": {
+      "total_loans": 3,
+      "open_loans": 1,
+      "performing_loans": 1,
+      "delinquent_loans": 0
+    },
+    "loans": [
+      {
+        "lender": "Example Bank",
+        "amount": 200000,
+        "balance": 50000,
+        "status": "Open",
+        "classification": "Performing"
+      }
+    ]
+  },
+  "meta": {
+    "cost": 1500,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `getCrc` / `get_crc`
 
 Returns the CRC Credit Bureau report of a BVN.
 
 `GET /credit-check/crc/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -56,13 +103,56 @@ Python:
 res = lendsqr.credit_bureaus.get_crc(bvn)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bvn": "22123456789",
+    "name": "ADO JOHN SULE",
+    "summary": {
+      "total_loans": 3,
+      "open_loans": 1,
+      "performing_loans": 1,
+      "delinquent_loans": 0
+    },
+    "loans": [
+      {
+        "lender": "Example Bank",
+        "amount": 200000,
+        "balance": 50000,
+        "status": "Open",
+        "classification": "Performing"
+      }
+    ]
+  },
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `getFirstCentral` / `get_first_central`
 
 Returns the FirstCentral Credit Bureau report of a BVN.
 
 `GET /creditbureaus/firstcentral/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: not on the price list yet. Call `profile.list_pricing()` for your price. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -80,6 +170,45 @@ Python:
 res = lendsqr.credit_bureaus.get_first_central(bvn)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bvn": "22123456789",
+    "name": "ADO JOHN SULE",
+    "summary": {
+      "total_loans": 3,
+      "open_loans": 1,
+      "performing_loans": 1,
+      "delinquent_loans": 0
+    },
+    "loans": [
+      {
+        "lender": "Example Bank",
+        "amount": 200000,
+        "balance": 50000,
+        "status": "Open",
+        "classification": "Performing"
+      }
+    ]
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `getCreditRegistryLegacy` / `get_credit_registry_legacy`
 
 Deprecated. Use `getCreditRegistry` in Node or `get_credit_registry` in Python.
@@ -88,7 +217,7 @@ Returns the Credit Registry report through the legacy route.
 
 `GET /creditbureaus/cr/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 1500 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -106,6 +235,49 @@ Python:
 res = lendsqr.credit_bureaus.get_credit_registry_legacy(bvn)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bvn": "22123456789",
+    "name": "ADO JOHN SULE",
+    "summary": {
+      "total_loans": 3,
+      "open_loans": 1,
+      "performing_loans": 1,
+      "delinquent_loans": 0
+    },
+    "loans": [
+      {
+        "lender": "Example Bank",
+        "amount": 200000,
+        "balance": 50000,
+        "status": "Open",
+        "classification": "Performing"
+      }
+    ]
+  },
+  "meta": {
+    "cost": 1500,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `getCrcLegacy` / `get_crc_legacy`
 
 Deprecated. Use `getCrc` in Node or `get_crc` in Python.
@@ -114,7 +286,7 @@ Returns the CRC report through the legacy route.
 
 `GET /creditbureaus/crc/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -132,6 +304,45 @@ Python:
 res = lendsqr.credit_bureaus.get_crc_legacy(bvn)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bvn": "22123456789",
+    "name": "ADO JOHN SULE",
+    "summary": {
+      "total_loans": 3,
+      "open_loans": 1,
+      "performing_loans": 1,
+      "delinquent_loans": 0
+    },
+    "loans": [
+      {
+        "lender": "Example Bank",
+        "amount": 200000,
+        "balance": 50000,
+        "status": "Open",
+        "classification": "Performing"
+      }
+    ]
+  },
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

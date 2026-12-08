@@ -5,8 +5,8 @@ Each example is a short program that calls the Lendsqr API. The examples follow 
 | Example | Node | Python | Billed | Countries |
 | --- | --- | --- | --- | --- |
 | Check your setup: API status, wallet and prices | `node/check-setup.mjs` | `python/check_setup.py` | Free | All |
-| List your loan products | `node/list-loan-products.mjs` | `python/list_loan_products.py` | Depends on your plan | All |
-| Book a loan for a customer | `node/lend-to-a-customer.mjs` | `python/lend_to_a_customer.py` | Depends on your plan | All |
+| List your loan products | `node/list-loan-products.mjs` | `python/list_loan_products.py` | In your plan | All |
+| Book a loan for a customer | `node/lend-to-a-customer.mjs` | `python/lend_to_a_customer.py` | In your plan | All |
 | Analyze a bank statement | `node/analyze-bank-statement.mjs` | `python/analyze_bank_statement.py` | Price by country | All |
 | List your newest loans | `node/list-loans.mjs` | `python/list_loans.py` | Free | All |
 | Handle a typed API error | `node/handle-errors.mjs` | `python/handle_errors.py` | Free | All |

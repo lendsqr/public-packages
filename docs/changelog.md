@@ -12,6 +12,7 @@ Not released yet.
 - The SDKs read the key from `LENDSQR_SECRET_KEY` and the base URL from `LENDSQR_BASE_URL`.
 - Docs for every public method and type, with the billing and the countries of each method.
 - Runnable examples in `examples/`.
+- Each method page shows the cost of one call, an example response and the errors that the method can return.
 
 ### Changed
 

@@ -8,13 +8,17 @@ Node: `lendsqr.reference`. Python: `lendsqr.reference`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `listBanks` / `list_banks`
 
 Lists the Nigerian banks and their bank codes.
 
 `GET /banks`
 
-Billing: Free. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 This method takes no parameters.
 
@@ -30,13 +34,43 @@ Python:
 res = lendsqr.reference.list_banks()
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "name": "Access Bank",
+      "shortcode": "044",
+      "longcode": "000014"
+    }
+  ],
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listStates` / `list_states`
 
 Lists the states of a country.
 
 `GET /states`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -54,13 +88,44 @@ Python:
 res = lendsqr.reference.list_states(country="NGA")
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "id": 125,
+      "name": "Lagos",
+      "ref_code": "NGA-LA",
+      "country": "NGA"
+    }
+  ],
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listLgas` / `list_lgas`
 
 Lists the local government areas of a state.
 
 `GET /states/:stateId/lgas`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -78,6 +143,37 @@ Python:
 res = lendsqr.reference.list_lgas(state_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "id": 512,
+      "name": "Eti-Osa",
+      "state_id": 125
+    }
+  ],
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | `Invalid state ID provided. Kindly check your state ID and try again.` |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listBanksLegacy` / `list_banks_legacy`
 
 Deprecated. Use `listBanks` in Node or `list_banks` in Python.
@@ -86,7 +182,7 @@ Lists the Nigerian banks through the legacy route.
 
 `GET /misc/banks`
 
-Billing: Free. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 This method takes no parameters.
 
@@ -102,6 +198,32 @@ Python:
 res = lendsqr.reference.list_banks_legacy()
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "name": "Access Bank",
+      "shortcode": "044",
+      "longcode": "000014"
+    }
+  ],
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

@@ -131,7 +131,7 @@ Follow [Lend to a customer](../guides/lend-to-a-customer.md). In Nigeria, you ca
 
 ## 7. Set up a direct debit mandate
 
-A mandate lets you debit the customer's bank account on the due dates. The price depends on your plan.
+A mandate lets you debit the customer's bank account on the due dates. Your subscription plan covers it, so it has no charge.
 
 Node.js:
 

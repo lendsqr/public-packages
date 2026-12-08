@@ -548,14 +548,14 @@ class CustomersModule(SyncModule):
     def list(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists your organization's customers. Returns the first page only, with no page information.
 
-        Global. Pricing depends on your plan, see :meth:`ProfileModule.list_pricing`.
+        Global. Your subscription plan covers it.
         """
         return self._send("GET", "/customers", **options)
 
     def get(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns a customer, with next of kin, guarantors and virtual accounts.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -565,8 +565,8 @@ class CustomersModule(SyncModule):
     def create(self, **params: Unpack[CreateCustomerParams]) -> LendsqrResult:
         """Creates a customer after it checks the BVN and that the bank account belongs to it.
 
-        Nigeria only, because a BVN is required. Outside Nigeria, use :meth:`onboard`. Sends a webhook. Pricing
-        depends on your plan.
+        Nigeria only, because a BVN is required. Outside Nigeria, use :meth:`onboard`. Sends a webhook.
+        Your subscription plan covers it.
 
         Args:
             params: The customer's details. ``bvn``, ``bvn_phone_number``, ``phone_number``, ``dob``, ``email``,
@@ -578,7 +578,7 @@ class CustomersModule(SyncModule):
     def get_or_create(self, **params: Unpack[CreateCustomerParams]) -> LendsqrResult:
         """Returns the customer with this BVN, or creates one.
 
-        Nigeria only. Sends a webhook. Pricing depends on your plan.
+        Nigeria only. Sends a webhook. Your subscription plan covers it.
 
         Args:
             params: The same fields as :meth:`create`.
@@ -589,7 +589,7 @@ class CustomersModule(SyncModule):
     def onboard(self, **params: Unpack[OnboardCustomerParams]) -> LendsqrResult:
         """Creates a customer with your organization's onboarding rules.
 
-        Global. Pricing depends on your plan. Depending on the rules, the API can require ``gender``,
+        Global. Your subscription plan covers it. Depending on the rules, the API can require ``gender``,
         ``photo_url``, ``pin`` or ``bvn``. It reports one missing field per response.
 
         Args:
@@ -601,7 +601,7 @@ class CustomersModule(SyncModule):
     def update(self, customer_id: Id, /, **params: Unpack[UpdateCustomerParams]) -> LendsqrResult:
         """Updates a customer's details.
 
-        Global. Sends a webhook. Pricing depends on your plan.
+        Global. Sends a webhook. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -613,7 +613,7 @@ class CustomersModule(SyncModule):
     def activate(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Activates a customer. ``data`` in the response is ``None``.
 
-        Global. Sends a webhook. Pricing depends on your plan.
+        Global. Sends a webhook. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -623,7 +623,7 @@ class CustomersModule(SyncModule):
     def list_bank_accounts(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists a customer's bank accounts.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -633,7 +633,7 @@ class CustomersModule(SyncModule):
     def add_bank_account(self, customer_id: Id, /, **params: Unpack[AddBankAccountParams]) -> LendsqrResult:
         """Adds a bank account to a customer.
 
-        Global. Sends a webhook. Pricing depends on your plan.
+        Global. Sends a webhook. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -650,7 +650,7 @@ class CustomersModule(SyncModule):
     ) -> LendsqrResult:
         """Removes a bank account from a customer.
 
-        Global. Sends a webhook. Pricing depends on your plan.
+        Global. Sends a webhook. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -669,7 +669,7 @@ class CustomersModule(SyncModule):
     def list_cards(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists a customer's debit cards.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -679,7 +679,7 @@ class CustomersModule(SyncModule):
     def deactivate_card(self, customer_id: Id, card_id: Id, /, **params: Unpack[DeactivateCardParams]) -> LendsqrResult:
         """Deactivates a customer's card.
 
-        Global. Sends a webhook. Pricing depends on your plan.
+        Global. Sends a webhook. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -697,7 +697,7 @@ class CustomersModule(SyncModule):
     def delete_card(self, customer_id: Id, card_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Removes a card from a customer.
 
-        Global. Sends a webhook. Pricing depends on your plan.
+        Global. Sends a webhook. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -710,7 +710,7 @@ class CustomersModule(SyncModule):
     def list_logs(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists the activity log of a customer.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -724,7 +724,7 @@ class WalletsModule(SyncModule):
     def list_for_customer(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists a customer's wallets.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -736,7 +736,7 @@ class WalletsModule(SyncModule):
     ) -> LendsqrResult:
         """Lists wallet transactions, one page at a time.
 
-        Global. Pricing depends on your plan. The API returns all of the customer's wallet transactions, for any
+        Global. Your subscription plan covers it. The API returns all of the customer's wallet transactions, for any
         wallet ID. Filter on ``wallet_id`` yourself.
 
         Args:
@@ -759,7 +759,7 @@ class LoansModule(SyncModule):
     def list_products(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists your organization's loan products.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
         """
         return self._send("GET", "/loan-products", **options)
 
@@ -774,7 +774,7 @@ class LoansModule(SyncModule):
     def score_customer(self, **params: Unpack[ScoreCustomerParams]) -> LendsqrResult:
         """Scores a customer for a loan product.
 
-        Nigeria only, because a BVN is required. Sends a webhook. Pricing depends on your plan.
+        Nigeria only, because a BVN is required. Sends a webhook. Your subscription plan covers it.
 
         Args:
             params: ``product_id``, ``bvn`` and ``requested_amount``, with optional ``user_id`` and ``location``.
@@ -785,7 +785,7 @@ class LoansModule(SyncModule):
     def get_offers(self, **fields: Any) -> LendsqrResult:
         """Returns the loan offers for a customer.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             fields: The fields that your loan products need. The SDK sends them unchanged.
@@ -796,7 +796,7 @@ class LoansModule(SyncModule):
     def request(self, **params: Unpack[RequestLoanParams]) -> LendsqrResult:
         """Requests a loan for an existing customer.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             params: ``user_id`` and ``token``, with the loan details.
@@ -807,7 +807,7 @@ class LoansModule(SyncModule):
     def book(self, **params: Unpack[BookLoanParams]) -> LendsqrResult:
         """Books a loan.
 
-        Global with ``user_id``. With ``bvn``, Nigeria only. Sends a webhook. Pricing depends on your plan.
+        Global with ``user_id``. With ``bvn``, Nigeria only. Sends a webhook. Your subscription plan covers it.
 
         Args:
             params: ``requested_amount`` and ``proposed_tenor``, and either ``bvn`` or ``user_id``.
@@ -818,7 +818,7 @@ class LoansModule(SyncModule):
     def get_customer_loan(self, loan_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns a loan.
 
-        Global. Pricing depends on your plan. For a failed or abandoned loan request, the API returns only the
+        Global. Your subscription plan covers it. For a failed or abandoned loan request, the API returns only the
         fields that the request shares with a loan.
 
         Args:
@@ -829,7 +829,7 @@ class LoansModule(SyncModule):
     def list_for_customer(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists a customer's loans.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             customer_id: The customer ID.
@@ -839,7 +839,7 @@ class LoansModule(SyncModule):
     def approve(self, loan_id: Id, /, **params: Unpack[ApproveLoanParams]) -> LendsqrResult:
         """Approves a loan for disbursement.
 
-        Global. Sends a webhook. Pricing depends on your plan.
+        Global. Sends a webhook. Your subscription plan covers it.
 
         Args:
             loan_id: The loan ID.
@@ -851,7 +851,7 @@ class LoansModule(SyncModule):
     def repay(self, loan_id: Id, /, **params: Unpack[RepayLoanParams]) -> LendsqrResult:
         """Records or collects a repayment on a loan.
 
-        Global. Sends a webhook. Pricing depends on your plan. After a timeout, look up the loan with
+        Global. Sends a webhook. Your subscription plan covers it. After a timeout, look up the loan with
         :meth:`get_customer_loan` before you try again, because the API can still complete the repayment.
 
         Args:
@@ -866,7 +866,7 @@ class LoansModule(SyncModule):
     ) -> LendsqrResult:
         """Reverses a repayment on a loan.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             loan_id: The loan ID.
@@ -884,7 +884,7 @@ class LoansModule(SyncModule):
     def terminate(self, loan_id: Id, /, **params: Unpack[TerminateLoanParams]) -> LendsqrResult:
         """Terminates a loan.
 
-        Global. Pricing depends on your plan.
+        Global. Your subscription plan covers it.
 
         Args:
             loan_id: The loan ID.
@@ -911,14 +911,14 @@ class DirectDebitModule(SyncModule):
     def list_mandate_banks(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists the banks that support direct debit mandates.
 
-        Nigeria only. Pricing depends on your plan.
+        Nigeria only. Your subscription plan covers it.
         """
         return self._send("GET", "/direct-debit-mandates/banks", **options)
 
     def create_mandate(self, **params: Unpack[CreateMandateParams]) -> LendsqrResult:
         """Creates a direct debit mandate.
 
-        Nigeria only. Sends a webhook. Pricing depends on your plan.
+        Nigeria only. Sends a webhook. Your subscription plan covers it.
 
         Args:
             params: One of three shapes. See :class:`~lendsqr.types.CreateMandateParams`.
@@ -929,7 +929,7 @@ class DirectDebitModule(SyncModule):
     def get_mandate(self, mandate_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns a direct debit mandate.
 
-        Nigeria only. Pricing depends on your plan.
+        Nigeria only. Your subscription plan covers it.
 
         Args:
             mandate_id: The mandate ID.
@@ -939,7 +939,7 @@ class DirectDebitModule(SyncModule):
     def debit_mandate(self, mandate_id: Id, /, **params: Unpack[DebitMandateParams]) -> LendsqrResult:
         """Debits the bank account of a mandate.
 
-        Nigeria only. Sends a webhook. Pricing depends on your plan. After a timeout, look up the mandate before
+        Nigeria only. Sends a webhook. Your subscription plan covers it. After a timeout, look up the mandate before
         you try again, because the API can still complete the debit.
 
         Args:
@@ -954,7 +954,7 @@ class DirectDebitModule(SyncModule):
     def activate_mandate(self, mandate_id: Id, /, **fields: Any) -> LendsqrResult:
         """Activates a mandate.
 
-        Nigeria only. Sends a webhook. Pricing depends on your plan.
+        Nigeria only. Sends a webhook. Your subscription plan covers it.
 
         Args:
             mandate_id: The mandate ID.
@@ -968,7 +968,7 @@ class DirectDebitModule(SyncModule):
     def deactivate_mandate(self, mandate_id: Id, /, **fields: Any) -> LendsqrResult:
         """Pauses a mandate.
 
-        Nigeria only. Sends a webhook. Pricing depends on your plan.
+        Nigeria only. Sends a webhook. Your subscription plan covers it.
 
         Args:
             mandate_id: The mandate ID.
@@ -985,7 +985,7 @@ class DirectDebitModule(SyncModule):
     def cancel_mandate(self, mandate_id: Id, /, **fields: Any) -> LendsqrResult:
         """Cancels a mandate.
 
-        Nigeria only. Sends a webhook. Pricing depends on your plan.
+        Nigeria only. Sends a webhook. Your subscription plan covers it.
 
         Args:
             mandate_id: The mandate ID.
