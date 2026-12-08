@@ -132,7 +132,7 @@ The test accepts only an `sk_test_` key. Do not run it against production. Ask t
 
 - Open the pull request against `dev`.
 - Put the ClickUp task in the title or the description. A CI check fails without it.
-- Request a review from Jemimah, Kayode or Deji. Every pull request needs one approval, promotion pull requests included.
+- Request a review from Jemimah (`jemimahhhhhhhhhhh`). Every pull request needs her approval, promotion pull requests included.
 
 ## Releases
 

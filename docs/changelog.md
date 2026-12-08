@@ -16,7 +16,7 @@ Not released yet.
 ### Changed
 
 - The Node package is now `lendsqr` on npm. It was `@lendsqr/lendsqr-sdk` on GitHub Packages.
-- The Node client class is now `Lendsqr`. It was `LendsqrClient`.
+- The Node client class is now `Lendsqr`. It was `LendsqrClient`. Its options type is now `LendsqrOptions`. It was `LendsqrClientOptions`.
 - The license is now MIT.
 - Python methods take the request fields as keyword arguments, for example `resolve_bank_account(account_number="0123456789", bank_code="058")`. Before, they took one dictionary. In `statement_analysis.submit`, the body field `request_id` is now the keyword `reference`.
 - Transport error messages now start with `Lendsqr API`, for example `Lendsqr API request timed out: GET /status`.
