@@ -20,7 +20,7 @@ The body has `success`, `data` and `meta`. The `meta` object has `page`, `limit`
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `query` | query | No | Filter columns of the path, plus `orderby`, `orderdir`, `page` and `limit`. |
+| `**query` | query | No | Filter columns of the path, plus `orderby`, `orderdir`, `page` and `limit`. |
 
 Node.js:
 
@@ -31,7 +31,7 @@ const { body } = await lendsqr.data.fetch('/loans', { status: 'active', limit: 2
 Python:
 
 ```python
-res = lendsqr.data.fetch("/loans", {"status": "active", "limit": 20})
+res = lendsqr.data.fetch("/loans", status="active", limit=20)
 ```
 
 ## `listOptions` / `list_options`
@@ -66,7 +66,7 @@ Billing: Free. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `query` | query | No | Filter columns, plus `orderby`, `orderdir`, `page` and `limit`. |
+| `**query` | query | No | Filter columns, plus `orderby`, `orderdir`, `page` and `limit`. |
 
 Node.js:
 

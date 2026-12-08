@@ -1,4 +1,8 @@
-"""Request parameter types. Field names match the Lendsqr REST API, so they are snake_case."""
+"""Request parameter types. Field names match the Lendsqr REST API, so they are snake_case.
+
+SDK methods take these fields as keyword arguments. Each type also accepts the call options of
+:class:`RequestOptions`: ``request_id``, ``timeout`` and ``headers``.
+"""
 
 from __future__ import annotations
 
@@ -15,6 +19,7 @@ from ._types import (
     QueryValue,
     RateLimitInfo,
     RequestEvent,
+    RequestOptions,
     ResponseEvent,
     TransportFailureReason,
 )
@@ -68,7 +73,7 @@ __all__ = [
 TenorPeriod = Literal["days", "weeks", "months", "quarters", "years"]
 
 
-class BankAccountParams(TypedDict):
+class BankAccountParams(RequestOptions):
     """A Nigerian bank account."""
 
     account_number: str
@@ -77,32 +82,32 @@ class BankAccountParams(TypedDict):
     """The bank code from ``reference.list_banks()``, for example ``"058"``."""
 
 
-class ConsentStartParams(TypedDict):
+class ConsentStartParams(RequestOptions):
     contact: str
     """The phone number or email linked to the BVN. The API sends the OTP there."""
 
 
-class ConsentCompleteParams(TypedDict):
+class ConsentCompleteParams(RequestOptions):
     otp: str
     """The OTP that the customer received. The limit is 5 attempts in 15 minutes."""
 
 
-class SelfieParams(TypedDict):
+class SelfieParams(RequestOptions):
     image: str
     """A public URL of the customer's selfie."""
 
 
-class ListStatesParams(TypedDict, total=False):
+class ListStatesParams(RequestOptions, total=False):
     country: str
     """The ISO 3166-1 alpha-3 country code, for example ``"NGA"``. Nigeria is the default."""
 
 
-class ListAuditParams(TypedDict, total=False):
+class ListAuditParams(RequestOptions, total=False):
     page: int
     limit: int
 
 
-class RequestStatementParams(TypedDict):
+class RequestStatementParams(RequestOptions):
     account_number: str
     bank_id: Id
     """The bank ID from ``bank_statements.list_banks()``."""
@@ -112,7 +117,7 @@ class RequestStatementParams(TypedDict):
     """How many days of transactions to request."""
 
 
-class GetStatementParams(TypedDict):
+class GetStatementParams(RequestOptions):
     account_number: str
     ticket_no: str
     """The ticket number that the bank sent to the customer."""
@@ -127,15 +132,15 @@ class StatementFile(TypedDict):
     filename: str
 
 
-class SubmitStatementParams(TypedDict, total=False):
+class SubmitStatementParams(RequestOptions, total=False):
     """Send either ``transactions`` or ``files``."""
 
     transactions: dict[str, Any] | list[Any]
     files: list[StatementFile]
     password: str
     """The password of an encrypted PDF."""
-    request_id: str
-    """Your own reference for the analysis."""
+    reference: str
+    """Your own reference for the analysis. The SDK sends it as ``request_id`` in the body."""
     source_trust: Literal["open_banking", "caller_system", "borrower_supplied"]
     metadata: dict[str, Any]
     product: dict[str, Any]
@@ -148,7 +153,7 @@ class CustomerDocument(TypedDict):
     sub_type_id: NotRequired[int]
 
 
-class CreateCustomerParams(TypedDict, total=False):
+class CreateCustomerParams(RequestOptions, total=False):
     phone_number: Required[str]
     """The customer's phone number, in the ``+234`` form."""
     bvn_phone_number: Required[str]
@@ -174,7 +179,7 @@ class CreateCustomerParams(TypedDict, total=False):
     password: str
 
 
-class UpdateCustomerParams(TypedDict, total=False):
+class UpdateCustomerParams(RequestOptions, total=False):
     first_name: str
     last_name: str
     middle_name: str | None
@@ -188,7 +193,7 @@ class UpdateCustomerParams(TypedDict, total=False):
     twofa_token: str
 
 
-class OnboardCustomerParams(TypedDict, total=False):
+class OnboardCustomerParams(RequestOptions, total=False):
     """The fields that your organization's onboarding rules require. Extra fields are sent unchanged."""
 
     phone_number: Required[str]
@@ -211,7 +216,7 @@ class OnboardCustomerParams(TypedDict, total=False):
     city: str
 
 
-class AddBankAccountParams(TypedDict, total=False):
+class AddBankAccountParams(RequestOptions, total=False):
     account_number: Required[str]
     bank_code: Required[str]
     account_name: str | None
@@ -220,18 +225,18 @@ class AddBankAccountParams(TypedDict, total=False):
     transit_number: str | None
 
 
-class DeactivateCardParams(TypedDict, total=False):
+class DeactivateCardParams(RequestOptions, total=False):
     disabled: bool
 
 
-class ListWalletTransactionsParams(TypedDict, total=False):
+class ListWalletTransactionsParams(RequestOptions, total=False):
     page: int
     limit: int
     since: str
     """Only transactions after this date."""
 
 
-class ScoreCustomerParams(TypedDict, total=False):
+class ScoreCustomerParams(RequestOptions, total=False):
     product_id: Required[int]
     bvn: Required[str]
     requested_amount: Required[float]
@@ -253,7 +258,7 @@ class LoanScheduleParams(TypedDict, total=False):
     status: Literal["pending"]
 
 
-class BookLoanParams(TypedDict, total=False):
+class BookLoanParams(RequestOptions, total=False):
     """Pass either ``bvn`` or ``user_id``, not both."""
 
     requested_amount: Required[float]
@@ -291,7 +296,7 @@ class BookLoanParams(TypedDict, total=False):
     manager_id: int | None
 
 
-class ApproveLoanParams(TypedDict, total=False):
+class ApproveLoanParams(RequestOptions, total=False):
     bank_account_id: int | None
     beneficiary_id: int | str | None
     account_number: str | None
@@ -310,7 +315,7 @@ class ApproveLoanParams(TypedDict, total=False):
     nin_override: str | None
 
 
-class RepayLoanParams(TypedDict, total=False):
+class RepayLoanParams(RequestOptions, total=False):
     amount: Required[float]
     card_id: int
     user_id: int
@@ -328,7 +333,7 @@ class RepayLoanParams(TypedDict, total=False):
     collection_provider: str | None
 
 
-class RequestLoanParams(TypedDict, total=False):
+class RequestLoanParams(RequestOptions, total=False):
     user_id: Required[int]
     token: Required[str]
     card_id: int
@@ -346,11 +351,11 @@ class RequestLoanParams(TypedDict, total=False):
     proposed_tenor_period: str
 
 
-class TerminateLoanParams(TypedDict):
+class TerminateLoanParams(RequestOptions):
     reason: str
 
 
-class ReverseRepaymentParams(TypedDict):
+class ReverseRepaymentParams(RequestOptions):
     reversal_reference: str
     reason: str
     provider: str
@@ -358,7 +363,7 @@ class ReverseRepaymentParams(TypedDict):
     token: NotRequired[str]
 
 
-class DebitMandateParams(TypedDict):
+class DebitMandateParams(RequestOptions):
     amount: float
     comments: str
     schedule_id: NotRequired[int]
@@ -375,7 +380,7 @@ class MandateAccount(TypedDict):
     bank_code: str
 
 
-class CreateMandateParams(TypedDict, total=False):
+class CreateMandateParams(RequestOptions, total=False):
     """One of three shapes.
 
     - For an existing customer: ``user_id``, ``account_number``, ``bank_code``, ``provider``.

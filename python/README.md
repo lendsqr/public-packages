@@ -83,7 +83,13 @@ If you cancel the task, the SDK cancels the request and raises `asyncio.Cancelle
 
 The method names are the Node names in snake_case. For example, `verification.getBvn` in Node is `verification.get_bvn` in Python. [docs/support-matrix.md](../docs/support-matrix.md) lists each method with the route it calls.
 
-Request bodies are dictionaries with the same snake_case field names as the REST API. `lendsqr.types` has a `TypedDict` for each body, so your editor and type checker know the fields.
+Methods take the request fields as keyword arguments, with the same snake_case names as the REST API:
+
+```python
+lendsqr.verification.resolve_bank_account(account_number="0123456789", bank_code="058")
+```
+
+`lendsqr.types` has a `TypedDict` for the fields of each method, so your editor and type checker know them. The keywords `request_id`, `timeout` and `headers` are call options, not request fields. See [Retries, timeouts and request IDs](#retries-timeouts-and-request-ids). `statement_analysis.submit` takes `reference` for the `request_id` field of its body.
 
 ## Responses
 
@@ -117,7 +123,7 @@ All errors extend `LendsqrError`.
 from lendsqr import LendsqrApiError, LendsqrRateLimitError, LendsqrTransportError
 
 try:
-    lendsqr.loans.repay(loan_id, {"amount": 50000})
+    lendsqr.loans.repay(loan_id, amount=50000)
 except LendsqrRateLimitError as error:
     schedule_later(error.rate_limit.retry_after)
 except LendsqrApiError as error:
@@ -167,37 +173,33 @@ The examples use invented people. John Doe is the customer for calls that work i
 
 ```python
 onboarded = lendsqr.customers.onboard(
-    {
-        "first_name": "John",
-        "last_name": "Doe",
-        "phone_number": "+12025550123",
-        "email": "john.doe@example.com",
-        "dob": "1990-01-31",
-        "address": "1 Main Street, Springfield",
-    }
+    first_name="John",
+    last_name="Doe",
+    phone_number="+12025550123",
+    email="john.doe@example.com",
+    dob="1990-01-31",
+    address="1 Main Street, Springfield",
 )
 
 products = lendsqr.loans.list_products()
 
 booked = lendsqr.loans.book(
-    {
-        "user_id": customer_id,
-        "product_id": product_id,
-        "requested_amount": 50000,
-        "proposed_tenor": 3,
-        "proposed_tenor_period": "months",
-    }
+    user_id=customer_id,
+    product_id=product_id,
+    requested_amount=50000,
+    proposed_tenor=3,
+    proposed_tenor_period="months",
 )
 
 lendsqr.loans.approve(loan_id)
-lendsqr.loans.repay(loan_id, {"amount": 50000})
+lendsqr.loans.repay(loan_id, amount=50000)
 ```
 
 ### Statement analysis
 
 ```python
 with open("statement.pdf", "rb") as statement:
-    res = lendsqr.statement_analysis.submit({"files": [{"data": statement, "filename": "statement.pdf"}]})
+    res = lendsqr.statement_analysis.submit(files=[{"data": statement, "filename": "statement.pdf"}])
 ```
 
 ### Nigeria only
@@ -206,10 +208,10 @@ These calls use a BVN or a Nigerian bank account. See the [Nigeria guide](../doc
 
 ```python
 # The API sends an OTP to the phone number or email linked to the BVN.
-lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
+lendsqr.verification.start_bvn_consent(bvn, contact="+2348012345678")
 
 # Submit the OTP from the customer. The limit is 5 attempts in 15 minutes.
-res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
+res = lendsqr.verification.complete_bvn_consent(bvn, otp=otp)
 
 report = lendsqr.credit_bureaus.get_credit_registry(bvn)
 ```
@@ -217,7 +219,7 @@ report = lendsqr.credit_bureaus.get_credit_registry(bvn)
 ### Lending data
 
 ```python
-res = lendsqr.data.fetch("/loans", {"status": "active", "orderby": "created_on", "orderdir": "desc", "limit": 100})
+res = lendsqr.data.fetch("/loans", status="active", orderby="created_on", orderdir="desc", limit=100)
 res.body["meta"]["total_pages"]
 
 # Definitions that exist only for your organization:

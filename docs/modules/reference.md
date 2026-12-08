@@ -51,7 +51,7 @@ const { body } = await lendsqr.reference.listStates({ country: 'NGA' });
 Python:
 
 ```python
-res = lendsqr.reference.list_states({"country": "NGA"})
+res = lendsqr.reference.list_states(country="NGA")
 ```
 
 ## `listLgas` / `list_lgas`

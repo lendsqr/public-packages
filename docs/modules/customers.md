@@ -96,7 +96,7 @@ const { body } = await lendsqr.customers.create({ phone_number: '+2348012345678'
 Python:
 
 ```python
-res = lendsqr.customers.create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
+res = lendsqr.customers.create(phone_number="+2348012345678", bvn_phone_number="+2348012345678", bvn=bvn, dob="1990-01-31", email="ado.sule@example.com", account_number="0123456789", bank_code="058", city="Lekki", address="12 Admiralty Way, Lekki, Lagos")
 ```
 
 ## `getOrCreate` / `get_or_create`
@@ -141,7 +141,7 @@ const { body } = await lendsqr.customers.getOrCreate({ phone_number: '+234801234
 Python:
 
 ```python
-res = lendsqr.customers.get_or_create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
+res = lendsqr.customers.get_or_create(phone_number="+2348012345678", bvn_phone_number="+2348012345678", bvn=bvn, dob="1990-01-31", email="ado.sule@example.com", account_number="0123456789", bank_code="058", city="Lekki", address="12 Admiralty Way, Lekki, Lagos")
 ```
 
 ## `onboard`
@@ -184,7 +184,7 @@ const { body } = await lendsqr.customers.onboard({ phone_number: '+12025550123',
 Python:
 
 ```python
-res = lendsqr.customers.onboard({"phone_number": "+12025550123", "email": "john.doe@example.com", "first_name": "John", "last_name": "Doe", "dob": "1990-01-31", "address": "1 Main Street, Springfield"})
+res = lendsqr.customers.onboard(phone_number="+12025550123", email="john.doe@example.com", first_name="John", last_name="Doe", dob="1990-01-31", address="1 Main Street, Springfield")
 ```
 
 ## `update`
@@ -221,7 +221,7 @@ const { body } = await lendsqr.customers.update(customerId, { email: 'john.doe@e
 Python:
 
 ```python
-res = lendsqr.customers.update(customer_id, {"email": "john.doe@example.com", "address": "1 Main Street, Springfield"})
+res = lendsqr.customers.update(customer_id, email="john.doe@example.com", address="1 Main Street, Springfield")
 ```
 
 ## `activate`
@@ -303,7 +303,7 @@ const { body } = await lendsqr.customers.addBankAccount(customerId, { account_nu
 Python:
 
 ```python
-res = lendsqr.customers.add_bank_account(customer_id, {"account_number": "0123456789", "bank_code": "058"})
+res = lendsqr.customers.add_bank_account(customer_id, account_number="0123456789", bank_code="058")
 ```
 
 ## `deleteBankAccount` / `delete_bank_account`

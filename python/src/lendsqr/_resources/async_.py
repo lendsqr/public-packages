@@ -6,8 +6,8 @@ import warnings
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
-from .._transport import AsyncTransport, Request, RequestOptions, RoutePath, join_path, route
-from .._types import Id, LendsqrResult, QueryValue
+from .._transport import AsyncTransport, Request, RoutePath, join_path, route, split_options
+from .._types import Id, LendsqrResult, RequestOptions
 from ..types import (
     AddBankAccountParams,
     ApproveLoanParams,
@@ -93,9 +93,7 @@ class AsyncReferenceModule(AsyncModule):
         _deprecated("list_banks_legacy", "list_banks")
         return await self._send("GET", "/misc/banks", **options)
 
-    async def list_states(
-        self, query: ListStatesParams | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def list_states(self, **query: Unpack[ListStatesParams]) -> LendsqrResult:
         """Lists the states of a country.
 
         Free. Global.
@@ -103,7 +101,8 @@ class AsyncReferenceModule(AsyncModule):
         Args:
             query: ``country`` is the ISO 3166-1 alpha-3 code, for example ``"NGA"``. Nigeria is the default.
         """
-        return await self._send("GET", "/states", query=query, **options)
+        values, options = split_options(query)
+        return await self._send("GET", "/states", query=values, **options)
 
     async def list_lgas(self, state_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists the local government areas of a state.
@@ -119,7 +118,7 @@ class AsyncReferenceModule(AsyncModule):
 class AsyncVerificationModule(AsyncModule):
     """Bank accounts, BVN, NIN, selfie match, Karma and ecosystem lookups."""
 
-    async def resolve_bank_account(self, params: BankAccountParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def resolve_bank_account(self, **params: Unpack[BankAccountParams]) -> LendsqrResult:
         """Returns the name on a Nigerian bank account.
 
         Billed. Nigeria only.
@@ -127,11 +126,10 @@ class AsyncVerificationModule(AsyncModule):
         Args:
             params: ``account_number`` (10-digit NUBAN) and ``bank_code``.
         """
-        return await self._send("POST", "/verification/bankaccount", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/verification/bankaccount", body, **options)
 
-    async def resolve_bank_account_with_bvn(
-        self, params: BankAccountParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def resolve_bank_account_with_bvn(self, **params: Unpack[BankAccountParams]) -> LendsqrResult:
         """Returns the name on a Nigerian bank account and the BVN linked to it.
 
         Billed. Nigeria only.
@@ -139,7 +137,8 @@ class AsyncVerificationModule(AsyncModule):
         Args:
             params: ``account_number`` (10-digit NUBAN) and ``bank_code``.
         """
-        return await self._send("POST", "/verification/bankaccount/bvn", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/verification/bankaccount/bvn", body, **options)
 
     async def get_bvn(self, bvn: str, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns the identity details of a BVN.
@@ -151,9 +150,7 @@ class AsyncVerificationModule(AsyncModule):
         """
         return await self._send("GET", route("/verification/bvn/:bvn", bvn=bvn), **options)
 
-    async def start_bvn_consent(
-        self, bvn: str, params: ConsentStartParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def start_bvn_consent(self, bvn: str, /, **params: Unpack[ConsentStartParams]) -> LendsqrResult:
         """Sends an OTP to the phone number or email linked to a BVN, to get the customer's consent.
 
         Billed. Nigeria only.
@@ -162,11 +159,10 @@ class AsyncVerificationModule(AsyncModule):
             bvn: The 11-digit Bank Verification Number.
             params: ``contact`` is the phone number or email linked to the BVN.
         """
-        return await self._send("POST", route("/verification/bvn/:bvn", bvn=bvn), params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", route("/verification/bvn/:bvn", bvn=bvn), body, **options)
 
-    async def complete_bvn_consent(
-        self, bvn: str, params: ConsentCompleteParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def complete_bvn_consent(self, bvn: str, /, **params: Unpack[ConsentCompleteParams]) -> LendsqrResult:
         """Submits the customer's OTP and returns the BVN details.
 
         Billed. Nigeria only. The limit is 5 attempts in 15 minutes.
@@ -175,11 +171,10 @@ class AsyncVerificationModule(AsyncModule):
             bvn: The 11-digit Bank Verification Number.
             params: ``otp`` is the code that the customer received.
         """
-        return await self._send("PUT", route("/verification/bvn/:bvn", bvn=bvn), params, **options)
+        body, options = split_options(params)
+        return await self._send("PUT", route("/verification/bvn/:bvn", bvn=bvn), body, **options)
 
-    async def start_bvn_accounts_consent(
-        self, bvn: str, params: ConsentStartParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def start_bvn_accounts_consent(self, bvn: str, /, **params: Unpack[ConsentStartParams]) -> LendsqrResult:
         """Sends an OTP to get consent to list the bank accounts linked to a BVN.
 
         Billed. Nigeria only.
@@ -188,10 +183,11 @@ class AsyncVerificationModule(AsyncModule):
             bvn: The 11-digit Bank Verification Number.
             params: ``contact`` is the phone number or email linked to the BVN.
         """
-        return await self._send("POST", route("/verification/bvn/:bvn/accounts", bvn=bvn), params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", route("/verification/bvn/:bvn/accounts", bvn=bvn), body, **options)
 
     async def complete_bvn_accounts_consent(
-        self, bvn: str, params: ConsentCompleteParams, **options: Unpack[RequestOptions]
+        self, bvn: str, /, **params: Unpack[ConsentCompleteParams]
     ) -> LendsqrResult:
         """Submits the customer's OTP and returns the bank accounts linked to the BVN.
 
@@ -201,11 +197,10 @@ class AsyncVerificationModule(AsyncModule):
             bvn: The 11-digit Bank Verification Number.
             params: ``otp`` is the code that the customer received.
         """
-        return await self._send("PUT", route("/verification/bvn/:bvn/accounts", bvn=bvn), params, **options)
+        body, options = split_options(params)
+        return await self._send("PUT", route("/verification/bvn/:bvn/accounts", bvn=bvn), body, **options)
 
-    async def compare_bvn_selfie(
-        self, bvn: str, params: SelfieParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def compare_bvn_selfie(self, bvn: str, /, **params: Unpack[SelfieParams]) -> LendsqrResult:
         """Compares a selfie with the photo on a BVN record.
 
         Billed. Nigeria only.
@@ -214,7 +209,8 @@ class AsyncVerificationModule(AsyncModule):
             bvn: The 11-digit Bank Verification Number.
             params: ``image`` is a public URL of the selfie.
         """
-        return await self._send("POST", route("/verification/bvn/:bvn/selfies", bvn=bvn), params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", route("/verification/bvn/:bvn/selfies", bvn=bvn), body, **options)
 
     async def get_nin(self, nin: str, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns the identity details of a National Identification Number.
@@ -320,29 +316,29 @@ class AsyncDecisioningModule(AsyncModule):
         """
         return await self._send("GET", route("/decisioning/models/:modelId/settings", modelId=model_id), **options)
 
-    async def score_with_model(
-        self, model_id: Id, params: Mapping[str, Any], **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def score_with_model(self, model_id: Id, /, **fields: Any) -> LendsqrResult:
         """Scores a customer with a decision model.
 
         Billed. Global.
 
         Args:
             model_id: The decision model ID.
-            params: The fields that the model needs. :meth:`get_model_settings` lists them. The SDK sends them
+            fields: The fields that the model needs. :meth:`get_model_settings` lists them. The SDK sends them
                 unchanged.
         """
-        return await self._send("POST", route("/decisioning/models/:modelId", modelId=model_id), params, **options)
+        body, options = split_options(fields)
+        return await self._send("POST", route("/decisioning/models/:modelId", modelId=model_id), body, **options)
 
-    async def score(self, params: Mapping[str, Any], **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def score(self, **fields: Any) -> LendsqrResult:
         """Scores a customer with your organization's default decision model.
 
         Billed. Global.
 
         Args:
-            params: The fields that the model needs. The SDK sends them unchanged.
+            fields: The fields that the model needs. The SDK sends them unchanged.
         """
-        return await self._send("POST", "/decisioning/scoring", params, **options)
+        body, options = split_options(fields)
+        return await self._send("POST", "/decisioning/scoring", body, **options)
 
 
 class AsyncProfileModule(AsyncModule):
@@ -362,9 +358,7 @@ class AsyncProfileModule(AsyncModule):
         """
         return await self._send("GET", "/profile/pricing", **options)
 
-    async def list_audit(
-        self, query: ListAuditParams | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def list_audit(self, **query: Unpack[ListAuditParams]) -> LendsqrResult:
         """Lists your organization's API calls, one page at a time.
 
         Free. Global.
@@ -372,7 +366,8 @@ class AsyncProfileModule(AsyncModule):
         Args:
             query: ``page`` and ``limit``.
         """
-        return await self._send("GET", "/profile/audit", query=query, **options)
+        values, options = split_options(query)
+        return await self._send("GET", "/profile/audit", query=values, **options)
 
 
 class AsyncBankStatementsModule(AsyncModule):
@@ -385,9 +380,7 @@ class AsyncBankStatementsModule(AsyncModule):
         """
         return await self._send("GET", "/bank-statements/mbs/banks", **options)
 
-    async def request_statement(
-        self, params: RequestStatementParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def request_statement(self, **params: Unpack[RequestStatementParams]) -> LendsqrResult:
         """Asks the customer's bank for a statement. The bank sends a ticket number and a password to the customer.
 
         Free. Nigeria only.
@@ -395,9 +388,10 @@ class AsyncBankStatementsModule(AsyncModule):
         Args:
             params: ``account_number``, ``bank_id``, ``phone``, ``applicant_name`` and optional ``days``.
         """
-        return await self._send("POST", "/bank-statements/mbs/request", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/bank-statements/mbs/request", body, **options)
 
-    async def get_statement(self, params: GetStatementParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def get_statement(self, **params: Unpack[GetStatementParams]) -> LendsqrResult:
         """Returns the statement, with the ticket number and password that the customer received.
 
         Billed once for each ticket number. Nigeria only.
@@ -405,13 +399,14 @@ class AsyncBankStatementsModule(AsyncModule):
         Args:
             params: ``account_number``, ``ticket_no``, ``password`` and optional ``days``.
         """
-        return await self._send("POST", "/bank-statements/mbs/statement", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/bank-statements/mbs/statement", body, **options)
 
 
 class AsyncStatementAnalysisModule(AsyncModule):
     """Bank statement analysis."""
 
-    async def submit(self, params: SubmitStatementParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def submit(self, **params: Unpack[SubmitStatementParams]) -> LendsqrResult:
         """Submits a bank statement for analysis. The API returns HTTP 202 and an analysis ID.
 
         Billed. Global. The price depends on your country.
@@ -419,15 +414,19 @@ class AsyncStatementAnalysisModule(AsyncModule):
         Send either ``transactions`` as JSON or ``files`` such as PDFs. The SDK sends files as multipart form data.
 
         Args:
-            params: ``transactions`` or ``files``, with optional ``password``, ``request_id``, ``source_trust``,
-                ``metadata``, ``product`` and ``options``.
+            params: ``transactions`` or ``files``, with optional ``password``, ``reference``, ``source_trust``,
+                ``metadata``, ``product`` and ``options``. The SDK sends ``reference`` as ``request_id`` in the body,
+                because the ``request_id`` keyword sets the ``X-Request-ID`` header.
         """
-        files = params.get("files")
+        body, options = split_options(params)
+        if "reference" in body:
+            body["request_id"] = body.pop("reference")
+        files = body.get("files")
         if not files:
-            return await self._send("POST", "/statement-analysis", params, **options)
+            return await self._send("POST", "/statement-analysis", body, **options)
         fields = {
             key: value if isinstance(value, str) else json.dumps(value, separators=(",", ":"))
-            for key, value in params.items()
+            for key, value in body.items()
             if key != "files" and value is not None
         }
         uploads = [("files", (file["filename"], file["data"])) for file in files]
@@ -510,9 +509,7 @@ class AsyncSmsModule(AsyncModule):
 class AsyncDataModule(AsyncModule):
     """Your organization's lending records as paginated tables."""
 
-    async def fetch(
-        self, path: DataPath, query: Mapping[str, QueryValue] | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def fetch(self, path: DataPath, /, **query: Any) -> LendsqrResult:
         """Returns one page of a global data path.
 
         Free. Global. The body has ``success``, ``data`` and ``meta``.
@@ -523,21 +520,19 @@ class AsyncDataModule(AsyncModule):
             path: A global data path, for example ``"/loans"``.
             query: Filter columns of the path, plus ``orderby``, ``orderdir``, ``page`` and ``limit``.
         """
+        values, options = split_options(query)
         target = f"/data/{join_path(path)}"
-        return await self._send("GET", target, query=query, **options)
+        return await self._send("GET", target, query=values, **options)
 
-    async def list_options(
-        self, query: Mapping[str, QueryValue] | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def list_options(self, **query: Any) -> LendsqrResult:
         """Lists the data paths that your organization can read, with their descriptions.
 
         Free. Global.
         """
-        return await self._send("GET", "/data/options", query=query, **options)
+        values, options = split_options(query)
+        return await self._send("GET", "/data/options", query=values, **options)
 
-    async def fetch_custom(
-        self, path: str, query: Mapping[str, QueryValue] | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def fetch_custom(self, path: str, /, **query: Any) -> LendsqrResult:
         """Returns one page of a data path that exists only for your organization, such as
         ``/remita/loan-products``.
 
@@ -547,8 +542,9 @@ class AsyncDataModule(AsyncModule):
             path: The data path.
             query: Filter columns, plus ``orderby``, ``orderdir``, ``page`` and ``limit``.
         """
+        values, options = split_options(query)
         target = f"/data/{join_path(path)}"
-        return await self._send("GET", target, query=query, **options)
+        return await self._send("GET", target, query=values, **options)
 
 
 class AsyncCustomersModule(AsyncModule):
@@ -571,7 +567,7 @@ class AsyncCustomersModule(AsyncModule):
         """
         return await self._send("GET", route("/customers/:customerId", customerId=customer_id), **options)
 
-    async def create(self, params: CreateCustomerParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def create(self, **params: Unpack[CreateCustomerParams]) -> LendsqrResult:
         """Creates a customer after it checks the BVN and that the bank account belongs to it.
 
         Nigeria only, because a BVN is required. Outside Nigeria, use :meth:`onboard`. Sends a webhook. Pricing
@@ -581,9 +577,10 @@ class AsyncCustomersModule(AsyncModule):
             params: The customer's details. ``bvn``, ``bvn_phone_number``, ``phone_number``, ``dob``, ``email``,
                 ``account_number``, ``bank_code``, ``city`` and ``address`` are required.
         """
-        return await self._send("POST", "/customers", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/customers", body, **options)
 
-    async def get_or_create(self, params: CreateCustomerParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def get_or_create(self, **params: Unpack[CreateCustomerParams]) -> LendsqrResult:
         """Returns the customer with this BVN, or creates one.
 
         Nigeria only. Sends a webhook. Pricing depends on your plan.
@@ -591,9 +588,10 @@ class AsyncCustomersModule(AsyncModule):
         Args:
             params: The same fields as :meth:`create`.
         """
-        return await self._send("POST", "/customers/get-or-create", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/customers/get-or-create", body, **options)
 
-    async def onboard(self, params: OnboardCustomerParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def onboard(self, **params: Unpack[OnboardCustomerParams]) -> LendsqrResult:
         """Creates a customer with your organization's onboarding rules.
 
         Global. Pricing depends on your plan. Depending on the rules, the API can require ``gender``,
@@ -602,11 +600,10 @@ class AsyncCustomersModule(AsyncModule):
         Args:
             params: The customer's details. Extra fields are sent unchanged.
         """
-        return await self._send("POST", "/onboard/customer", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/onboard/customer", body, **options)
 
-    async def update(
-        self, customer_id: Id, params: UpdateCustomerParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def update(self, customer_id: Id, /, **params: Unpack[UpdateCustomerParams]) -> LendsqrResult:
         """Updates a customer's details.
 
         Global. Sends a webhook. Pricing depends on your plan.
@@ -615,7 +612,8 @@ class AsyncCustomersModule(AsyncModule):
             customer_id: The customer ID.
             params: The fields to change.
         """
-        return await self._send("PATCH", route("/customers/:customerId", customerId=customer_id), params, **options)
+        body, options = split_options(params)
+        return await self._send("PATCH", route("/customers/:customerId", customerId=customer_id), body, **options)
 
     async def activate(self, customer_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Activates a customer. ``data`` in the response is ``None``.
@@ -637,9 +635,7 @@ class AsyncCustomersModule(AsyncModule):
         """
         return await self._send("GET", route("/customers/:customerId/bank-accounts", customerId=customer_id), **options)
 
-    async def add_bank_account(
-        self, customer_id: Id, params: AddBankAccountParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def add_bank_account(self, customer_id: Id, /, **params: Unpack[AddBankAccountParams]) -> LendsqrResult:
         """Adds a bank account to a customer.
 
         Global. Sends a webhook. Pricing depends on your plan.
@@ -649,8 +645,9 @@ class AsyncCustomersModule(AsyncModule):
             params: ``account_number`` and ``bank_code``, with optional ``account_name``, ``account_type``,
                 ``reference`` and ``transit_number``.
         """
+        body, options = split_options(params)
         return await self._send(
-            "POST", route("/customers/:customerId/bank-accounts", customerId=customer_id), params, **options
+            "POST", route("/customers/:customerId/bank-accounts", customerId=customer_id), body, **options
         )
 
     async def delete_bank_account(
@@ -685,11 +682,7 @@ class AsyncCustomersModule(AsyncModule):
         return await self._send("GET", route("/customers/:customerId/cards", customerId=customer_id), **options)
 
     async def deactivate_card(
-        self,
-        customer_id: Id,
-        card_id: Id,
-        params: DeactivateCardParams | None = None,
-        **options: Unpack[RequestOptions],
+        self, customer_id: Id, card_id: Id, /, **params: Unpack[DeactivateCardParams]
     ) -> LendsqrResult:
         """Deactivates a customer's card.
 
@@ -700,10 +693,11 @@ class AsyncCustomersModule(AsyncModule):
             card_id: The card ID from :meth:`list_cards`.
             params: Optional ``disabled``.
         """
+        body, options = split_options(params)
         return await self._send(
             "PATCH",
             route("/customers/:customerId/cards/:cardId", customerId=customer_id, cardId=card_id),
-            params or {},
+            body,
             **options,
         )
 
@@ -745,11 +739,7 @@ class AsyncWalletsModule(AsyncModule):
         return await self._send("GET", route("/customers/:customerId/wallets", customerId=customer_id), **options)
 
     async def list_transactions(
-        self,
-        customer_id: Id,
-        wallet_id: Id,
-        query: ListWalletTransactionsParams | None = None,
-        **options: Unpack[RequestOptions],
+        self, customer_id: Id, wallet_id: Id, /, **query: Unpack[ListWalletTransactionsParams]
     ) -> LendsqrResult:
         """Lists wallet transactions, one page at a time.
 
@@ -761,10 +751,11 @@ class AsyncWalletsModule(AsyncModule):
             wallet_id: The wallet ID from :meth:`list_for_customer`.
             query: ``page``, ``limit`` and ``since``.
         """
+        values, options = split_options(query)
         return await self._send(
             "GET",
             route("/customers/:customerId/wallets/:walletId/transactions", customerId=customer_id, walletId=wallet_id),
-            query=query,
+            query=values,
             **options,
         )
 
@@ -787,7 +778,7 @@ class AsyncLoansModule(AsyncModule):
         _deprecated("list_products_legacy", "list_products")
         return await self._send("GET", "/loans/products", **options)
 
-    async def score_customer(self, params: ScoreCustomerParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def score_customer(self, **params: Unpack[ScoreCustomerParams]) -> LendsqrResult:
         """Scores a customer for a loan product.
 
         Nigeria only, because a BVN is required. Sends a webhook. Pricing depends on your plan.
@@ -795,19 +786,21 @@ class AsyncLoansModule(AsyncModule):
         Args:
             params: ``product_id``, ``bvn`` and ``requested_amount``, with optional ``user_id`` and ``location``.
         """
-        return await self._send("POST", "/customers/loans/score", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/customers/loans/score", body, **options)
 
-    async def get_offers(self, params: Mapping[str, Any], **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def get_offers(self, **fields: Any) -> LendsqrResult:
         """Returns the loan offers for a customer.
 
         Global. Pricing depends on your plan.
 
         Args:
-            params: The fields that your loan products need. The SDK sends them unchanged.
+            fields: The fields that your loan products need. The SDK sends them unchanged.
         """
-        return await self._send("POST", "/customers/loan-offers", params, **options)
+        body, options = split_options(fields)
+        return await self._send("POST", "/customers/loan-offers", body, **options)
 
-    async def request(self, params: RequestLoanParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def request(self, **params: Unpack[RequestLoanParams]) -> LendsqrResult:
         """Requests a loan for an existing customer.
 
         Global. Pricing depends on your plan.
@@ -815,9 +808,10 @@ class AsyncLoansModule(AsyncModule):
         Args:
             params: ``user_id`` and ``token``, with the loan details.
         """
-        return await self._send("POST", "/customers/loans-request", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/customers/loans-request", body, **options)
 
-    async def book(self, params: BookLoanParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def book(self, **params: Unpack[BookLoanParams]) -> LendsqrResult:
         """Books a loan.
 
         Global with ``user_id``. With ``bvn``, Nigeria only. Sends a webhook. Pricing depends on your plan.
@@ -825,7 +819,8 @@ class AsyncLoansModule(AsyncModule):
         Args:
             params: ``requested_amount`` and ``proposed_tenor``, and either ``bvn`` or ``user_id``.
         """
-        return await self._send("POST", "/customers/loans", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/customers/loans", body, **options)
 
     async def get_customer_loan(self, loan_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns a loan.
@@ -848,9 +843,7 @@ class AsyncLoansModule(AsyncModule):
         """
         return await self._send("GET", route("/customers/:customerId/loans", customerId=customer_id), **options)
 
-    async def approve(
-        self, loan_id: Id, params: ApproveLoanParams | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def approve(self, loan_id: Id, /, **params: Unpack[ApproveLoanParams]) -> LendsqrResult:
         """Approves a loan for disbursement.
 
         Global. Sends a webhook. Pricing depends on your plan.
@@ -859,9 +852,10 @@ class AsyncLoansModule(AsyncModule):
             loan_id: The loan ID.
             params: Optional disbursement details, such as the bank account and the provider.
         """
-        return await self._send("PUT", route("/customers/loans/:loanId", loanId=loan_id), params or {}, **options)
+        body, options = split_options(params)
+        return await self._send("PUT", route("/customers/loans/:loanId", loanId=loan_id), body, **options)
 
-    async def repay(self, loan_id: Id, params: RepayLoanParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def repay(self, loan_id: Id, /, **params: Unpack[RepayLoanParams]) -> LendsqrResult:
         """Records or collects a repayment on a loan.
 
         Global. Sends a webhook. Pricing depends on your plan. After a timeout, look up the loan with
@@ -871,10 +865,11 @@ class AsyncLoansModule(AsyncModule):
             loan_id: The loan ID.
             params: ``amount``, with the payment source, such as ``card_id``, ``mandate_id`` or ``use_wallet``.
         """
-        return await self._send("POST", route("/customers/loans/:loanId/repay", loanId=loan_id), params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", route("/customers/loans/:loanId/repay", loanId=loan_id), body, **options)
 
     async def reverse_repayment(
-        self, loan_id: Id, transaction_id: Id, params: ReverseRepaymentParams, **options: Unpack[RequestOptions]
+        self, loan_id: Id, transaction_id: Id, /, **params: Unpack[ReverseRepaymentParams]
     ) -> LendsqrResult:
         """Reverses a repayment on a loan.
 
@@ -885,16 +880,15 @@ class AsyncLoansModule(AsyncModule):
             transaction_id: The repayment transaction ID.
             params: ``reversal_reference``, ``reason``, ``provider`` and ``provider_reference``.
         """
+        body, options = split_options(params)
         return await self._send(
             "POST",
             route("/loans/:loanId/repayments/:transactionId/reverse", loanId=loan_id, transactionId=transaction_id),
-            params,
+            body,
             **options,
         )
 
-    async def terminate(
-        self, loan_id: Id, params: TerminateLoanParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def terminate(self, loan_id: Id, /, **params: Unpack[TerminateLoanParams]) -> LendsqrResult:
         """Terminates a loan.
 
         Global. Pricing depends on your plan.
@@ -903,21 +897,23 @@ class AsyncLoansModule(AsyncModule):
             loan_id: The loan ID.
             params: ``reason``.
         """
-        return await self._send("POST", route("/loans/:loanId/terminate", loanId=loan_id), params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", route("/loans/:loanId/terminate", loanId=loan_id), body, **options)
 
 
 class AsyncDirectDebitModule(AsyncModule):
     """Direct debit mandates on Nigerian bank accounts."""
 
-    async def lookup_balance(self, params: Mapping[str, Any], **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def lookup_balance(self, **fields: Any) -> LendsqrResult:
         """Returns the balance of a bank account through a direct debit provider.
 
         Billed when your price is above zero. Nigeria only.
 
         Args:
-            params: The fields that the provider needs. The SDK sends them unchanged.
+            fields: The fields that the provider needs. The SDK sends them unchanged.
         """
-        return await self._send("POST", "/direct-debit/banks/balance-lookup", params, **options)
+        body, options = split_options(fields)
+        return await self._send("POST", "/direct-debit/banks/balance-lookup", body, **options)
 
     async def list_mandate_banks(self, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Lists the banks that support direct debit mandates.
@@ -926,7 +922,7 @@ class AsyncDirectDebitModule(AsyncModule):
         """
         return await self._send("GET", "/direct-debit-mandates/banks", **options)
 
-    async def create_mandate(self, params: CreateMandateParams, **options: Unpack[RequestOptions]) -> LendsqrResult:
+    async def create_mandate(self, **params: Unpack[CreateMandateParams]) -> LendsqrResult:
         """Creates a direct debit mandate.
 
         Nigeria only. Sends a webhook. Pricing depends on your plan.
@@ -934,7 +930,8 @@ class AsyncDirectDebitModule(AsyncModule):
         Args:
             params: One of three shapes. See :class:`~lendsqr.types.CreateMandateParams`.
         """
-        return await self._send("POST", "/direct-debit-mandates", params, **options)
+        body, options = split_options(params)
+        return await self._send("POST", "/direct-debit-mandates", body, **options)
 
     async def get_mandate(self, mandate_id: Id, **options: Unpack[RequestOptions]) -> LendsqrResult:
         """Returns a direct debit mandate.
@@ -946,9 +943,7 @@ class AsyncDirectDebitModule(AsyncModule):
         """
         return await self._send("GET", route("/direct-debit-mandates/:mandateId", mandateId=mandate_id), **options)
 
-    async def debit_mandate(
-        self, mandate_id: Id, params: DebitMandateParams, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def debit_mandate(self, mandate_id: Id, /, **params: Unpack[DebitMandateParams]) -> LendsqrResult:
         """Debits the bank account of a mandate.
 
         Nigeria only. Sends a webhook. Pricing depends on your plan. After a timeout, look up the mandate before
@@ -958,54 +953,52 @@ class AsyncDirectDebitModule(AsyncModule):
             mandate_id: The mandate ID.
             params: ``amount`` and ``comments``, with optional ``schedule_id``.
         """
+        body, options = split_options(params)
         return await self._send(
-            "POST", route("/direct-debit-mandates/:mandateId/debit", mandateId=mandate_id), params, **options
+            "POST", route("/direct-debit-mandates/:mandateId/debit", mandateId=mandate_id), body, **options
         )
 
-    async def activate_mandate(
-        self, mandate_id: Id, params: Mapping[str, Any] | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def activate_mandate(self, mandate_id: Id, /, **fields: Any) -> LendsqrResult:
         """Activates a mandate.
 
         Nigeria only. Sends a webhook. Pricing depends on your plan.
 
         Args:
             mandate_id: The mandate ID.
-            params: Fields that the provider needs. The SDK sends them unchanged.
+            fields: Fields that the provider needs. The SDK sends them unchanged.
         """
+        body, options = split_options(fields)
         return await self._send(
-            "PATCH", route("/direct-debit-mandates/:mandateId/activate", mandateId=mandate_id), params or {}, **options
+            "PATCH", route("/direct-debit-mandates/:mandateId/activate", mandateId=mandate_id), body, **options
         )
 
-    async def deactivate_mandate(
-        self, mandate_id: Id, params: Mapping[str, Any] | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def deactivate_mandate(self, mandate_id: Id, /, **fields: Any) -> LendsqrResult:
         """Pauses a mandate.
 
         Nigeria only. Sends a webhook. Pricing depends on your plan.
 
         Args:
             mandate_id: The mandate ID.
-            params: Fields that the provider needs. The SDK sends them unchanged.
+            fields: Fields that the provider needs. The SDK sends them unchanged.
         """
+        body, options = split_options(fields)
         return await self._send(
             "PATCH",
             route("/direct-debit-mandates/:mandateId/deactivate", mandateId=mandate_id),
-            params or {},
+            body,
             **options,
         )
 
-    async def cancel_mandate(
-        self, mandate_id: Id, params: Mapping[str, Any] | None = None, **options: Unpack[RequestOptions]
-    ) -> LendsqrResult:
+    async def cancel_mandate(self, mandate_id: Id, /, **fields: Any) -> LendsqrResult:
         """Cancels a mandate.
 
         Nigeria only. Sends a webhook. Pricing depends on your plan.
 
         Args:
             mandate_id: The mandate ID.
-            params: Fields that the provider needs. The SDK sends them unchanged.
+            fields: Fields that the provider needs. The SDK sends them unchanged.
         """
+        body, options = split_options(fields)
         return await self._send(
-            "PATCH", route("/direct-debit-mandates/:mandateId/cancel", mandateId=mandate_id), params or {}, **options
+            "PATCH", route("/direct-debit-mandates/:mandateId/cancel", mandateId=mandate_id), body, **options
         )

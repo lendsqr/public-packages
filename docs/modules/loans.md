@@ -57,7 +57,7 @@ const { body } = await lendsqr.loans.scoreCustomer({ product_id: productId, bvn,
 Python:
 
 ```python
-res = lendsqr.loans.score_customer({"product_id": product_id, "bvn": bvn, "requested_amount": 50000})
+res = lendsqr.loans.score_customer(product_id=product_id, bvn=bvn, requested_amount=50000)
 ```
 
 ## `getOffers` / `get_offers`
@@ -70,7 +70,7 @@ Billing: Depends on your plan. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `params` | body | Yes | The fields that your loan products need. The SDK sends them unchanged. |
+| `**fields` | body | Yes | The fields that your loan products need. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -81,7 +81,7 @@ const { body } = await lendsqr.loans.getOffers({ /* the fields of your loan prod
 Python:
 
 ```python
-res = lendsqr.loans.get_offers({...})  # the fields of your loan product
+res = lendsqr.loans.get_offers(**fields)  # the fields of your loan product
 ```
 
 ## `request`
@@ -119,7 +119,7 @@ const { body } = await lendsqr.loans.request({ user_id: customerId, token });
 Python:
 
 ```python
-res = lendsqr.loans.request({"user_id": customer_id, "token": token})
+res = lendsqr.loans.request(user_id=customer_id, token=token)
 ```
 
 ## `book`
@@ -177,7 +177,7 @@ const { body } = await lendsqr.loans.book({ requested_amount: 500, proposed_teno
 Python:
 
 ```python
-res = lendsqr.loans.book({"requested_amount": 500, "proposed_tenor": 3, "user_id": customer_id, "product_id": product_id, "proposed_tenor_period": "months"})
+res = lendsqr.loans.book(requested_amount=500, proposed_tenor=3, user_id=customer_id, product_id=product_id, proposed_tenor_period="months")
 ```
 
 ## `getCustomerLoan` / `get_customer_loan`
@@ -310,7 +310,7 @@ const { body } = await lendsqr.loans.repay(loanId, { amount: 500 });
 Python:
 
 ```python
-res = lendsqr.loans.repay(loan_id, {"amount": 500})
+res = lendsqr.loans.repay(loan_id, amount=500)
 ```
 
 ## `reverseRepayment` / `reverse_repayment`
@@ -340,7 +340,7 @@ const { body } = await lendsqr.loans.reverseRepayment(loanId, transactionId, { r
 Python:
 
 ```python
-res = lendsqr.loans.reverse_repayment(loan_id, transaction_id, {"reversal_reference": reversal_reference, "reason": "Customer request", "provider": "lendsqr", "provider_reference": provider_reference})
+res = lendsqr.loans.reverse_repayment(loan_id, transaction_id, reversal_reference=reversal_reference, reason="Customer request", provider="lendsqr", provider_reference=provider_reference)
 ```
 
 ## `terminate`
@@ -365,7 +365,7 @@ const { body } = await lendsqr.loans.terminate(loanId, { reason: 'Customer reque
 Python:
 
 ```python
-res = lendsqr.loans.terminate(loan_id, {"reason": "Customer request"})
+res = lendsqr.loans.terminate(loan_id, reason="Customer request")
 ```
 
 ## `listProductsLegacy` / `list_products_legacy`
