@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import json
 import re
 import sys
 from dataclasses import dataclass
@@ -19,6 +20,9 @@ from typing import Any
 
 from lendsqr import types as param_types
 from lendsqr._resources import sync
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import method_examples as examples
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -197,8 +201,8 @@ def badges(line: str) -> tuple[str, str]:
         billed = "Price by country"
     elif line.startswith("Billed"):
         billed = "Billed"
-    elif "Pricing depends on your plan" in line:
-        billed = "Depends on your plan"
+    elif "subscription plan covers it" in line:
+        billed = "In your plan"
     else:
         raise SystemExit(f"No billing in: {line}")
     if line.startswith("Global with"):
@@ -265,7 +269,7 @@ def parse_method(module: str, cls: type, name: str) -> Method:
 
 
 BADGE_SENTENCE = re.compile(
-    r"^(Free|Billed.*|Global.*|Nigeria only.*|Pricing depends on your plan.*|With ``bvn``, Nigeria only|"
+    r"^(Free|Billed.*|Global.*|Nigeria only.*|Your subscription plan covers it.*|With ``bvn``, Nigeria only|"
     r"The price depends on your country)$"
 )
 
@@ -370,7 +374,8 @@ def params_table(method: Method, docs: dict[str, dict[str, str]]) -> list[str]:
                 continue
             required = "Yes" if field in required_names else "No"
             description = plain(docs.get(typed.__name__, {}).get(field, ""))
-            rows.append(f"| `{field}` | {place}, `{annotations.get(field, '')}` | {required} | {description} |")
+            kind = annotations.get(field, "").replace(" | ", " or ")
+            rows.append(f"| `{field}` | {place}, `{kind}` | {required} | {description} |")
     elif method.query_param and method.args.get("query"):
         rows.append(f"| `**query` | query | No | {plain(method.args['query'])} |")
     elif method.args.get("fields") or method.args.get("params"):
@@ -399,6 +404,77 @@ TITLES = {
 }
 
 
+SUBSCRIPTION_EXPIRED = (
+    "`Your request could not be processed because you do not have an active subscription or the subscription for"
+    " this service has expired`"
+)
+
+
+def cost_line(method: Method) -> str:
+    key = f"{method.module}.{method.deprecated_for or method.name}"
+    cost = examples.COSTS.get(key, examples.PLAN if method.billed == "In your plan" else None)
+    if cost == examples.PLAN:
+        return "Cost: no charge for each call. Your organization needs an active subscription plan."
+    if cost == "country":
+        return "Cost: NGN 200 for each analysis in Nigeria. Free in other countries."
+    if cost is None:
+        return "Cost: not on the price list yet. Call `profile.list_pricing()` for your price."
+    if cost == 0:
+        return "Cost: free."
+    if method.billed == "Billed on a match":
+        return f"Cost: NGN {cost} when a record matches. No charge when nothing matches."
+    return f"Cost: NGN {cost} for each successful call. Lendsqr takes it from your Wallet."
+
+
+def response_block(method: Method) -> list[str]:
+    key = f"{method.module}.{method.name}"
+    status = 202 if key == "statement_analysis.submit" else 200
+    body = json.dumps(examples.RESPONSES[key], indent=2, ensure_ascii=False)
+    return [f"Example response body, HTTP {status}:", "", "```json", body, "```"]
+
+
+def errors_table(method: Method) -> list[str]:
+    key = f"{method.module}.{method.deprecated_for or method.name}"
+    cost = examples.COSTS.get(key, examples.PLAN if method.billed == "In your plan" else None)
+    has_input = bool(method.path_params or method.params_type or method.query_param or method.name.startswith("fetch"))
+    rows: list[tuple[str, str, str]] = []
+    if has_input:
+        rows.append(("400", "`LendsqrApiError`", "A field is missing or not valid. The message names the field."))
+    if (isinstance(cost, int) and cost > 0) or cost in (None, "country"):
+        rows.append(("400", "`LendsqrApiError`", "Your Wallet balance is lower than the price. Fund the Wallet."))
+    if key in examples.NOT_FOUND:
+        status, _, text = examples.NOT_FOUND[key].partition(": ")
+        rows.append((status, "`LendsqrApiError`", text[0].upper() + text[1:]))
+    rows.append(
+        (
+            "403",
+            "`LendsqrApiError`",
+            "The API key is not valid: `We couldn't verify your access. Please check your api key and try again.`",
+        )
+    )
+    rows.append(
+        (
+            "403",
+            "`LendsqrApiError`",
+            "Your organization cannot use this service:"
+            " `Access denied. You do not have permission to access this resource.`",
+        )
+    )
+    if cost == examples.PLAN:
+        rows.append(("403", "`LendsqrApiError`", f"Your subscription plan is not active: {SUBSCRIPTION_EXPIRED}"))
+    rows.append(("429", "`LendsqrRateLimitError`", "Too many requests. Wait `rate_limit.retry_after` seconds."))
+    rows.append(
+        ("No response", "`LendsqrTransportError`", "No response arrived, because of a network error or the timeout.")
+    )
+    return [
+        "Errors:",
+        "",
+        "| Status | Error | When |",
+        "| --- | --- | --- |",
+        *(f"| {status} | {error} | {when} |" for status, error, when in rows),
+    ]
+
+
 def module_page(module: str, class_name: str, methods: list[Method], docs: dict[str, dict[str, str]]) -> str:
     cls = getattr(sync, class_name)
     lines = [
@@ -412,6 +488,12 @@ def module_page(module: str, class_name: str, methods: list[Method], docs: dict[
         "",
         "Each method returns the full response. See [Responses and errors](../responses-and-errors.md).",
         "",
+        "Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()`"
+        " for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the"
+        " charge.",
+        "",
+        "The example responses use sample data. Long lists show one item, and the API can send more fields.",
+        "",
     ]
     for method in methods:
         node_name = camel(method.name)
@@ -422,7 +504,7 @@ def module_page(module: str, class_name: str, methods: list[Method], docs: dict[
             lines += [f"Deprecated. Use {replacement}.", ""]
         lines += [plain(method.summary), ""]
         lines += [f"`{method.http} {method.route}`", ""]
-        lines += [f"Billing: {method.billed}. Country: {method.country}.", ""]
+        lines += [f"{cost_line(method)} Country: {method.country}.", ""]
         for note in method.notes:
             lines += [plain(note), ""]
         lines += [*params_table(method, docs), ""]
@@ -439,14 +521,11 @@ def module_page(module: str, class_name: str, methods: list[Method], docs: dict[
             call_example(method, "python"),
             "```",
             "",
+            *response_block(method),
+            "",
+            *errors_table(method),
+            "",
         ]
-    lines += [
-        "## Errors",
-        "",
-        "A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response"
-        " arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).",
-        "",
-    ]
     return "\n".join(lines)
 
 
@@ -468,6 +547,9 @@ def main() -> int:
     check = "--check" in sys.argv
     docs = field_docs()
     methods = collect()
+    missing = [f"{m.module}.{m.name}" for m in methods if f"{m.module}.{m.name}" not in examples.RESPONSES]
+    if missing:
+        raise SystemExit(f"No example response in scripts/method_examples.py for: {', '.join(missing)}")
     outputs: dict[Path, str] = {}
     for module, class_name in MODULES:
         page = module_page(module, class_name, [m for m in methods if m.module == module], docs)

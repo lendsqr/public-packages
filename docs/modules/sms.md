@@ -8,13 +8,17 @@ Node: `lendsqr.sms`. Python: `lendsqr.sms`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `listEntityAccounts` / `list_entity_accounts`
 
 Lists the bank accounts found in a customer's SMS data.
 
 `GET /oraculi/sms/entities/:identifier/accounts`
 
-Billing: Billed. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -32,13 +36,45 @@ Python:
 res = lendsqr.sms.list_entity_accounts(identifier)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "uuid": "6f1c2a90-0b7e-4f1e-9d2c-5a8b7c6d5e4f",
+      "sender": "GTBank",
+      "account_number": "0123456789",
+      "balance": 152300.5,
+      "currency": "NGN"
+    }
+  ],
+  "meta": {
+    "cost": 0,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listAccountTransactions` / `list_account_transactions`
 
 Lists the transactions of an account found in SMS data.
 
 `GET /oraculi/sms/accounts/:accountUuid/transactions`
 
-Billing: Billed. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -56,6 +92,41 @@ Python:
 res = lendsqr.sms.list_account_transactions(account_uuid)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "id": "c2b1a0f9-8e7d-4c6b-a5f4-e3d2c1b0a9f8",
+      "account_number": "0123456789",
+      "sender": "GTBank",
+      "type": "credit",
+      "amount": 75000,
+      "balance": 152300.5,
+      "narration": "Salary December",
+      "date": "2026-12-01T08:30:00.000Z"
+    }
+  ],
+  "meta": {
+    "cost": 0,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listSessionAccounts` / `list_session_accounts`
 
 Deprecated. Use `listEntityAccounts` in Node or `list_entity_accounts` in Python.
@@ -64,7 +135,7 @@ Lists the accounts of an SMS session.
 
 `GET /oraculi/sms/:sessionId/accounts`
 
-Billing: Billed. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -82,6 +153,38 @@ Python:
 res = lendsqr.sms.list_session_accounts(session_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "uuid": "6f1c2a90-0b7e-4f1e-9d2c-5a8b7c6d5e4f",
+      "sender": "GTBank",
+      "account_number": "0123456789",
+      "balance": 152300.5,
+      "currency": "NGN"
+    }
+  ],
+  "meta": {
+    "cost": 0,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listSessionTransactions` / `list_session_transactions`
 
 Deprecated. Use `listAccountTransactions` in Node or `list_account_transactions` in Python.
@@ -90,7 +193,7 @@ Lists the transactions of an SMS session.
 
 `GET /oraculi/sms/:sessionId/transactions`
 
-Billing: Billed. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -108,6 +211,41 @@ Python:
 res = lendsqr.sms.list_session_transactions(session_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "id": "c2b1a0f9-8e7d-4c6b-a5f4-e3d2c1b0a9f8",
+      "account_number": "0123456789",
+      "sender": "GTBank",
+      "type": "credit",
+      "amount": 75000,
+      "balance": 152300.5,
+      "narration": "Salary December",
+      "date": "2026-12-01T08:30:00.000Z"
+    }
+  ],
+  "meta": {
+    "cost": 0,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listSessionAccountTransactions` / `list_session_account_transactions`
 
 Deprecated. Use `listAccountTransactions` in Node or `list_account_transactions` in Python.
@@ -116,7 +254,7 @@ Lists the transactions of one account in an SMS session.
 
 `GET /oraculi/sms/:sessionId/accounts/:sender/:accountNumber/transactions`
 
-Billing: Billed. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -136,6 +274,37 @@ Python:
 res = lendsqr.sms.list_session_account_transactions(session_id, sender, account_number)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "id": "c2b1a0f9-8e7d-4c6b-a5f4-e3d2c1b0a9f8",
+      "account_number": "0123456789",
+      "sender": "GTBank",
+      "type": "credit",
+      "amount": 75000,
+      "balance": 152300.5,
+      "narration": "Salary December",
+      "date": "2026-12-01T08:30:00.000Z"
+    }
+  ],
+  "meta": {
+    "cost": 0,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

@@ -1,4 +1,4 @@
-// Read only. Works in every country. The price depends on your plan. Lists your loan products.
+// Read only. Works in every country. Your subscription plan covers it, so it has no charge. Lists your loan products.
 import { Lendsqr } from 'lendsqr';
 
 const lendsqr = new Lendsqr();

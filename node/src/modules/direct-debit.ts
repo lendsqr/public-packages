@@ -91,7 +91,7 @@ export class DirectDebitModule extends Module {
   /**
    * Lists the banks that support direct debit mandates.
    *
-   * Nigeria only. Pricing depends on your plan.
+   * Nigeria only. Your subscription plan covers it.
    */
   listMandateBanks(options?: RequestOptions) {
     return this.send('GET', '/direct-debit-mandates/banks', {}, options);
@@ -100,7 +100,7 @@ export class DirectDebitModule extends Module {
   /**
    * Creates a direct debit mandate.
    *
-   * Nigeria only. Sends a webhook. Pricing depends on your plan.
+   * Nigeria only. Sends a webhook. Your subscription plan covers it.
    * @param input - One of three shapes. See `CreateMandateParams`.
    */
   createMandate(input: CreateMandateInput, options?: RequestOptions) {
@@ -110,7 +110,7 @@ export class DirectDebitModule extends Module {
   /**
    * Returns a direct debit mandate.
    *
-   * Nigeria only. Pricing depends on your plan.
+   * Nigeria only. Your subscription plan covers it.
    * @param mandateId - The mandate ID.
    */
   getMandate(mandateId: Id, options?: RequestOptions) {
@@ -120,7 +120,7 @@ export class DirectDebitModule extends Module {
   /**
    * Debits the bank account of a mandate.
    *
-   * Nigeria only. Sends a webhook. Pricing depends on your plan. After a timeout, look up the mandate before
+   * Nigeria only. Sends a webhook. Your subscription plan covers it. After a timeout, look up the mandate before
    * you try again, because the API can still complete the debit.
    * @param mandateId - The mandate ID.
    * @param input - `amount` and `comments`, with optional `schedule_id`.
@@ -132,7 +132,7 @@ export class DirectDebitModule extends Module {
   /**
    * Activates a mandate.
    *
-   * Nigeria only. Sends a webhook. Pricing depends on your plan.
+   * Nigeria only. Sends a webhook. Your subscription plan covers it.
    * @param mandateId - The mandate ID.
    * @param input - Fields that the provider needs. The SDK sends them unchanged.
    */
@@ -143,7 +143,7 @@ export class DirectDebitModule extends Module {
   /**
    * Pauses a mandate.
    *
-   * Nigeria only. Sends a webhook. Pricing depends on your plan.
+   * Nigeria only. Sends a webhook. Your subscription plan covers it.
    * @param mandateId - The mandate ID.
    * @param input - Fields that the provider needs. The SDK sends them unchanged.
    */
@@ -154,7 +154,7 @@ export class DirectDebitModule extends Module {
   /**
    * Cancels a mandate.
    *
-   * Nigeria only. Sends a webhook. Pricing depends on your plan.
+   * Nigeria only. Sends a webhook. Your subscription plan covers it.
    * @param mandateId - The mandate ID.
    * @param input - Fields that the provider needs. The SDK sends them unchanged.
    */

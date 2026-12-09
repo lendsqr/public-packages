@@ -147,7 +147,7 @@ export class LoansModule extends Module {
   /**
    * Lists your organization's loan products.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    */
   listProducts(options?: RequestOptions) {
     return this.send('GET', '/loan-products', {}, options);
@@ -164,7 +164,7 @@ export class LoansModule extends Module {
   /**
    * Scores a customer for a loan product.
    *
-   * Nigeria only, because a BVN is required. Sends a webhook. Pricing depends on your plan.
+   * Nigeria only, because a BVN is required. Sends a webhook. Your subscription plan covers it.
    * @param input - `product_id`, `bvn` and `requested_amount`, with optional `user_id` and `location`.
    */
   scoreCustomer(input: ScoreCustomerInput, options?: RequestOptions) {
@@ -174,7 +174,7 @@ export class LoansModule extends Module {
   /**
    * Returns the loan offers for a customer.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param input - The fields that your loan products need. The SDK sends them unchanged.
    */
   getOffers(input: LoanOffersInput, options?: RequestOptions) {
@@ -184,7 +184,7 @@ export class LoansModule extends Module {
   /**
    * Requests a loan for an existing customer.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param input - `user_id` and `token`, with the loan details.
    */
   request(input: RequestLoanInput, options?: RequestOptions) {
@@ -194,7 +194,7 @@ export class LoansModule extends Module {
   /**
    * Books a loan.
    *
-   * Global with `user_id`. With `bvn`, Nigeria only. Sends a webhook. Pricing depends on your plan.
+   * Global with `user_id`. With `bvn`, Nigeria only. Sends a webhook. Your subscription plan covers it.
    * @param input - `requested_amount` and `proposed_tenor`, and either `bvn` or `user_id`.
    */
   book(input: BookLoanInput, options?: RequestOptions) {
@@ -204,7 +204,7 @@ export class LoansModule extends Module {
   /**
    * Returns a loan.
    *
-   * Global. Pricing depends on your plan. For a failed or abandoned loan request, the API returns only the
+   * Global. Your subscription plan covers it. For a failed or abandoned loan request, the API returns only the
    * fields that the request shares with a loan.
    * @param loanId - The loan ID.
    */
@@ -215,7 +215,7 @@ export class LoansModule extends Module {
   /**
    * Lists a customer's loans.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param customerId - The customer ID.
    */
   listForCustomer(customerId: Id, options?: RequestOptions) {
@@ -225,7 +225,7 @@ export class LoansModule extends Module {
   /**
    * Approves a loan for disbursement.
    *
-   * Global. Sends a webhook. Pricing depends on your plan.
+   * Global. Sends a webhook. Your subscription plan covers it.
    * @param loanId - The loan ID.
    * @param input - Optional disbursement details, such as the bank account and the provider.
    */
@@ -236,7 +236,7 @@ export class LoansModule extends Module {
   /**
    * Records or collects a repayment on a loan.
    *
-   * Global. Sends a webhook. Pricing depends on your plan. After a timeout, look up the loan with
+   * Global. Sends a webhook. Your subscription plan covers it. After a timeout, look up the loan with
    * `getCustomerLoan()` before you try again, because the API can still complete the repayment.
    * @param loanId - The loan ID.
    * @param input - `amount`, with the payment source, such as `card_id`, `mandate_id` or `use_wallet`.
@@ -248,7 +248,7 @@ export class LoansModule extends Module {
   /**
    * Reverses a repayment on a loan.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param loanId - The loan ID.
    * @param transactionId - The repayment transaction ID.
    * @param input - `reversal_reference`, `reason`, `provider` and `provider_reference`.
@@ -260,7 +260,7 @@ export class LoansModule extends Module {
   /**
    * Terminates a loan.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param loanId - The loan ID.
    * @param input - `reason`.
    */
