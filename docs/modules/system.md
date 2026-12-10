@@ -10,7 +10,7 @@ Each method returns the full response. See [Responses and errors](../responses-a
 
 ## `getStatus` / `get_status`
 
-Returns whether the Adjutor API is operational.
+Returns whether the Lendsqr API is operational.
 
 `GET /status`
 
@@ -18,17 +18,17 @@ Billing: Free. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.system.getStatus();
-    ```
+```ts
+const { body } = await lendsqr.system.getStatus();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.system.get_status()
-    ```
+```python
+res = lendsqr.system.get_status()
+```
 
 ## Errors
 

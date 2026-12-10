@@ -3,7 +3,7 @@ import { joinPath } from '../transport';
 import type { LendsqrResponse, Query, QueryValue, RequestOptions } from '../types';
 import { Module } from './module';
 
-/** The global Notitia data paths, with the filter and sort columns of each one. */
+/** The global data paths, with the filter and sort columns of each one. */
 export interface DataDefinitions {
   '/analytics/loans': { filters: 'month'; sort: 'month' };
   '/bank-accounts': {
@@ -28,7 +28,7 @@ export interface DataDefinitions {
   '/wallets': { filters: 'created_on' | 'account_balance' | 'modified_on'; sort: 'created_on' };
 }
 
-/** A global Notitia data path that `data.fetch()` accepts. */
+/** A global data path that `data.fetch()` accepts. */
 export type DataPath = keyof DataDefinitions;
 
 type PageQuery = {
@@ -48,7 +48,7 @@ export interface CustomDataQuery extends PageQuery {
   [filter: string]: QueryValue;
 }
 
-/** The Notitia response body: one page of rows and the page information. */
+/** The data response body: one page of rows and the page information. */
 export interface DataBody<TRow> {
   success: boolean;
   data: TRow[];
@@ -62,14 +62,14 @@ export interface DataOption {
   path: string;
 }
 
-/** Notitia data: your organization's records as paginated tables. */
+/** Your organization's lending records as paginated tables. */
 export class DataModule extends Module {
   /**
    * Returns one page of a global data path.
    *
    * Free. Global. The body has `success`, `data` and `meta`.
    * The `meta` object has `page`, `limit`, `total` and `total_pages`.
-   * Adjutor returns only your organization's rows.
+   * The API returns only your organization's rows.
    * @param definitionPath - A global data path, for example `"/loans"`.
    * @param query - Filter columns of the path, plus `orderby`, `orderdir`, `page` and `limit`.
    */

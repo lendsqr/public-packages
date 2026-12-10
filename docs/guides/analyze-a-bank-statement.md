@@ -8,30 +8,30 @@ The customer is John Doe.
 
 You can send a PDF or the transactions as JSON. The SDK sends files as multipart form data.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    import { openAsBlob } from 'node:fs';
+```ts
+import { openAsBlob } from 'node:fs';
 
-    const { body } = await lendsqr.statementAnalysis.submit({
-      files: [{ data: await openAsBlob('john-doe-statement.pdf'), filename: 'john-doe-statement.pdf' }],
-      request_id: 'john-doe-2026-11'
-    });
-    const { analysis_id: analysisId } = body.data as { analysis_id: string };
-    ```
+const { body } = await lendsqr.statementAnalysis.submit({
+  files: [{ data: await openAsBlob('john-doe-statement.pdf'), filename: 'john-doe-statement.pdf' }],
+  request_id: 'john-doe-2026-11'
+});
+const { analysis_id: analysisId } = body.data as { analysis_id: string };
+```
 
-=== "Python"
+Python:
 
-    ```python
-    with open("john-doe-statement.pdf", "rb") as statement:
-        body = lendsqr.statement_analysis.submit({
-            "files": [{"data": statement, "filename": "john-doe-statement.pdf"}],
-            "request_id": "john-doe-2026-11",
-        }).body
-    analysis_id = body["data"]["analysis_id"]
-    ```
+```python
+with open("john-doe-statement.pdf", "rb") as statement:
+    body = lendsqr.statement_analysis.submit({
+        "files": [{"data": statement, "filename": "john-doe-statement.pdf"}],
+        "request_id": "john-doe-2026-11",
+    }).body
+analysis_id = body["data"]["analysis_id"]
+```
 
-Adjutor returns HTTP 202. The analysis runs after the response.
+The API returns HTTP 202. The analysis runs after the response.
 
 If the PDF has a password, send it in `password`.
 
@@ -39,17 +39,17 @@ If the PDF has a password, send it in `password`.
 
 Read the result with the analysis ID. The call is free.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body: analysis } = await lendsqr.statementAnalysis.get(analysisId);
-    ```
+```ts
+const { body: analysis } = await lendsqr.statementAnalysis.get(analysisId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    analysis = lendsqr.statement_analysis.get(analysis_id).body
-    ```
+```python
+analysis = lendsqr.statement_analysis.get(analysis_id).body
+```
 
 While `data.status` is `"processing"`, read the result again later. A finished analysis has the status `"completed"`.
 

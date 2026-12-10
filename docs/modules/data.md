@@ -2,7 +2,7 @@
 
 # Data
 
-Notitia data: your organization's records as paginated tables.
+Your organization's lending records as paginated tables.
 
 Node: `lendsqr.data`. Python: `lendsqr.data`.
 
@@ -16,23 +16,23 @@ Returns one page of a global data path.
 
 Billing: Free. Country: Global.
 
-The body has `success`, `data` and `meta`. The `meta` object has `page`, `limit`, `total` and `total_pages`. Adjutor returns only your organization's rows.
+The body has `success`, `data` and `meta`. The `meta` object has `page`, `limit`, `total` and `total_pages`. The API returns only your organization's rows.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `query` | query | No | Filter columns of the path, plus `orderby`, `orderdir`, `page` and `limit`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.data.fetch('/loans', { status: 'active', limit: 20 });
-    ```
+```ts
+const { body } = await lendsqr.data.fetch('/loans', { status: 'active', limit: 20 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.data.fetch("/loans", {"status": "active", "limit": 20})
-    ```
+```python
+res = lendsqr.data.fetch("/loans", {"status": "active", "limit": 20})
+```
 
 ## `listOptions` / `list_options`
 
@@ -44,17 +44,17 @@ Billing: Free. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.data.listOptions();
-    ```
+```ts
+const { body } = await lendsqr.data.listOptions();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.data.list_options()
-    ```
+```python
+res = lendsqr.data.list_options()
+```
 
 ## `fetchCustom` / `fetch_custom`
 
@@ -68,17 +68,17 @@ Billing: Free. Country: Global.
 | --- | --- | --- | --- |
 | `query` | query | No | Filter columns, plus `orderby`, `orderdir`, `page` and `limit`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.data.fetchCustom('/remita/loan-products');
-    ```
+```ts
+const { body } = await lendsqr.data.fetchCustom('/remita/loan-products');
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.data.fetch_custom("/remita/loan-products")
-    ```
+```python
+res = lendsqr.data.fetch_custom("/remita/loan-products")
+```
 
 ## Errors
 

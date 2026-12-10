@@ -18,17 +18,17 @@ Billing: Depends on your plan. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.listProducts();
-    ```
+```ts
+const { body } = await lendsqr.loans.listProducts();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.list_products()
-    ```
+```python
+res = lendsqr.loans.list_products()
+```
 
 ## `scoreCustomer` / `score_customer`
 
@@ -48,17 +48,17 @@ Sends a webhook.
 | `user_id` | body, `int` | No |  |
 | `location` | body, `str | None` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.scoreCustomer({ product_id: productId, bvn, requested_amount: 50000 });
-    ```
+```ts
+const { body } = await lendsqr.loans.scoreCustomer({ product_id: productId, bvn, requested_amount: 50000 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.score_customer({"product_id": product_id, "bvn": bvn, "requested_amount": 50000})
-    ```
+```python
+res = lendsqr.loans.score_customer({"product_id": product_id, "bvn": bvn, "requested_amount": 50000})
+```
 
 ## `getOffers` / `get_offers`
 
@@ -72,17 +72,17 @@ Billing: Depends on your plan. Country: Global.
 | --- | --- | --- | --- |
 | `params` | body | Yes | The fields that your loan products need. The SDK sends them unchanged. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.getOffers({ /* the fields of your loan product */ });
-    ```
+```ts
+const { body } = await lendsqr.loans.getOffers({ /* the fields of your loan product */ });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.get_offers({...})  # the fields of your loan product
-    ```
+```python
+res = lendsqr.loans.get_offers({...})  # the fields of your loan product
+```
 
 ## `request`
 
@@ -110,17 +110,17 @@ Billing: Depends on your plan. Country: Global.
 | `proposed_tenor` | body, `int` | No |  |
 | `proposed_tenor_period` | body, `str` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.request({ user_id: customerId, token });
-    ```
+```ts
+const { body } = await lendsqr.loans.request({ user_id: customerId, token });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.request({"user_id": customer_id, "token": token})
-    ```
+```python
+res = lendsqr.loans.request({"user_id": customer_id, "token": token})
+```
 
 ## `book`
 
@@ -168,17 +168,17 @@ Sends a webhook.
 | `office_id` | body, `int | None` | No |  |
 | `manager_id` | body, `int | None` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.book({ requested_amount: 500, proposed_tenor: 3, user_id: customerId, product_id: productId, proposed_tenor_period: 'months' });
-    ```
+```ts
+const { body } = await lendsqr.loans.book({ requested_amount: 500, proposed_tenor: 3, user_id: customerId, product_id: productId, proposed_tenor_period: 'months' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.book({"requested_amount": 500, "proposed_tenor": 3, "user_id": customer_id, "product_id": product_id, "proposed_tenor_period": "months"})
-    ```
+```python
+res = lendsqr.loans.book({"requested_amount": 500, "proposed_tenor": 3, "user_id": customer_id, "product_id": product_id, "proposed_tenor_period": "months"})
+```
 
 ## `getCustomerLoan` / `get_customer_loan`
 
@@ -188,23 +188,23 @@ Returns a loan.
 
 Billing: Depends on your plan. Country: Global.
 
-For a failed or abandoned loan request, Adjutor returns only the fields that the request shares with a loan.
+For a failed or abandoned loan request, the API returns only the fields that the request shares with a loan.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `loan_id` | path | Yes | The loan ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.getCustomerLoan(loanId);
-    ```
+```ts
+const { body } = await lendsqr.loans.getCustomerLoan(loanId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.get_customer_loan(loan_id)
-    ```
+```python
+res = lendsqr.loans.get_customer_loan(loan_id)
+```
 
 ## `listForCustomer` / `list_for_customer`
 
@@ -218,17 +218,17 @@ Billing: Depends on your plan. Country: Global.
 | --- | --- | --- | --- |
 | `customer_id` | path | Yes | The customer ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.listForCustomer(customerId);
-    ```
+```ts
+const { body } = await lendsqr.loans.listForCustomer(customerId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.list_for_customer(customer_id)
-    ```
+```python
+res = lendsqr.loans.list_for_customer(customer_id)
+```
 
 ## `approve`
 
@@ -260,17 +260,17 @@ Sends a webhook.
 | `interest` | body, `float` | No |  |
 | `nin_override` | body, `str | None` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.approve(loanId);
-    ```
+```ts
+const { body } = await lendsqr.loans.approve(loanId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.approve(loan_id)
-    ```
+```python
+res = lendsqr.loans.approve(loan_id)
+```
 
 ## `repay`
 
@@ -280,7 +280,7 @@ Records or collects a repayment on a loan.
 
 Billing: Depends on your plan. Country: Global.
 
-Sends a webhook. After a timeout, look up the loan with `get_customer_loan` before you try again, because Adjutor can still complete the repayment.
+Sends a webhook. After a timeout, look up the loan with `get_customer_loan` before you try again, because the API can still complete the repayment.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -301,17 +301,17 @@ Sends a webhook. After a timeout, look up the loan with `get_customer_loan` befo
 | `token` | body, `str` | No |  |
 | `collection_provider` | body, `str | None` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.repay(loanId, { amount: 500 });
-    ```
+```ts
+const { body } = await lendsqr.loans.repay(loanId, { amount: 500 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.repay(loan_id, {"amount": 500})
-    ```
+```python
+res = lendsqr.loans.repay(loan_id, {"amount": 500})
+```
 
 ## `reverseRepayment` / `reverse_repayment`
 
@@ -331,17 +331,17 @@ Billing: Depends on your plan. Country: Global.
 | `provider_reference` | body, `str` | Yes |  |
 | `token` | body, `str` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.reverseRepayment(loanId, transactionId, { reversal_reference: reversalReference, reason: 'Customer request', provider: 'lendsqr', provider_reference: providerReference });
-    ```
+```ts
+const { body } = await lendsqr.loans.reverseRepayment(loanId, transactionId, { reversal_reference: reversalReference, reason: 'Customer request', provider: 'lendsqr', provider_reference: providerReference });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.reverse_repayment(loan_id, transaction_id, {"reversal_reference": reversal_reference, "reason": "Customer request", "provider": "lendsqr", "provider_reference": provider_reference})
-    ```
+```python
+res = lendsqr.loans.reverse_repayment(loan_id, transaction_id, {"reversal_reference": reversal_reference, "reason": "Customer request", "provider": "lendsqr", "provider_reference": provider_reference})
+```
 
 ## `terminate`
 
@@ -356,17 +356,17 @@ Billing: Depends on your plan. Country: Global.
 | `loan_id` | path | Yes | The loan ID. |
 | `reason` | body, `str` | Yes |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.terminate(loanId, { reason: 'Customer request' });
-    ```
+```ts
+const { body } = await lendsqr.loans.terminate(loanId, { reason: 'Customer request' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.terminate(loan_id, {"reason": "Customer request"})
-    ```
+```python
+res = lendsqr.loans.terminate(loan_id, {"reason": "Customer request"})
+```
 
 ## `listProductsLegacy` / `list_products_legacy`
 
@@ -380,17 +380,17 @@ Billing: Depends on your plan. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.loans.listProductsLegacy();
-    ```
+```ts
+const { body } = await lendsqr.loans.listProductsLegacy();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.loans.list_products_legacy()
-    ```
+```python
+res = lendsqr.loans.list_products_legacy()
+```
 
 ## Errors
 

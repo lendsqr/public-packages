@@ -18,17 +18,17 @@ Billing: Depends on your plan. Country: Global.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.list();
-    ```
+```ts
+const { body } = await lendsqr.customers.list();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.list()
-    ```
+```python
+res = lendsqr.customers.list()
+```
 
 ## `get`
 
@@ -42,17 +42,17 @@ Billing: Depends on your plan. Country: Global.
 | --- | --- | --- | --- |
 | `customer_id` | path | Yes | The customer ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.get(customerId);
-    ```
+```ts
+const { body } = await lendsqr.customers.get(customerId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.get(customer_id)
-    ```
+```python
+res = lendsqr.customers.get(customer_id)
+```
 
 ## `create`
 
@@ -87,17 +87,17 @@ Outside Nigeria, use `onboard`. Sends a webhook.
 | `pin` | body, `str` | No |  |
 | `password` | body, `str` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.create({ phone_number: '+2348012345678', bvn_phone_number: '+2348012345678', bvn, dob: '1990-01-31', email: 'ado.sule@example.com', account_number: '0123456789', bank_code: '058', city: 'Lekki', address: '12 Admiralty Way, Lekki, Lagos' });
-    ```
+```ts
+const { body } = await lendsqr.customers.create({ phone_number: '+2348012345678', bvn_phone_number: '+2348012345678', bvn, dob: '1990-01-31', email: 'ado.sule@example.com', account_number: '0123456789', bank_code: '058', city: 'Lekki', address: '12 Admiralty Way, Lekki, Lagos' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
-    ```
+```python
+res = lendsqr.customers.create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
+```
 
 ## `getOrCreate` / `get_or_create`
 
@@ -132,17 +132,17 @@ Sends a webhook.
 | `pin` | body, `str` | No |  |
 | `password` | body, `str` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.getOrCreate({ phone_number: '+2348012345678', bvn_phone_number: '+2348012345678', bvn, dob: '1990-01-31', email: 'ado.sule@example.com', account_number: '0123456789', bank_code: '058', city: 'Lekki', address: '12 Admiralty Way, Lekki, Lagos' });
-    ```
+```ts
+const { body } = await lendsqr.customers.getOrCreate({ phone_number: '+2348012345678', bvn_phone_number: '+2348012345678', bvn, dob: '1990-01-31', email: 'ado.sule@example.com', account_number: '0123456789', bank_code: '058', city: 'Lekki', address: '12 Admiralty Way, Lekki, Lagos' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.get_or_create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
-    ```
+```python
+res = lendsqr.customers.get_or_create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
+```
 
 ## `onboard`
 
@@ -152,7 +152,7 @@ Creates a customer with your organization's onboarding rules.
 
 Billing: Depends on your plan. Country: Global.
 
-Depending on the rules, Adjutor can require `gender`, `photo_url`, `pin` or `bvn`. It reports one missing field per response.
+Depending on the rules, the API can require `gender`, `photo_url`, `pin` or `bvn`. It reports one missing field per response.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -175,17 +175,17 @@ Depending on the rules, Adjutor can require `gender`, `photo_url`, `pin` or `bvn
 | `lga_id` | body, `str` | No |  |
 | `city` | body, `str` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.onboard({ phone_number: '+12025550123', email: 'john.doe@example.com', first_name: 'John', last_name: 'Doe', dob: '1990-01-31', address: '1 Main Street, Springfield' });
-    ```
+```ts
+const { body } = await lendsqr.customers.onboard({ phone_number: '+12025550123', email: 'john.doe@example.com', first_name: 'John', last_name: 'Doe', dob: '1990-01-31', address: '1 Main Street, Springfield' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.onboard({"phone_number": "+12025550123", "email": "john.doe@example.com", "first_name": "John", "last_name": "Doe", "dob": "1990-01-31", "address": "1 Main Street, Springfield"})
-    ```
+```python
+res = lendsqr.customers.onboard({"phone_number": "+12025550123", "email": "john.doe@example.com", "first_name": "John", "last_name": "Doe", "dob": "1990-01-31", "address": "1 Main Street, Springfield"})
+```
 
 ## `update`
 
@@ -212,17 +212,17 @@ Sends a webhook.
 | `phone_number` | body, `str` | No |  |
 | `twofa_token` | body, `str` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.update(customerId, { email: 'john.doe@example.com', address: '1 Main Street, Springfield' });
-    ```
+```ts
+const { body } = await lendsqr.customers.update(customerId, { email: 'john.doe@example.com', address: '1 Main Street, Springfield' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.update(customer_id, {"email": "john.doe@example.com", "address": "1 Main Street, Springfield"})
-    ```
+```python
+res = lendsqr.customers.update(customer_id, {"email": "john.doe@example.com", "address": "1 Main Street, Springfield"})
+```
 
 ## `activate`
 
@@ -238,17 +238,17 @@ Sends a webhook.
 | --- | --- | --- | --- |
 | `customer_id` | path | Yes | The customer ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.activate(customerId);
-    ```
+```ts
+const { body } = await lendsqr.customers.activate(customerId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.activate(customer_id)
-    ```
+```python
+res = lendsqr.customers.activate(customer_id)
+```
 
 ## `listBankAccounts` / `list_bank_accounts`
 
@@ -262,17 +262,17 @@ Billing: Depends on your plan. Country: Global.
 | --- | --- | --- | --- |
 | `customer_id` | path | Yes | The customer ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.listBankAccounts(customerId);
-    ```
+```ts
+const { body } = await lendsqr.customers.listBankAccounts(customerId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.list_bank_accounts(customer_id)
-    ```
+```python
+res = lendsqr.customers.list_bank_accounts(customer_id)
+```
 
 ## `addBankAccount` / `add_bank_account`
 
@@ -294,17 +294,17 @@ Sends a webhook.
 | `reference` | body, `str | None` | No |  |
 | `transit_number` | body, `str | None` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.addBankAccount(customerId, { account_number: '0123456789', bank_code: '058' });
-    ```
+```ts
+const { body } = await lendsqr.customers.addBankAccount(customerId, { account_number: '0123456789', bank_code: '058' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.add_bank_account(customer_id, {"account_number": "0123456789", "bank_code": "058"})
-    ```
+```python
+res = lendsqr.customers.add_bank_account(customer_id, {"account_number": "0123456789", "bank_code": "058"})
+```
 
 ## `deleteBankAccount` / `delete_bank_account`
 
@@ -321,17 +321,17 @@ Sends a webhook.
 | `customer_id` | path | Yes | The customer ID. |
 | `bank_account_id` | path | Yes | The bank account ID from `list_bank_accounts`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.deleteBankAccount(customerId, bankAccountId);
-    ```
+```ts
+const { body } = await lendsqr.customers.deleteBankAccount(customerId, bankAccountId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.delete_bank_account(customer_id, bank_account_id)
-    ```
+```python
+res = lendsqr.customers.delete_bank_account(customer_id, bank_account_id)
+```
 
 ## `listCards` / `list_cards`
 
@@ -345,17 +345,17 @@ Billing: Depends on your plan. Country: Global.
 | --- | --- | --- | --- |
 | `customer_id` | path | Yes | The customer ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.listCards(customerId);
-    ```
+```ts
+const { body } = await lendsqr.customers.listCards(customerId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.list_cards(customer_id)
-    ```
+```python
+res = lendsqr.customers.list_cards(customer_id)
+```
 
 ## `deactivateCard` / `deactivate_card`
 
@@ -373,17 +373,17 @@ Sends a webhook.
 | `card_id` | path | Yes | The card ID from `list_cards`. |
 | `disabled` | body, `bool` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.deactivateCard(customerId, cardId);
-    ```
+```ts
+const { body } = await lendsqr.customers.deactivateCard(customerId, cardId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.deactivate_card(customer_id, card_id)
-    ```
+```python
+res = lendsqr.customers.deactivate_card(customer_id, card_id)
+```
 
 ## `deleteCard` / `delete_card`
 
@@ -400,17 +400,17 @@ Sends a webhook.
 | `customer_id` | path | Yes | The customer ID. |
 | `card_id` | path | Yes | The card ID from `list_cards`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.deleteCard(customerId, cardId);
-    ```
+```ts
+const { body } = await lendsqr.customers.deleteCard(customerId, cardId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.delete_card(customer_id, card_id)
-    ```
+```python
+res = lendsqr.customers.delete_card(customer_id, card_id)
+```
 
 ## `listLogs` / `list_logs`
 
@@ -424,17 +424,17 @@ Billing: Depends on your plan. Country: Global.
 | --- | --- | --- | --- |
 | `customer_id` | path | Yes | The customer ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.customers.listLogs(customerId);
-    ```
+```ts
+const { body } = await lendsqr.customers.listLogs(customerId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.customers.list_logs(customer_id)
-    ```
+```python
+res = lendsqr.customers.list_logs(customer_id)
+```
 
 ## Errors
 

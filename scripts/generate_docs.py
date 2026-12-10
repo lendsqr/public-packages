@@ -425,17 +425,17 @@ def module_page(module: str, class_name: str, methods: list[Method], docs: dict[
             lines += [plain(note), ""]
         lines += [*params_table(method, docs), ""]
         lines += [
-            '=== "Node"',
+            "Node.js:",
             "",
-            "    ```ts",
-            f"    {call_example(method, 'node')}",
-            "    ```",
+            "```ts",
+            call_example(method, "node"),
+            "```",
             "",
-            '=== "Python"',
+            "Python:",
             "",
-            "    ```python",
-            f"    {call_example(method, 'python')}",
-            "    ```",
+            "```python",
+            call_example(method, "python"),
+            "```",
             "",
         ]
     lines += [

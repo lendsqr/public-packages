@@ -68,7 +68,7 @@ describe('client configuration', () => {
     expect(inspect(client, { depth: 5 })).not.toContain('SECRET');
   });
 
-  it('uses the public Adjutor v2 base URL by default', async () => {
+  it('uses the public Lendsqr API v2 base URL by default', async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
       jsonResponse(200, { status: 'success', message: 'ok' })
     );
@@ -208,7 +208,7 @@ describe('errors', () => {
   it('falls back to a generic message when the body has none', async () => {
     const { client } = createTestClient(() => new Response('Bad gateway', { status: 502 }));
     const error = await client.reference.listBanks().catch(e => e);
-    expect(error.message).toBe('Adjutor responded with HTTP 502');
+    expect(error.message).toBe('Lendsqr API responded with HTTP 502');
     expect(error.body).toBe('Bad gateway');
   });
 
@@ -345,7 +345,7 @@ describe('diagnostics', () => {
       throw new TypeError('fetch failed');
     });
     const error = await client.verification.getNin('12345678901').catch(e => e);
-    expect(error.message).toBe('Adjutor request failed before a response was received: GET /verification/nin/:nin');
+    expect(error.message).toBe('Lendsqr API request failed before a response was received: GET /verification/nin/:nin');
     expect(JSON.stringify({ ...error, message: error.message })).not.toContain('12345678901');
   });
 

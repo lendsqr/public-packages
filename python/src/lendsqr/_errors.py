@@ -14,7 +14,7 @@ class LendsqrConfigError(LendsqrError):
 
 
 class LendsqrApiError(LendsqrError):
-    """Adjutor returned a status outside 2xx.
+    """The API returned a status outside 2xx.
 
     ``str(error)`` is the ``message`` from the response body when it has one. The SDK does not interpret status
     codes, so check ``status`` and ``body`` yourself.
@@ -31,9 +31,9 @@ class LendsqrApiError(LendsqrError):
     headers: dict[str, str]
     """The response headers, with lower-case names."""
     request_id: str
-    """The ``X-Request-ID`` that Adjutor used."""
+    """The ``X-Request-ID`` that the API used."""
     trace_id: str | None
-    """The ``X-Trace-ID`` of the response, when Adjutor sends one."""
+    """The ``X-Trace-ID`` of the response, when the API sends one."""
     rate_limit: RateLimitInfo
     """The rate-limit headers of the response."""
 
@@ -50,7 +50,7 @@ class LendsqrApiError(LendsqrError):
         rate_limit: RateLimitInfo,
     ) -> None:
         api_message = body.get("message") if isinstance(body, dict) else None
-        super().__init__(api_message if isinstance(api_message, str) else f"Adjutor responded with HTTP {status}")
+        super().__init__(api_message if isinstance(api_message, str) else f"Lendsqr API responded with HTTP {status}")
         self.method = method
         self.route = route
         self.status = status
@@ -62,13 +62,13 @@ class LendsqrApiError(LendsqrError):
 
 
 class LendsqrRateLimitError(LendsqrApiError):
-    """Adjutor returned HTTP 429. Wait ``rate_limit.retry_after`` seconds before you call again."""
+    """The API returned HTTP 429. Wait ``rate_limit.retry_after`` seconds before you call again."""
 
 
 class LendsqrTransportError(LendsqrError):
     """No response arrived, because of a network error or the timeout.
 
-    After a timeout on a write, Adjutor can still complete the write. Look up its state before you call again.
+    After a timeout on a write, the API can still complete the write. Look up its state before you call again.
     The original exception is ``__cause__``.
     """
 
@@ -83,11 +83,11 @@ class LendsqrTransportError(LendsqrError):
 
     def __init__(self, *, reason: TransportFailureReason, method: str, route: str, request_id: str) -> None:
         if reason == "timeout":
-            message = f"Adjutor request timed out: {method} {route}"
+            message = f"Lendsqr API request timed out: {method} {route}"
         elif reason == "aborted":
-            message = f"Adjutor request was aborted: {method} {route}"
+            message = f"Lendsqr API request was aborted: {method} {route}"
         else:
-            message = f"Adjutor request failed before a response was received: {method} {route}"
+            message = f"Lendsqr API request failed before a response was received: {method} {route}"
         super().__init__(message)
         self.reason = reason
         self.method = method

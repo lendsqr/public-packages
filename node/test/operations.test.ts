@@ -210,7 +210,7 @@ describe('path encoding', () => {
     expect(requests[0]!.url.pathname).toBe('/v2/verification/karma/..%2Fprofile%2Fwallet');
   });
 
-  it('encodes each Notitia path segment and ignores extra slashes', async () => {
+  it('encodes each data path segment and ignores extra slashes', async () => {
     const { client, requests } = createTestClient();
     await client.data.fetchCustom('//loans/a b/');
     expect(requests[0]!.url.pathname).toBe('/v2/data/loans/a%20b');

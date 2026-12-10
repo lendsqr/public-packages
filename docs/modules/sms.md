@@ -2,7 +2,7 @@
 
 # SMS
 
-Accounts and transactions from SMS data (Oraculi).
+Accounts and transactions from SMS data.
 
 Node: `lendsqr.sms`. Python: `lendsqr.sms`.
 
@@ -20,17 +20,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `identifier` | path | Yes | The customer's BVN. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.sms.listEntityAccounts(identifier);
-    ```
+```ts
+const { body } = await lendsqr.sms.listEntityAccounts(identifier);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.sms.list_entity_accounts(identifier)
-    ```
+```python
+res = lendsqr.sms.list_entity_accounts(identifier)
+```
 
 ## `listAccountTransactions` / `list_account_transactions`
 
@@ -44,17 +44,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `account_uuid` | path | Yes | The account UUID from `list_entity_accounts`. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.sms.listAccountTransactions(accountUuid);
-    ```
+```ts
+const { body } = await lendsqr.sms.listAccountTransactions(accountUuid);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.sms.list_account_transactions(account_uuid)
-    ```
+```python
+res = lendsqr.sms.list_account_transactions(account_uuid)
+```
 
 ## `listSessionAccounts` / `list_session_accounts`
 
@@ -70,17 +70,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `session_id` | path | Yes |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.sms.listSessionAccounts(sessionId);
-    ```
+```ts
+const { body } = await lendsqr.sms.listSessionAccounts(sessionId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.sms.list_session_accounts(session_id)
-    ```
+```python
+res = lendsqr.sms.list_session_accounts(session_id)
+```
 
 ## `listSessionTransactions` / `list_session_transactions`
 
@@ -96,17 +96,17 @@ Billing: Billed. Country: Nigeria only.
 | --- | --- | --- | --- |
 | `session_id` | path | Yes |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.sms.listSessionTransactions(sessionId);
-    ```
+```ts
+const { body } = await lendsqr.sms.listSessionTransactions(sessionId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.sms.list_session_transactions(session_id)
-    ```
+```python
+res = lendsqr.sms.list_session_transactions(session_id)
+```
 
 ## `listSessionAccountTransactions` / `list_session_account_transactions`
 
@@ -124,17 +124,17 @@ Billing: Billed. Country: Nigeria only.
 | `sender` | path | Yes |  |
 | `account_number` | path | Yes |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.sms.listSessionAccountTransactions(sessionId, sender, accountNumber);
-    ```
+```ts
+const { body } = await lendsqr.sms.listSessionAccountTransactions(sessionId, sender, accountNumber);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.sms.list_session_account_transactions(session_id, sender, account_number)
-    ```
+```python
+res = lendsqr.sms.list_session_account_transactions(session_id, sender, account_number)
+```
 
 ## Errors
 

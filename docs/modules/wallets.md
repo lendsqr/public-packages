@@ -20,17 +20,17 @@ Billing: Depends on your plan. Country: Global.
 | --- | --- | --- | --- |
 | `customer_id` | path | Yes | The customer ID. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.wallets.listForCustomer(customerId);
-    ```
+```ts
+const { body } = await lendsqr.wallets.listForCustomer(customerId);
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.wallets.list_for_customer(customer_id)
-    ```
+```python
+res = lendsqr.wallets.list_for_customer(customer_id)
+```
 
 ## `listTransactions` / `list_transactions`
 
@@ -40,7 +40,7 @@ Lists wallet transactions, one page at a time.
 
 Billing: Depends on your plan. Country: Global.
 
-Adjutor returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
+The API returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -50,17 +50,17 @@ Adjutor returns all of the customer's wallet transactions, for any wallet ID. Fi
 | `limit` | query, `int` | No |  |
 | `since` | query, `str` | No | Only transactions after this date. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.wallets.listTransactions(customerId, walletId, { page: 1, limit: 20 });
-    ```
+```ts
+const { body } = await lendsqr.wallets.listTransactions(customerId, walletId, { page: 1, limit: 20 });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.wallets.list_transactions(customer_id, wallet_id, {"page": 1, "limit": 20})
-    ```
+```python
+res = lendsqr.wallets.list_transactions(customer_id, wallet_id, {"page": 1, "limit": 20})
+```
 
 ## Errors
 

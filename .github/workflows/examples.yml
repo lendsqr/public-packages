@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       billed:
-        description: Also run the billed examples
+        description: Also run the billed Nigerian example
         type: boolean
         default: false
 
@@ -67,30 +67,30 @@ jobs:
         working-directory: python
         run: uv sync --locked
 
-      - name: Run the free Node examples
+      - name: Run the read-only Node examples
         if: steps.secrets.outputs.present == 'true'
         working-directory: examples/node
         run: |
-          for example in status-and-banks wallet-balance fetch-loans handle-errors; do
+          for example in check-setup list-loan-products list-loans handle-errors; do
             echo "::group::$example"
             node "$example.mjs"
             echo "::endgroup::"
           done
 
-      - name: Run the free Python examples
+      - name: Run the read-only Python examples
         if: steps.secrets.outputs.present == 'true'
         run: |
-          for example in status_and_banks wallet_balance fetch_loans handle_errors async_status; do
+          for example in check_setup list_loan_products list_loans handle_errors async_requests; do
             echo "::group::$example"
             uv run --project python python "examples/python/$example.py"
             echo "::endgroup::"
           done
 
-      - name: Run the billed examples
+      - name: Run the billed Nigerian example
         if: steps.secrets.outputs.present == 'true' && env.BILLED == 'true'
         env:
           EXAMPLE_ACCOUNT_NUMBER: ${{ secrets.EXAMPLE_ACCOUNT_NUMBER }}
           EXAMPLE_BANK_CODE: ${{ secrets.EXAMPLE_BANK_CODE }}
         run: |
-          (cd examples/node && node resolve-bank-account.mjs)
-          uv run --project python python examples/python/resolve_bank_account.py
+          (cd examples/node && node nigeria/resolve-bank-account.mjs)
+          uv run --project python python examples/python/nigeria/resolve_bank_account.py

@@ -2,7 +2,7 @@ import { route } from '../transport';
 import type { RequestOptions } from '../types';
 import { Module } from './module';
 
-/** Accounts and transactions from SMS data (Oraculi). */
+/** Accounts and transactions from SMS data. */
 export class SmsModule extends Module {
   /**
    * Lists the bank accounts found in a customer's SMS data.

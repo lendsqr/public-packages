@@ -8,7 +8,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Lendsqr", email = "engineering@lendsqr.com" }]
 requires-python = ">=3.11"
 dependencies = ["httpx>=0.27,<1"]
-keywords = ["lendsqr", "adjutor", "lending", "loans", "kyc", "bvn", "credit", "nigeria", "api", "sdk"]
+keywords = ["lendsqr", "lending", "loans", "kyc", "bvn", "credit", "nigeria", "api", "sdk"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

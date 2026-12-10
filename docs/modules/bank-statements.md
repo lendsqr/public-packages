@@ -18,17 +18,17 @@ Billing: Free. Country: Nigeria only.
 
 This method takes no parameters.
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.bankStatements.listBanks();
-    ```
+```ts
+const { body } = await lendsqr.bankStatements.listBanks();
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.bank_statements.list_banks()
-    ```
+```python
+res = lendsqr.bank_statements.list_banks()
+```
 
 ## `requestStatement` / `request_statement`
 
@@ -46,17 +46,17 @@ Billing: Free. Country: Nigeria only.
 | `applicant_name` | body, `str` | Yes |  |
 | `days` | body, `int` | No | How many days of transactions to request. |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.bankStatements.requestStatement({ account_number: '0123456789', bank_id: bankId, phone: '+2348012345678', applicant_name: 'Ado John Sule' });
-    ```
+```ts
+const { body } = await lendsqr.bankStatements.requestStatement({ account_number: '0123456789', bank_id: bankId, phone: '+2348012345678', applicant_name: 'Ado John Sule' });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.bank_statements.request_statement({"account_number": "0123456789", "bank_id": bank_id, "phone": "+2348012345678", "applicant_name": "Ado John Sule"})
-    ```
+```python
+res = lendsqr.bank_statements.request_statement({"account_number": "0123456789", "bank_id": bank_id, "phone": "+2348012345678", "applicant_name": "Ado John Sule"})
+```
 
 ## `getStatement` / `get_statement`
 
@@ -73,17 +73,17 @@ Billing: Billed. Country: Nigeria only.
 | `password` | body, `str` | Yes | The password that the bank sent to the customer. |
 | `days` | body, `int` | No |  |
 
-=== "Node"
+Node.js:
 
-    ```ts
-    const { body } = await lendsqr.bankStatements.getStatement({ account_number: '0123456789', ticket_no: ticketNo, password });
-    ```
+```ts
+const { body } = await lendsqr.bankStatements.getStatement({ account_number: '0123456789', ticket_no: ticketNo, password });
+```
 
-=== "Python"
+Python:
 
-    ```python
-    res = lendsqr.bank_statements.get_statement({"account_number": "0123456789", "ticket_no": ticket_no, "password": password})
-    ```
+```python
+res = lendsqr.bank_statements.get_statement({"account_number": "0123456789", "ticket_no": ticket_no, "password": password})
+```
 
 ## Errors
 
