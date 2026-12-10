@@ -13,7 +13,7 @@ import { SystemModule } from './modules/system';
 import { VerificationModule } from './modules/verification';
 import { WalletsModule } from './modules/wallets';
 import type { LendsqrConfigError } from './errors';
-import { type LendsqrClientOptions, Transport } from './transport';
+import { type LendsqrOptions, Transport } from './transport';
 
 /**
  * The Lendsqr API client.
@@ -50,7 +50,7 @@ export class Lendsqr {
    * @throws {@link LendsqrConfigError} The key is missing or not a valid header value, the base URL is not valid,
    * or the timeout is out of range.
    */
-  constructor(options: LendsqrClientOptions = {}) {
+  constructor(options: LendsqrOptions = {}) {
     const transport = new Transport(options);
     this.system = new SystemModule(transport);
     this.reference = new ReferenceModule(transport);

@@ -12,7 +12,7 @@ from lendsqr import Lendsqr
 path = Path(os.environ["EXAMPLE_STATEMENT_PATH"])
 
 with Lendsqr() as lendsqr, path.open("rb") as statement:
-    body = lendsqr.statement_analysis.submit({"files": [{"data": statement, "filename": path.name}]}).body
+    body = lendsqr.statement_analysis.submit(files=[{"data": statement, "filename": path.name}]).body
     analysis_id = body["data"]["analysis_id"]
     print("Analysis ID:", analysis_id)
 

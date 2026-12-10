@@ -8,13 +8,17 @@ Node: `lendsqr.profile`. Python: `lendsqr.profile`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `getWallet` / `get_wallet`
 
 Returns the balance of your organization's wallet.
 
 `GET /profile/wallet`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 This method takes no parameters.
 
@@ -30,13 +34,36 @@ Python:
 res = lendsqr.profile.get_wallet()
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "currency": "NGN",
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listPricing` / `list_pricing`
 
 Lists the price of each API service for your organization.
 
 `GET /profile/pricing`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 This method takes no parameters.
 
@@ -52,13 +79,42 @@ Python:
 res = lendsqr.profile.list_pricing()
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "name": "BVN Verification",
+      "amount": 100
+    },
+    {
+      "name": "NIN Verification",
+      "amount": 45
+    }
+  ]
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listAudit` / `list_audit`
 
 Lists your organization's API calls, one page at a time.
 
 `GET /profile/audit`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -74,9 +130,42 @@ const { body } = await lendsqr.profile.listAudit({ page: 1, limit: 20 });
 Python:
 
 ```python
-res = lendsqr.profile.list_audit({"page": 1, "limit": 20})
+res = lendsqr.profile.list_audit(page=1, limit=20)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "request_id": "8a1f0c2e-3b4d-4e5f-a6b7-c8d9e0f1a2b3",
+      "url": "/v2/verification/bvn/22123456789",
+      "method": "GET",
+      "status_code": "200",
+      "charge": 100,
+      "created_on": "2026-12-01T10:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "limit": 10,
+      "total": 1,
+      "page": 1,
+      "pages": 1
+    }
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

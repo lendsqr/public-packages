@@ -21,7 +21,7 @@ The Billed and Country columns come from the method docs. `scripts/generate_docs
 | Billed | The API charges your organization's wallet after a successful call. The price is on `profile.listPricing()`. |
 | Billed on a match | When the API finds the identity, it charges. A 404 is free. |
 | Price by country | The price depends on the country of your organization. Some countries pay nothing. |
-| Depends on your plan | The route is dynamic, so its price is set for your organization. Ask Lendsqr for the price. |
+| In your plan | Your subscription plan covers the call, so each call has no charge. An expired plan returns HTTP 403. |
 | Free | The API does not charge. Your organization still needs a wallet. |
 | Nigeria only | The call needs Nigerian data, for example a BVN, a NUBAN account or a Nigerian bank. |
 | Global | The call works for organizations in any country. |
@@ -80,41 +80,41 @@ The Webhook column marks routes that send a webhook. When your app has a webhook
 
 | Node method | Python method | Route | Status | Webhook | Billed | Country |
 | --- | --- | --- | --- | --- | --- | --- |
-| `customers.list()` | `customers.list()` | `GET /customers` | Dynamic, typed (`{ users }`), first page only, no page info |  | Depends on your plan | Global |
-| `customers.get(id)` | `customers.get()` | `GET /customers/:id` | Dynamic, typed (`{ user }` with kin, guarantors and virtual accounts) |  | Depends on your plan | Global |
-| `customers.create(input)` | `customers.create()` | `POST /customers` | Dynamic, typed (`{ user }`) | ✓ | Depends on your plan | Nigeria only |
-| `customers.getOrCreate(input)` | `customers.get_or_create()` | `POST /customers/get-or-create` | Dynamic, typed request | ✓ | Depends on your plan | Nigeria only |
-| `customers.onboard(input)` | `customers.onboard()` | `POST /onboard/customer` | Dynamic, typed request, extra fields allowed |  | Depends on your plan | Global |
-| `customers.update(id, input)` | `customers.update()` | `PATCH /customers/:id` | Dynamic, typed (`{ user }`) | ✓ | Depends on your plan | Global |
-| `customers.activate(id)` | `customers.activate()` | `PUT /customers/:id/activate` | Dynamic, typed (`data` is `null`) | ✓ | Depends on your plan | Global |
-| `customers.listBankAccounts(id)` | `customers.list_bank_accounts()` | `GET /customers/:id/bank-accounts` | Dynamic, typed (`{ banks }`) |  | Depends on your plan | Global |
-| `customers.addBankAccount(id, input)` | `customers.add_bank_account()` | `POST /customers/:id/bank-accounts` | Dynamic, typed request | ✓ | Depends on your plan | Global |
-| `customers.deleteBankAccount(id, bankAccountId)` | `customers.delete_bank_account()` | `DELETE /customers/:id/bank-accounts/:bankAccountId` | Dynamic | ✓ | Depends on your plan | Global |
-| `customers.listCards(id)` | `customers.list_cards()` | `GET /customers/:id/cards` | Dynamic, typed (`{ cards }`) |  | Depends on your plan | Global |
-| `customers.deactivateCard(id, cardId, { disabled? })` | `customers.deactivate_card()` | `PATCH /customers/:id/cards/:cardId` | Dynamic, typed request | ✓ | Depends on your plan | Global |
-| `customers.deleteCard(id, cardId)` | `customers.delete_card()` | `DELETE /customers/:id/cards/:cardId` | Dynamic | ✓ | Depends on your plan | Global |
-| `customers.listLogs(id)` | `customers.list_logs()` | `GET /customers/:id/logs` | Dynamic |  | Depends on your plan | Global |
-| `wallets.listForCustomer(id)` | `wallets.list_for_customer()` | `GET /customers/:id/wallets` | Dynamic, typed (`{ wallets }`) |  | Depends on your plan | Global |
-| `wallets.listTransactions(id, walletId, { page?, limit?, since? })` | `wallets.list_transactions()` | `GET /customers/:id/wallets/:walletId/transactions` | Dynamic, typed (`{ transactions, page_info }`). The only dynamic route that forwards query values. Returns all of the customer's transactions, for any wallet ID. |  | Depends on your plan | Global |
-| `loans.listProducts()` | `loans.list_products()` | `GET /loan-products` | Dynamic |  | Depends on your plan | Global |
-| `loans.listProductsLegacy()` | `loans.list_products_legacy()` | `GET /loans/products` | Dynamic, alias of `listProducts` |  | Depends on your plan | Global |
-| `loans.scoreCustomer(input)` | `loans.score_customer()` | `POST /customers/loans/score` | Dynamic, typed request | ✓ | Depends on your plan | Nigeria only |
-| `loans.getOffers(input)` | `loans.get_offers()` | `POST /customers/loan-offers` | Dynamic, pass-through |  | Depends on your plan | Global |
-| `loans.request(input)` | `loans.request()` | `POST /customers/loans-request` | Dynamic, typed request |  | Depends on your plan | Global |
-| `loans.book(input)` | `loans.book()` | `POST /customers/loans` | Dynamic, typed request | ✓ | Depends on your plan | Global, Nigeria only with a BVN |
-| `loans.getCustomerLoan(loanId)` | `loans.get_customer_loan()` | `GET /customers/loans/:id` | Dynamic, typed (the loan record) |  | Depends on your plan | Global |
-| `loans.listForCustomer(customerId)` | `loans.list_for_customer()` | `GET /customers/:id/loans` | Dynamic |  | Depends on your plan | Global |
-| `loans.approve(loanId, input?)` | `loans.approve()` | `PUT /customers/loans/:id` | Dynamic, typed request | ✓ | Depends on your plan | Global |
-| `loans.repay(loanId, input)` | `loans.repay()` | `POST /customers/loans/:id/repay` | Dynamic, typed request | ✓ | Depends on your plan | Global |
-| `loans.reverseRepayment(loanId, transactionId, input)` | `loans.reverse_repayment()` | `POST /loans/:loan_id/repayments/:transaction_id/reverse` | Dynamic, typed request |  | Depends on your plan | Global |
-| `loans.terminate(loanId, { reason })` | `loans.terminate()` | `POST /loans/:id/terminate` | Dynamic, typed request |  | Depends on your plan | Global |
-| `directDebit.listMandateBanks()` | `direct_debit.list_mandate_banks()` | `GET /direct-debit-mandates/banks` | Dynamic |  | Depends on your plan | Nigeria only |
-| `directDebit.createMandate(input)` | `direct_debit.create_mandate()` | `POST /direct-debit-mandates` | Dynamic, typed request (three variants) | ✓ | Depends on your plan | Nigeria only |
-| `directDebit.getMandate(id)` | `direct_debit.get_mandate()` | `GET /direct-debit-mandates/:id` | Dynamic |  | Depends on your plan | Nigeria only |
-| `directDebit.debitMandate(id, input)` | `direct_debit.debit_mandate()` | `POST /direct-debit-mandates/:id/debit` | Dynamic, typed request | ✓ | Depends on your plan | Nigeria only |
-| `directDebit.activateMandate(id, input?)` | `direct_debit.activate_mandate()` | `PATCH /direct-debit-mandates/:id/activate` | Dynamic, pass-through | ✓ | Depends on your plan | Nigeria only |
-| `directDebit.deactivateMandate(id, input?)` | `direct_debit.deactivate_mandate()` | `PATCH /direct-debit-mandates/:id/deactivate` | Dynamic, pass-through | ✓ | Depends on your plan | Nigeria only |
-| `directDebit.cancelMandate(id, input?)` | `direct_debit.cancel_mandate()` | `PATCH /direct-debit-mandates/:id/cancel` | Dynamic, pass-through | ✓ | Depends on your plan | Nigeria only |
+| `customers.list()` | `customers.list()` | `GET /customers` | Dynamic, typed (`{ users }`), first page only, no page info |  | In your plan | Global |
+| `customers.get(id)` | `customers.get()` | `GET /customers/:id` | Dynamic, typed (`{ user }` with kin, guarantors and virtual accounts) |  | In your plan | Global |
+| `customers.create(input)` | `customers.create()` | `POST /customers` | Dynamic, typed (`{ user }`) | ✓ | In your plan | Nigeria only |
+| `customers.getOrCreate(input)` | `customers.get_or_create()` | `POST /customers/get-or-create` | Dynamic, typed request | ✓ | In your plan | Nigeria only |
+| `customers.onboard(input)` | `customers.onboard()` | `POST /onboard/customer` | Dynamic, typed request, extra fields allowed |  | In your plan | Global |
+| `customers.update(id, input)` | `customers.update()` | `PATCH /customers/:id` | Dynamic, typed (`{ user }`) | ✓ | In your plan | Global |
+| `customers.activate(id)` | `customers.activate()` | `PUT /customers/:id/activate` | Dynamic, typed (`data` is `null`) | ✓ | In your plan | Global |
+| `customers.listBankAccounts(id)` | `customers.list_bank_accounts()` | `GET /customers/:id/bank-accounts` | Dynamic, typed (`{ banks }`) |  | In your plan | Global |
+| `customers.addBankAccount(id, input)` | `customers.add_bank_account()` | `POST /customers/:id/bank-accounts` | Dynamic, typed request | ✓ | In your plan | Global |
+| `customers.deleteBankAccount(id, bankAccountId)` | `customers.delete_bank_account()` | `DELETE /customers/:id/bank-accounts/:bankAccountId` | Dynamic | ✓ | In your plan | Global |
+| `customers.listCards(id)` | `customers.list_cards()` | `GET /customers/:id/cards` | Dynamic, typed (`{ cards }`) |  | In your plan | Global |
+| `customers.deactivateCard(id, cardId, { disabled? })` | `customers.deactivate_card()` | `PATCH /customers/:id/cards/:cardId` | Dynamic, typed request | ✓ | In your plan | Global |
+| `customers.deleteCard(id, cardId)` | `customers.delete_card()` | `DELETE /customers/:id/cards/:cardId` | Dynamic | ✓ | In your plan | Global |
+| `customers.listLogs(id)` | `customers.list_logs()` | `GET /customers/:id/logs` | Dynamic |  | In your plan | Global |
+| `wallets.listForCustomer(id)` | `wallets.list_for_customer()` | `GET /customers/:id/wallets` | Dynamic, typed (`{ wallets }`) |  | In your plan | Global |
+| `wallets.listTransactions(id, walletId, { page?, limit?, since? })` | `wallets.list_transactions()` | `GET /customers/:id/wallets/:walletId/transactions` | Dynamic, typed (`{ transactions, page_info }`). The only dynamic route that forwards query values. Returns all of the customer's transactions, for any wallet ID. |  | In your plan | Global |
+| `loans.listProducts()` | `loans.list_products()` | `GET /loan-products` | Dynamic |  | In your plan | Global |
+| `loans.listProductsLegacy()` | `loans.list_products_legacy()` | `GET /loans/products` | Dynamic, alias of `listProducts` |  | In your plan | Global |
+| `loans.scoreCustomer(input)` | `loans.score_customer()` | `POST /customers/loans/score` | Dynamic, typed request | ✓ | In your plan | Nigeria only |
+| `loans.getOffers(input)` | `loans.get_offers()` | `POST /customers/loan-offers` | Dynamic, pass-through |  | In your plan | Global |
+| `loans.request(input)` | `loans.request()` | `POST /customers/loans-request` | Dynamic, typed request |  | In your plan | Global |
+| `loans.book(input)` | `loans.book()` | `POST /customers/loans` | Dynamic, typed request | ✓ | In your plan | Global, Nigeria only with a BVN |
+| `loans.getCustomerLoan(loanId)` | `loans.get_customer_loan()` | `GET /customers/loans/:id` | Dynamic, typed (the loan record) |  | In your plan | Global |
+| `loans.listForCustomer(customerId)` | `loans.list_for_customer()` | `GET /customers/:id/loans` | Dynamic |  | In your plan | Global |
+| `loans.approve(loanId, input?)` | `loans.approve()` | `PUT /customers/loans/:id` | Dynamic, typed request | ✓ | In your plan | Global |
+| `loans.repay(loanId, input)` | `loans.repay()` | `POST /customers/loans/:id/repay` | Dynamic, typed request | ✓ | In your plan | Global |
+| `loans.reverseRepayment(loanId, transactionId, input)` | `loans.reverse_repayment()` | `POST /loans/:loan_id/repayments/:transaction_id/reverse` | Dynamic, typed request |  | In your plan | Global |
+| `loans.terminate(loanId, { reason })` | `loans.terminate()` | `POST /loans/:id/terminate` | Dynamic, typed request |  | In your plan | Global |
+| `directDebit.listMandateBanks()` | `direct_debit.list_mandate_banks()` | `GET /direct-debit-mandates/banks` | Dynamic |  | In your plan | Nigeria only |
+| `directDebit.createMandate(input)` | `direct_debit.create_mandate()` | `POST /direct-debit-mandates` | Dynamic, typed request (three variants) | ✓ | In your plan | Nigeria only |
+| `directDebit.getMandate(id)` | `direct_debit.get_mandate()` | `GET /direct-debit-mandates/:id` | Dynamic |  | In your plan | Nigeria only |
+| `directDebit.debitMandate(id, input)` | `direct_debit.debit_mandate()` | `POST /direct-debit-mandates/:id/debit` | Dynamic, typed request | ✓ | In your plan | Nigeria only |
+| `directDebit.activateMandate(id, input?)` | `direct_debit.activate_mandate()` | `PATCH /direct-debit-mandates/:id/activate` | Dynamic, pass-through | ✓ | In your plan | Nigeria only |
+| `directDebit.deactivateMandate(id, input?)` | `direct_debit.deactivate_mandate()` | `PATCH /direct-debit-mandates/:id/deactivate` | Dynamic, pass-through | ✓ | In your plan | Nigeria only |
+| `directDebit.cancelMandate(id, input?)` | `direct_debit.cancel_mandate()` | `PATCH /direct-debit-mandates/:id/cancel` | Dynamic, pass-through | ✓ | In your plan | Nigeria only |
 
 ## Not in the SDK
 

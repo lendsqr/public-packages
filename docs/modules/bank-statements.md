@@ -8,13 +8,17 @@ Node: `lendsqr.bankStatements`. Python: `lendsqr.bank_statements`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `listBanks` / `list_banks`
 
 Lists the banks that support My Bank Statement.
 
 `GET /bank-statements/mbs/banks`
 
-Billing: Free. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 This method takes no parameters.
 
@@ -30,13 +34,43 @@ Python:
 res = lendsqr.bank_statements.list_banks()
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "id": 1,
+      "name": "GTBank",
+      "sort_code": "058"
+    }
+  ],
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `requestStatement` / `request_statement`
 
 Asks the customer's bank for a statement. The bank sends a ticket number and a password to the customer.
 
 `POST /bank-statements/mbs/request`
 
-Billing: Free. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -55,8 +89,35 @@ const { body } = await lendsqr.bankStatements.requestStatement({ account_number:
 Python:
 
 ```python
-res = lendsqr.bank_statements.request_statement({"account_number": "0123456789", "bank_id": bank_id, "phone": "+2348012345678", "applicant_name": "Ado John Sule"})
+res = lendsqr.bank_statements.request_statement(account_number="0123456789", bank_id=bank_id, phone="+2348012345678", applicant_name="Ado John Sule")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "request_id": 120034,
+    "message": "Ticket sent to the customer"
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `getStatement` / `get_statement`
 
@@ -64,7 +125,7 @@ Returns the statement, with the ticket number and password that the customer rec
 
 `POST /bank-statements/mbs/statement`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 500 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -82,9 +143,42 @@ const { body } = await lendsqr.bankStatements.getStatement({ account_number: '01
 Python:
 
 ```python
-res = lendsqr.bank_statements.get_statement({"account_number": "0123456789", "ticket_no": ticket_no, "password": password})
+res = lendsqr.bank_statements.get_statement(account_number="0123456789", ticket_no=ticket_no, password=password)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "account_number": "0123456789",
+    "account_name": "SULE ADO JOHN",
+    "transactions": [
+      {
+        "date": "2026-12-01",
+        "narration": "Salary December",
+        "credit": 75000,
+        "debit": 0,
+        "balance": 152300.5
+      }
+    ]
+  },
+  "meta": {
+    "cost": 500,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

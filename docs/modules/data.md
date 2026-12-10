@@ -8,19 +8,23 @@ Node: `lendsqr.data`. Python: `lendsqr.data`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `fetch`
 
 Returns one page of a global data path.
 
 `GET /data/<path>`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 The body has `success`, `data` and `meta`. The `meta` object has `page`, `limit`, `total` and `total_pages`. The API returns only your organization's rows.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `query` | query | No | Filter columns of the path, plus `orderby`, `orderdir`, `page` and `limit`. |
+| `**query` | query | No | Filter columns of the path, plus `orderby`, `orderdir`, `page` and `limit`. |
 
 Node.js:
 
@@ -31,8 +35,41 @@ const { body } = await lendsqr.data.fetch('/loans', { status: 'active', limit: 2
 Python:
 
 ```python
-res = lendsqr.data.fetch("/loans", {"status": "active", "limit": 20})
+res = lendsqr.data.fetch("/loans", status="active", limit=20)
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 9001,
+      "status": "Active",
+      "currency": "NGN",
+      "loan_amount": 50000,
+      "amount_due": 52500
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 1,
+    "total": 90,
+    "total_pages": 90
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `listOptions` / `list_options`
 
@@ -40,7 +77,7 @@ Lists the data paths that your organization can read, with their descriptions.
 
 `GET /data/options`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 This method takes no parameters.
 
@@ -56,17 +93,48 @@ Python:
 res = lendsqr.data.list_options()
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "name": "Customer Loans",
+      "description": "Get details of all loans for any Customer.",
+      "path": "/loans"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 100,
+    "total": 18,
+    "total_pages": 1
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `fetchCustom` / `fetch_custom`
 
 Returns one page of a data path that exists only for your organization, such as `/remita/loan-products`.
 
 `GET /data/<path>`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `query` | query | No | Filter columns, plus `orderby`, `orderdir`, `page` and `limit`. |
+| `**query` | query | No | Filter columns, plus `orderby`, `orderdir`, `page` and `limit`. |
 
 Node.js:
 
@@ -80,6 +148,32 @@ Python:
 res = lendsqr.data.fetch_custom("/remita/loan-products")
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "name": "Payroll loan"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "limit": 1,
+    "total": 1,
+    "total_pages": 1
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

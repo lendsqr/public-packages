@@ -8,13 +8,17 @@ Node: `lendsqr.customers`. Python: `lendsqr.customers`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `list`
 
 Lists your organization's customers. Returns the first page only, with no page information.
 
 `GET /customers`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 This method takes no parameters.
 
@@ -30,13 +34,55 @@ Python:
 res = lendsqr.customers.list()
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "users": [
+      {
+        "id": 501,
+        "org_id": 7030,
+        "first_name": "John",
+        "last_name": "Doe",
+        "phone_number": "+15550100",
+        "country": "US",
+        "email": "john.doe@example.com",
+        "dob": "1990-01-31",
+        "gender": "Male",
+        "activated": 1,
+        "blacklisted": 0,
+        "created_on": "2026-11-02T09:15:00.000Z"
+      }
+    ]
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `get`
 
 Returns a customer, with next of kin, guarantors and virtual accounts.
 
 `GET /customers/:customerId`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -54,13 +100,67 @@ Python:
 res = lendsqr.customers.get(customer_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "user": {
+      "id": 501,
+      "org_id": 7030,
+      "first_name": "John",
+      "last_name": "Doe",
+      "phone_number": "+15550100",
+      "country": "US",
+      "email": "john.doe@example.com",
+      "dob": "1990-01-31",
+      "gender": "Male",
+      "activated": 1,
+      "blacklisted": 0,
+      "created_on": "2026-11-02T09:15:00.000Z",
+      "guarantors": [],
+      "virtual_accounts": [
+        {
+          "id": 77,
+          "account_number": "9900112233",
+          "bank_name": "Example Bank"
+        }
+      ],
+      "kin": {
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "relationship": "Sister"
+      }
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 404 | `LendsqrApiError` | `We could not find an account matching the details you provided. Please check your information and try again.` |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `create`
 
 Creates a customer after it checks the BVN and that the bank account belongs to it.
 
 `POST /customers`
 
-Billing: Depends on your plan. Country: Nigeria only.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Nigeria only.
 
 Outside Nigeria, use `onboard`. Sends a webhook.
 
@@ -81,8 +181,8 @@ Outside Nigeria, use `onboard`. Sends a webhook.
 | `lga_id` | body, `int` | No |  |
 | `lga` | body, `str` | No |  |
 | `documents` | body, `list[CustomerDocument]` | No |  |
-| `office_id` | body, `int | None` | No |  |
-| `manager_id` | body, `int | None` | No |  |
+| `office_id` | body, `int or None` | No |  |
+| `manager_id` | body, `int or None` | No |  |
 | `gender_id` | body, `int` | No |  |
 | `pin` | body, `str` | No |  |
 | `password` | body, `str` | No |  |
@@ -96,8 +196,48 @@ const { body } = await lendsqr.customers.create({ phone_number: '+2348012345678'
 Python:
 
 ```python
-res = lendsqr.customers.create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
+res = lendsqr.customers.create(phone_number="+2348012345678", bvn_phone_number="+2348012345678", bvn=bvn, dob="1990-01-31", email="ado.sule@example.com", account_number="0123456789", bank_code="058", city="Lekki", address="12 Admiralty Way, Lekki, Lagos")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "user": {
+      "id": 501,
+      "org_id": 7030,
+      "first_name": "John",
+      "last_name": "Doe",
+      "phone_number": "+15550100",
+      "country": "US",
+      "email": "john.doe@example.com",
+      "dob": "1990-01-31",
+      "gender": "Male",
+      "activated": 1,
+      "blacklisted": 0,
+      "created_on": "2026-11-02T09:15:00.000Z"
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `getOrCreate` / `get_or_create`
 
@@ -105,7 +245,7 @@ Returns the customer with this BVN, or creates one.
 
 `POST /customers/get-or-create`
 
-Billing: Depends on your plan. Country: Nigeria only.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Nigeria only.
 
 Sends a webhook.
 
@@ -126,8 +266,8 @@ Sends a webhook.
 | `lga_id` | body, `int` | No |  |
 | `lga` | body, `str` | No |  |
 | `documents` | body, `list[CustomerDocument]` | No |  |
-| `office_id` | body, `int | None` | No |  |
-| `manager_id` | body, `int | None` | No |  |
+| `office_id` | body, `int or None` | No |  |
+| `manager_id` | body, `int or None` | No |  |
 | `gender_id` | body, `int` | No |  |
 | `pin` | body, `str` | No |  |
 | `password` | body, `str` | No |  |
@@ -141,8 +281,48 @@ const { body } = await lendsqr.customers.getOrCreate({ phone_number: '+234801234
 Python:
 
 ```python
-res = lendsqr.customers.get_or_create({"phone_number": "+2348012345678", "bvn_phone_number": "+2348012345678", "bvn": bvn, "dob": "1990-01-31", "email": "ado.sule@example.com", "account_number": "0123456789", "bank_code": "058", "city": "Lekki", "address": "12 Admiralty Way, Lekki, Lagos"})
+res = lendsqr.customers.get_or_create(phone_number="+2348012345678", bvn_phone_number="+2348012345678", bvn=bvn, dob="1990-01-31", email="ado.sule@example.com", account_number="0123456789", bank_code="058", city="Lekki", address="12 Admiralty Way, Lekki, Lagos")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "user": {
+      "id": 501,
+      "org_id": 7030,
+      "first_name": "John",
+      "last_name": "Doe",
+      "phone_number": "+15550100",
+      "country": "US",
+      "email": "john.doe@example.com",
+      "dob": "1990-01-31",
+      "gender": "Male",
+      "activated": 1,
+      "blacklisted": 0,
+      "created_on": "2026-11-02T09:15:00.000Z"
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `onboard`
 
@@ -150,7 +330,7 @@ Creates a customer with your organization's onboarding rules.
 
 `POST /onboard/customer`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 Depending on the rules, the API can require `gender`, `photo_url`, `pin` or `bvn`. It reports one missing field per response.
 
@@ -162,7 +342,7 @@ Depending on the rules, the API can require `gender`, `photo_url`, `pin` or `bvn
 | `last_name` | body, `str` | Yes |  |
 | `dob` | body, `str` | Yes |  |
 | `address` | body, `str` | Yes |  |
-| `middle_name` | body, `str | None` | No |  |
+| `middle_name` | body, `str or None` | No |  |
 | `gender` | body, `str` | No |  |
 | `pin` | body, `str` | No |  |
 | `bvn` | body, `str` | No |  |
@@ -184,8 +364,48 @@ const { body } = await lendsqr.customers.onboard({ phone_number: '+12025550123',
 Python:
 
 ```python
-res = lendsqr.customers.onboard({"phone_number": "+12025550123", "email": "john.doe@example.com", "first_name": "John", "last_name": "Doe", "dob": "1990-01-31", "address": "1 Main Street, Springfield"})
+res = lendsqr.customers.onboard(phone_number="+12025550123", email="john.doe@example.com", first_name="John", last_name="Doe", dob="1990-01-31", address="1 Main Street, Springfield")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "user": {
+      "id": 501,
+      "org_id": 7030,
+      "first_name": "John",
+      "last_name": "Doe",
+      "phone_number": "+15550100",
+      "country": "US",
+      "email": "john.doe@example.com",
+      "dob": "1990-01-31",
+      "gender": "Male",
+      "activated": 1,
+      "blacklisted": 0,
+      "created_on": "2026-11-02T09:15:00.000Z"
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `update`
 
@@ -193,7 +413,7 @@ Updates a customer's details.
 
 `PATCH /customers/:customerId`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 Sends a webhook.
 
@@ -202,7 +422,7 @@ Sends a webhook.
 | `customer_id` | path | Yes | The customer ID. |
 | `first_name` | body, `str` | No |  |
 | `last_name` | body, `str` | No |  |
-| `middle_name` | body, `str | None` | No |  |
+| `middle_name` | body, `str or None` | No |  |
 | `email` | body, `str` | No |  |
 | `dob` | body, `str` | No |  |
 | `manager_id` | body, `int` | No |  |
@@ -221,8 +441,49 @@ const { body } = await lendsqr.customers.update(customerId, { email: 'john.doe@e
 Python:
 
 ```python
-res = lendsqr.customers.update(customer_id, {"email": "john.doe@example.com", "address": "1 Main Street, Springfield"})
+res = lendsqr.customers.update(customer_id, email="john.doe@example.com", address="1 Main Street, Springfield")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "user": {
+      "id": 501,
+      "org_id": 7030,
+      "first_name": "John",
+      "last_name": "Doe",
+      "phone_number": "+15550100",
+      "country": "US",
+      "email": "john.doe@example.com",
+      "dob": "1990-01-31",
+      "gender": "Male",
+      "activated": 1,
+      "blacklisted": 0,
+      "created_on": "2026-11-02T09:15:00.000Z",
+      "city": "Austin"
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `activate`
 
@@ -230,7 +491,7 @@ Activates a customer. `data` in the response is `None`.
 
 `PUT /customers/:customerId/activate`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 Sends a webhook.
 
@@ -250,13 +511,38 @@ Python:
 res = lendsqr.customers.activate(customer_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": null,
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listBankAccounts` / `list_bank_accounts`
 
 Lists a customer's bank accounts.
 
 `GET /customers/:customerId/bank-accounts`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -274,13 +560,50 @@ Python:
 res = lendsqr.customers.list_bank_accounts(customer_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "banks": [
+      {
+        "id": 61,
+        "user_id": 501,
+        "account_number": "0123456789",
+        "account_name": "JOHN DOE",
+        "bank_code": "058",
+        "currency": "NGN",
+        "is_primary": 1
+      }
+    ]
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `addBankAccount` / `add_bank_account`
 
 Adds a bank account to a customer.
 
 `POST /customers/:customerId/bank-accounts`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 Sends a webhook.
 
@@ -289,10 +612,10 @@ Sends a webhook.
 | `customer_id` | path | Yes | The customer ID. |
 | `account_number` | body, `str` | Yes |  |
 | `bank_code` | body, `str` | Yes |  |
-| `account_name` | body, `str | None` | No |  |
+| `account_name` | body, `str or None` | No |  |
 | `account_type` | body, `str` | No |  |
-| `reference` | body, `str | None` | No |  |
-| `transit_number` | body, `str | None` | No |  |
+| `reference` | body, `str or None` | No |  |
+| `transit_number` | body, `str or None` | No |  |
 
 Node.js:
 
@@ -303,8 +626,38 @@ const { body } = await lendsqr.customers.addBankAccount(customerId, { account_nu
 Python:
 
 ```python
-res = lendsqr.customers.add_bank_account(customer_id, {"account_number": "0123456789", "bank_code": "058"})
+res = lendsqr.customers.add_bank_account(customer_id, account_number="0123456789", bank_code="058")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "id": 62,
+    "account_number": "0123456789",
+    "bank_code": "058",
+    "is_primary": 0
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `deleteBankAccount` / `delete_bank_account`
 
@@ -312,7 +665,7 @@ Removes a bank account from a customer.
 
 `DELETE /customers/:customerId/bank-accounts/:bankAccountId`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 Sends a webhook.
 
@@ -333,13 +686,38 @@ Python:
 res = lendsqr.customers.delete_bank_account(customer_id, bank_account_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": null,
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listCards` / `list_cards`
 
 Lists a customer's debit cards.
 
 `GET /customers/:customerId/cards`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -357,13 +735,49 @@ Python:
 res = lendsqr.customers.list_cards(customer_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "cards": [
+      {
+        "id": 88,
+        "card_type": "visa",
+        "card_last4": "4081",
+        "card_exp_month": "12",
+        "card_exp_year": "2028",
+        "disabled": 0
+      }
+    ]
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `deactivateCard` / `deactivate_card`
 
 Deactivates a customer's card.
 
 `PATCH /customers/:customerId/cards/:cardId`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 Sends a webhook.
 
@@ -385,13 +799,38 @@ Python:
 res = lendsqr.customers.deactivate_card(customer_id, card_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": null,
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `deleteCard` / `delete_card`
 
 Removes a card from a customer.
 
 `DELETE /customers/:customerId/cards/:cardId`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 Sends a webhook.
 
@@ -412,13 +851,38 @@ Python:
 res = lendsqr.customers.delete_card(customer_id, card_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": null,
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listLogs` / `list_logs`
 
 Lists the activity log of a customer.
 
 `GET /customers/:customerId/logs`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -436,6 +900,43 @@ Python:
 res = lendsqr.customers.list_logs(customer_id)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "logs": [
+      {
+        "id": 1201,
+        "user_id": 501,
+        "description": "Customer activated",
+        "entity": "user",
+        "created_on": "2026-12-01T10:00:00.000Z"
+      }
+    ],
+    "page_info": {
+      "page": 1,
+      "limit": 20,
+      "total": 1,
+      "total_pages": 1
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

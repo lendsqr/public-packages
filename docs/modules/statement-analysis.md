@@ -8,22 +8,26 @@ Node: `lendsqr.statementAnalysis`. Python: `lendsqr.statement_analysis`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `submit`
 
 Submits a bank statement for analysis. The API returns HTTP 202 and an analysis ID.
 
 `POST /statement-analysis`
 
-Billing: Price by country. Country: Global.
+Cost: NGN 200 for each analysis in Nigeria. Free in other countries. Country: Global.
 
 Send either `transactions` as JSON or `files` such as PDFs. The SDK sends files as multipart form data.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `transactions` | body, `dict[str, Any] | list[Any]` | No |  |
+| `transactions` | body, `dict[str, Any] or list[Any]` | No |  |
 | `files` | body, `list[StatementFile]` | No |  |
 | `password` | body, `str` | No | The password of an encrypted PDF. |
-| `request_id` | body, `str` | No | Your own reference for the analysis. |
+| `reference` | body, `str` | No | Your own reference for the analysis. The SDK sends it as `request_id` in the body. |
 | `source_trust` | body, `Literal['open_banking', 'caller_system', 'borrower_supplied']` | No |  |
 | `metadata` | body, `dict[str, Any]` | No |  |
 | `product` | body, `dict[str, Any]` | No |  |
@@ -38,8 +42,32 @@ const { body } = await lendsqr.statementAnalysis.submit({ files: [{ data: await 
 Python:
 
 ```python
-res = lendsqr.statement_analysis.submit({"files": [{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}]})
+res = lendsqr.statement_analysis.submit(files=[{"data": open("statement.pdf", "rb"), "filename": "statement.pdf"}])
 ```
+
+Example response body, HTTP 202:
+
+```json
+{
+  "status": "success",
+  "message": "Statement received",
+  "data": {
+    "analysis_id": "4d2c1b0a-9f8e-4d7c-b6a5-f4e3d2c1b0a9",
+    "status": "processing"
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `get`
 
@@ -47,7 +75,7 @@ Returns the result of a statement analysis.
 
 `GET /statement-analysis/:analysisId`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -65,6 +93,37 @@ Python:
 res = lendsqr.statement_analysis.get(analysis_id)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "analysis_id": "4d2c1b0a-9f8e-4d7c-b6a5-f4e3d2c1b0a9",
+    "status": "completed",
+    "credit_assessment": {
+      "average_monthly_income": 450000,
+      "average_monthly_expense": 310000
+    },
+    "integrity": {
+      "passed": true
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 404 | `LendsqrApiError` | `No analysis with this ID exists for this tenant, or it has expired.` |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

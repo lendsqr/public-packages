@@ -30,10 +30,10 @@ const { body: identity } = await lendsqr.verification.completeBvnConsent(bvn, { 
 Python:
 
 ```python
-lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
+lendsqr.verification.start_bvn_consent(bvn, contact="+2348012345678")
 
 # Later, with the OTP from the customer:
-identity = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp}).body
+identity = lendsqr.verification.complete_bvn_consent(bvn, otp=otp).body
 ```
 
 The customer has 5 attempts in 15 minutes.
@@ -53,7 +53,9 @@ const { body: match } = await lendsqr.verification.compareBvnSelfie(bvn, {
 Python:
 
 ```python
-match = lendsqr.verification.compare_bvn_selfie(bvn, {"image": "https://example.com/ado-sule-selfie.jpg"}).body
+match = lendsqr.verification.compare_bvn_selfie(
+    bvn, image="https://example.com/ado-sule-selfie.jpg"
+).body
 ```
 
 ## 3. Look up the bank account
@@ -72,7 +74,9 @@ const { body: account } = await lendsqr.verification.resolveBankAccount({
 Python:
 
 ```python
-account = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"}).body
+account = lendsqr.verification.resolve_bank_account(
+    account_number="0123456789", bank_code="058"
+).body
 ```
 
 ## 4. Look for unpaid loans
@@ -127,7 +131,7 @@ Follow [Lend to a customer](../guides/lend-to-a-customer.md). In Nigeria, you ca
 
 ## 7. Set up a direct debit mandate
 
-A mandate lets you debit the customer's bank account on the due dates. The price depends on your plan.
+A mandate lets you debit the customer's bank account on the due dates. Your subscription plan covers it, so it has no charge.
 
 Node.js:
 
@@ -145,14 +149,14 @@ const { body: mandate } = await lendsqr.directDebit.createMandate({
 Python:
 
 ```python
-mandate = lendsqr.direct_debit.create_mandate({
-    "user_id": customer_id,
-    "account_number": "0123456789",
-    "bank_code": "058",
-    "amount": 50000,
-    "start_date": "2026-12-01",
-    "provider": "lendsqr",
-}).body
+mandate = lendsqr.direct_debit.create_mandate(
+    user_id=customer_id,
+    account_number="0123456789",
+    bank_code="058",
+    amount=50000,
+    start_date="2026-12-01",
+    provider="lendsqr",
+).body
 ```
 
 If a debit times out, the API can still complete it. Look up the mandate before you call again.

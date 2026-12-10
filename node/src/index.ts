@@ -1,6 +1,6 @@
 export { Lendsqr } from './client';
 export { DEFAULT_BASE_URL, DEFAULT_TIMEOUT_MS } from './transport';
-export type { LendsqrClientOptions, DiagnosticEvent } from './transport';
+export type { LendsqrOptions, DiagnosticEvent } from './transport';
 export {
   LendsqrApiError,
   LendsqrConfigError,

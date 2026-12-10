@@ -92,7 +92,7 @@ export class CustomersModule extends Module {
   /**
    * Lists your organization's customers. Returns the first page only, with no page information.
    *
-   * Global. Pricing depends on your plan, see `listPricing()`.
+   * Global. Your subscription plan covers it.
    */
   list(options?: RequestOptions) {
     return this.send<{ users: CustomerRecord[] }>('GET', '/customers', {}, options);
@@ -101,7 +101,7 @@ export class CustomersModule extends Module {
   /**
    * Returns a customer, with next of kin, guarantors and virtual accounts.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param customerId - The customer ID.
    */
   get(customerId: Id, options?: RequestOptions) {
@@ -111,8 +111,8 @@ export class CustomersModule extends Module {
   /**
    * Creates a customer after it checks the BVN and that the bank account belongs to it.
    *
-   * Nigeria only, because a BVN is required. Outside Nigeria, use `onboard()`. Sends a webhook. Pricing
-   * depends on your plan.
+   * Nigeria only, because a BVN is required. Outside Nigeria, use `onboard()`. Sends a webhook. Your subscription
+   * plan covers it.
    * @param input - The customer's details. `bvn`, `bvn_phone_number`, `phone_number`, `dob`, `email`, `account_number`, `bank_code`, `city` and `address` are required.
    */
   create(input: CreateCustomerInput, options?: RequestOptions) {
@@ -122,7 +122,7 @@ export class CustomersModule extends Module {
   /**
    * Returns the customer with this BVN, or creates one.
    *
-   * Nigeria only. Sends a webhook. Pricing depends on your plan.
+   * Nigeria only. Sends a webhook. Your subscription plan covers it.
    * @param input - The same fields as `create()`.
    */
   getOrCreate(input: CreateCustomerInput, options?: RequestOptions) {
@@ -132,7 +132,7 @@ export class CustomersModule extends Module {
   /**
    * Creates a customer with your organization's onboarding rules.
    *
-   * Global. Pricing depends on your plan. Depending on the rules, the API can require `gender`,
+   * Global. Your subscription plan covers it. Depending on the rules, the API can require `gender`,
    * `photo_url`, `pin` or `bvn`. It reports one missing field per response.
    * @param input - The customer's details. Extra fields are sent unchanged.
    */
@@ -143,7 +143,7 @@ export class CustomersModule extends Module {
   /**
    * Updates a customer's details.
    *
-   * Global. Sends a webhook. Pricing depends on your plan.
+   * Global. Sends a webhook. Your subscription plan covers it.
    * @param customerId - The customer ID.
    * @param input - The fields to change.
    */
@@ -154,7 +154,7 @@ export class CustomersModule extends Module {
   /**
    * Activates a customer. `data` in the response is `null`.
    *
-   * Global. Sends a webhook. Pricing depends on your plan.
+   * Global. Sends a webhook. Your subscription plan covers it.
    * @param customerId - The customer ID.
    */
   activate(customerId: Id, options?: RequestOptions) {
@@ -164,7 +164,7 @@ export class CustomersModule extends Module {
   /**
    * Lists a customer's bank accounts.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param customerId - The customer ID.
    */
   listBankAccounts(customerId: Id, options?: RequestOptions) {
@@ -174,7 +174,7 @@ export class CustomersModule extends Module {
   /**
    * Adds a bank account to a customer.
    *
-   * Global. Sends a webhook. Pricing depends on your plan.
+   * Global. Sends a webhook. Your subscription plan covers it.
    * @param customerId - The customer ID.
    * @param input - `account_number` and `bank_code`, with optional `account_name`, `account_type`, `reference` and `transit_number`.
    */
@@ -185,7 +185,7 @@ export class CustomersModule extends Module {
   /**
    * Removes a bank account from a customer.
    *
-   * Global. Sends a webhook. Pricing depends on your plan.
+   * Global. Sends a webhook. Your subscription plan covers it.
    * @param customerId - The customer ID.
    * @param bankAccountId - The bank account ID from `listBankAccounts()`.
    */
@@ -196,7 +196,7 @@ export class CustomersModule extends Module {
   /**
    * Lists a customer's debit cards.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param customerId - The customer ID.
    */
   listCards(customerId: Id, options?: RequestOptions) {
@@ -206,7 +206,7 @@ export class CustomersModule extends Module {
   /**
    * Deactivates a customer's card.
    *
-   * Global. Sends a webhook. Pricing depends on your plan.
+   * Global. Sends a webhook. Your subscription plan covers it.
    * @param customerId - The customer ID.
    * @param cardId - The card ID from `listCards()`.
    * @param input - Optional `disabled`.
@@ -218,7 +218,7 @@ export class CustomersModule extends Module {
   /**
    * Removes a card from a customer.
    *
-   * Global. Sends a webhook. Pricing depends on your plan.
+   * Global. Sends a webhook. Your subscription plan covers it.
    * @param customerId - The customer ID.
    * @param cardId - The card ID from `listCards()`.
    */
@@ -229,7 +229,7 @@ export class CustomersModule extends Module {
   /**
    * Lists the activity log of a customer.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param customerId - The customer ID.
    */
   listLogs(customerId: Id, options?: RequestOptions) {
