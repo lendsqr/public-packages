@@ -8,13 +8,17 @@ Node: `lendsqr.verification`. Python: `lendsqr.verification`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `resolveBankAccount` / `resolve_bank_account`
 
 Returns the name on a Nigerian bank account.
 
 `POST /verification/bankaccount`
 
-Billing: Billed. Country: Nigeria only.
+Cost: free. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -30,8 +34,36 @@ const { body } = await lendsqr.verification.resolveBankAccount({ account_number:
 Python:
 
 ```python
-res = lendsqr.verification.resolve_bank_account({"account_number": "0123456789", "bank_code": "058"})
+res = lendsqr.verification.resolve_bank_account(account_number="0123456789", bank_code="058")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bank_code": "058",
+    "account_name": "SULE ADO JOHN",
+    "account_number": "0123456789"
+  },
+  "meta": {
+    "cost": 0,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `resolveBankAccountWithBvn` / `resolve_bank_account_with_bvn`
 
@@ -39,7 +71,7 @@ Returns the name on a Nigerian bank account and the BVN linked to it.
 
 `POST /verification/bankaccount/bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -55,8 +87,38 @@ const { body } = await lendsqr.verification.resolveBankAccountWithBvn({ account_
 Python:
 
 ```python
-res = lendsqr.verification.resolve_bank_account_with_bvn({"account_number": "0123456789", "bank_code": "058"})
+res = lendsqr.verification.resolve_bank_account_with_bvn(account_number="0123456789", bank_code="058")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bank_code": "058",
+    "account_name": "SULE ADO JOHN",
+    "account_number": "0123456789",
+    "bvn": "22123456789"
+  },
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `getBvn` / `get_bvn`
 
@@ -64,7 +126,7 @@ Returns the identity details of a BVN.
 
 `GET /verification/bvn/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -82,13 +144,49 @@ Python:
 res = lendsqr.verification.get_bvn(bvn)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bvn": "22123456789",
+    "first_name": "ADO",
+    "middle_name": "JOHN",
+    "last_name": "SULE",
+    "dob": "1990-01-31",
+    "mobile": "08012345678",
+    "email": "ado.sule@example.com",
+    "gender": "Male",
+    "enrollment_bank": "058",
+    "watchlisted": 0
+  },
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `startBvnConsent` / `start_bvn_consent`
 
 Sends an OTP to the phone number or email linked to a BVN, to get the customer's consent.
 
 `POST /verification/bvn/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -104,8 +202,33 @@ const { body } = await lendsqr.verification.startBvnConsent(bvn, { contact: '+23
 Python:
 
 ```python
-res = lendsqr.verification.start_bvn_consent(bvn, {"contact": "+2348012345678"})
+res = lendsqr.verification.start_bvn_consent(bvn, contact="+2348012345678")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "otp",
+  "message": "Please provide OTP sent to contact",
+  "data": "0801***5678",
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `completeBvnConsent` / `complete_bvn_consent`
 
@@ -113,7 +236,7 @@ Submits the customer's OTP and returns the BVN details.
 
 `PUT /verification/bvn/:bvn`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 The limit is 5 attempts in 15 minutes.
 
@@ -131,8 +254,45 @@ const { body } = await lendsqr.verification.completeBvnConsent(bvn, { otp });
 Python:
 
 ```python
-res = lendsqr.verification.complete_bvn_consent(bvn, {"otp": otp})
+res = lendsqr.verification.complete_bvn_consent(bvn, otp=otp)
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "reference": 10000001,
+    "bvn": "22123456789",
+    "first_name": "ADO",
+    "middle_name": "JOHN",
+    "last_name": "SULE",
+    "dob": "1990-01-31",
+    "mobile": "08012345678",
+    "email": "ado.sule@example.com",
+    "gender": "Male",
+    "enrollment_bank": "058",
+    "watchlisted": 0
+  },
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `startBvnAccountsConsent` / `start_bvn_accounts_consent`
 
@@ -140,7 +300,7 @@ Sends an OTP to get consent to list the bank accounts linked to a BVN.
 
 `POST /verification/bvn/:bvn/accounts`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -156,8 +316,33 @@ const { body } = await lendsqr.verification.startBvnAccountsConsent(bvn, { conta
 Python:
 
 ```python
-res = lendsqr.verification.start_bvn_accounts_consent(bvn, {"contact": "+2348012345678"})
+res = lendsqr.verification.start_bvn_accounts_consent(bvn, contact="+2348012345678")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "otp",
+  "message": "Please provide OTP sent to contact",
+  "data": "0801***5678",
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `completeBvnAccountsConsent` / `complete_bvn_accounts_consent`
 
@@ -165,7 +350,7 @@ Submits the customer's OTP and returns the bank accounts linked to the BVN.
 
 `PUT /verification/bvn/:bvn/accounts`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 100 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -181,8 +366,40 @@ const { body } = await lendsqr.verification.completeBvnAccountsConsent(bvn, { ot
 Python:
 
 ```python
-res = lendsqr.verification.complete_bvn_accounts_consent(bvn, {"otp": otp})
+res = lendsqr.verification.complete_bvn_accounts_consent(bvn, otp=otp)
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "bank_code": "058",
+      "bank_name": "GTBank",
+      "account_number": "0123456789",
+      "account_name": "SULE ADO JOHN"
+    }
+  ],
+  "meta": {
+    "cost": 100,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `compareBvnSelfie` / `compare_bvn_selfie`
 
@@ -190,7 +407,7 @@ Compares a selfie with the photo on a BVN record.
 
 `POST /verification/bvn/:bvn/selfies`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 30 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -206,8 +423,36 @@ const { body } = await lendsqr.verification.compareBvnSelfie(bvn, { image: 'http
 Python:
 
 ```python
-res = lendsqr.verification.compare_bvn_selfie(bvn, {"image": "https://example.com/ado-sule-selfie.jpg"})
+res = lendsqr.verification.compare_bvn_selfie(bvn, image="https://example.com/ado-sule-selfie.jpg")
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "match": true,
+    "similarity": 99.94
+  },
+  "meta": {
+    "cost": 30,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `getNin` / `get_nin`
 
@@ -215,7 +460,7 @@ Returns the identity details of a National Identification Number.
 
 `GET /verification/nin/:nin`
 
-Billing: Billed. Country: Nigeria only.
+Cost: NGN 45 for each successful call. Lendsqr takes it from your Wallet. Country: Nigeria only.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -233,13 +478,45 @@ Python:
 res = lendsqr.verification.get_nin(nin)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "nin": "12345678901",
+    "first_name": "ADO",
+    "middle_name": "JOHN",
+    "last_name": "SULE",
+    "dob": "1990-01-31",
+    "gender": "Male"
+  },
+  "meta": {
+    "cost": 45,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `getEcosystem` / `get_ecosystem`
 
 Returns the customer's loan history across the Lendsqr ecosystem.
 
 `GET /verification/ecosystem/:bvn`
 
-Billing: Billed on a match. Country: Nigeria only.
+Cost: NGN 50 when a record matches. No charge when nothing matches. Country: Nigeria only.
 
 A BVN with no record returns HTTP 404.
 
@@ -259,13 +536,51 @@ Python:
 res = lendsqr.verification.get_ecosystem(bvn)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "bvn": "22123456789",
+    "first_name": "ADO",
+    "last_name": "SULE",
+    "lenders": 1,
+    "loans": 2,
+    "loan_amount_maximum": 150000,
+    "settled_loans": 2,
+    "running_loans": 0,
+    "past_due_loans": 0,
+    "credit_delinquency": 0,
+    "processed_on": "2026-12-01T14:02:33.000Z"
+  },
+  "meta": {
+    "cost": 50,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 404 | `LendsqrApiError` | The BVN has no record in the Lendsqr ecosystem. No charge. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `getKarma` / `get_karma`
 
 Checks whether an identity is on the Karma blacklist of bad borrowers.
 
 `GET /verification/karma/:identity`
 
-Billing: Billed on a match. Country: Global.
+Cost: NGN 25 when a record matches. No charge when nothing matches. Country: Global.
 
 An identity that is not on Karma raises `LendsqrApiError` with status 404, and the body still has `"status": "success"`. Check `error.status`.
 
@@ -285,6 +600,43 @@ Python:
 res = lendsqr.verification.get_karma(identity)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "karma_identity": "ado.sule@example.com",
+    "amount_in_contention": "0.00",
+    "reason": null,
+    "default_date": "2025-05-18",
+    "karma_type": {
+      "karma": "Others"
+    },
+    "karma_identity_type": {
+      "identity_type": "Email"
+    },
+    "reporting_entity": {
+      "name": "Example Lender",
+      "email": "risk@example.com"
+    }
+  },
+  "meta": {
+    "cost": 25,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 404 | `LendsqrApiError` | The identity is not on Karma. The body still has `"status": "success"`. No charge. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

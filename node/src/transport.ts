@@ -16,7 +16,7 @@ export const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
 /** Options for {@link Lendsqr}. */
-export interface LendsqrClientOptions {
+export interface LendsqrOptions {
   /** Your secret key. The default is the `LENDSQR_SECRET_KEY` environment variable. */
   apiKey?: string;
   /** The API base URL. The default is `LENDSQR_BASE_URL`, then the production URL. */
@@ -101,9 +101,9 @@ export class Transport {
   readonly #headers: Record<string, string>;
   readonly #requestIdProvider: () => string;
   readonly #fetch: typeof fetch;
-  readonly #onDiagnostic: LendsqrClientOptions['onDiagnostic'];
+  readonly #onDiagnostic: LendsqrOptions['onDiagnostic'];
 
-  constructor(options: LendsqrClientOptions = {}) {
+  constructor(options: LendsqrOptions = {}) {
     const apiKey = (options.apiKey ?? readEnv('LENDSQR_SECRET_KEY') ?? '').trim();
     if (!apiKey) {
       throw new LendsqrConfigError('A Lendsqr secret key is required. Pass options.apiKey or set LENDSQR_SECRET_KEY.');

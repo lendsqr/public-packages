@@ -15,7 +15,7 @@ export class WalletsModule extends Module {
   /**
    * Lists a customer's wallets.
    *
-   * Global. Pricing depends on your plan.
+   * Global. Your subscription plan covers it.
    * @param customerId - The customer ID.
    */
   listForCustomer(customerId: Id, options?: RequestOptions) {
@@ -25,7 +25,7 @@ export class WalletsModule extends Module {
   /**
    * Lists wallet transactions, one page at a time.
    *
-   * Global. Pricing depends on your plan. The API returns all of the customer's wallet transactions, for any
+   * Global. Your subscription plan covers it. The API returns all of the customer's wallet transactions, for any
    * wallet ID. Filter on `wallet_id` yourself.
    * @param customerId - The customer ID.
    * @param walletId - The wallet ID from `listForCustomer()`.

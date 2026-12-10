@@ -8,13 +8,17 @@ Node: `lendsqr.decisioning`. Python: `lendsqr.decisioning`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `listModels` / `list_models`
 
 Lists your organization's decision models.
 
 `GET /decisioning/models`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 This method takes no parameters.
 
@@ -30,13 +34,45 @@ Python:
 res = lendsqr.decisioning.list_models()
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": [
+    {
+      "id": 12820,
+      "org_id": 7030,
+      "country": "NGA",
+      "name": "Default decision model",
+      "status": "active"
+    }
+  ],
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `getModelSettings` / `get_model_settings`
 
 Returns the settings of a decision model, including the fields that scoring needs.
 
 `GET /decisioning/models/:modelId/settings`
 
-Billing: Free. Country: Global.
+Cost: free. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -54,18 +90,72 @@ Python:
 res = lendsqr.decisioning.get_model_settings(model_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "id": 12820,
+    "name": "Default decision model",
+    "decision_setting": {
+      "karma": {
+        "required": true,
+        "continue_on_failure": true,
+        "pre_offer": true,
+        "sequence": 1
+      }
+    },
+    "offer_setting": [
+      {
+        "minimum": "10000",
+        "maximum": "500000",
+        "rule": {
+          "offer": [
+            {
+              "amount": [
+                {
+                  "var": "amount"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "status": "active"
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 404 | `LendsqrApiError` | `Decision model not found` |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `scoreWithModel` / `score_with_model`
 
 Scores a customer with a decision model.
 
 `POST /decisioning/models/:modelId`
 
-Billing: Billed. Country: Global.
+Cost: NGN 50 for each successful call. Lendsqr takes it from your Wallet. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
 | `model_id` | path | Yes | The decision model ID. |
-| `params` | body | Yes | The fields that the model needs. `get_model_settings` lists them. The SDK sends them unchanged. |
+| `**fields` | body | Yes | The fields that the model needs. `get_model_settings` lists them. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -76,8 +166,46 @@ const { body } = await lendsqr.decisioning.scoreWithModel(modelId, { /* the fiel
 Python:
 
 ```python
-res = lendsqr.decisioning.score_with_model(model_id, {...})  # the fields of the decision model
+res = lendsqr.decisioning.score_with_model(model_id, **fields)  # the fields of the decision model
 ```
+
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "credit_score_items": [
+      {
+        "score_name": "employment_status",
+        "score_value": "Employed",
+        "weight": "10",
+        "maximum_score": 10,
+        "borrower_score": 10
+      }
+    ],
+    "total_weight": 110,
+    "score": 40.46
+  },
+  "meta": {
+    "cost": 50,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 404 | `LendsqrApiError` | `Decision model not found` |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
 
 ## `score`
 
@@ -85,11 +213,11 @@ Scores a customer with your organization's default decision model.
 
 `POST /decisioning/scoring`
 
-Billing: Billed. Country: Global.
+Cost: NGN 50 for each successful call. Lendsqr takes it from your Wallet. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
-| `params` | body | Yes | The fields that the model needs. The SDK sends them unchanged. |
+| `**fields` | body | Yes | The fields that the model needs. The SDK sends them unchanged. |
 
 Node.js:
 
@@ -100,9 +228,41 @@ const { body } = await lendsqr.decisioning.score({ /* the fields of your decisio
 Python:
 
 ```python
-res = lendsqr.decisioning.score({...})  # the fields of your decision model
+res = lendsqr.decisioning.score(**fields)  # the fields of your decision model
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "credit_score_items": [
+      {
+        "score_name": "employment_status",
+        "score_value": "Employed",
+        "weight": "10",
+        "maximum_score": 10,
+        "borrower_score": 10
+      }
+    ],
+    "total_weight": 110,
+    "score": 40.46
+  },
+  "meta": {
+    "cost": 50,
+    "balance": 48500
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | Your Wallet balance is lower than the price. Fund the Wallet. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

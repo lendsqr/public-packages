@@ -8,13 +8,17 @@ Node: `lendsqr.wallets`. Python: `lendsqr.wallets`.
 
 Each method returns the full response. See [Responses and errors](../responses-and-errors.md).
 
+Prices are in NGN, from the price list of December 2026. Prices can change. Call `profile.list_pricing()` for your current prices. You pay only for HTTP 200 responses, and `meta.cost` in the response gives the charge.
+
+The example responses use sample data. Long lists show one item, and the API can send more fields.
+
 ## `listForCustomer` / `list_for_customer`
 
 Lists a customer's wallets.
 
 `GET /customers/:customerId/wallets`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 | Name | In | Required | Description |
 | --- | --- | --- | --- |
@@ -32,13 +36,50 @@ Python:
 res = lendsqr.wallets.list_for_customer(customer_id)
 ```
 
+Example response body, HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "wallets": [
+      {
+        "id": 301,
+        "user_id": 501,
+        "account_name": "John Doe",
+        "account_no": "9900112233",
+        "currency": "NGN",
+        "account_balance": 0,
+        "is_primary": 1
+      }
+    ]
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |
+
 ## `listTransactions` / `list_transactions`
 
 Lists wallet transactions, one page at a time.
 
 `GET /customers/:customerId/wallets/:walletId/transactions`
 
-Billing: Depends on your plan. Country: Global.
+Cost: no charge for each call. Your organization needs an active subscription plan. Country: Global.
 
 The API returns all of the customer's wallet transactions, for any wallet ID. Filter on `wallet_id` yourself.
 
@@ -59,9 +100,48 @@ const { body } = await lendsqr.wallets.listTransactions(customerId, walletId, { 
 Python:
 
 ```python
-res = lendsqr.wallets.list_transactions(customer_id, wallet_id, {"page": 1, "limit": 20})
+res = lendsqr.wallets.list_transactions(customer_id, wallet_id, page=1, limit=20)
 ```
 
-## Errors
+Example response body, HTTP 200:
 
-A status outside 2xx raises `LendsqrApiError`. HTTP 429 raises `LendsqrRateLimitError`. If no response arrives, the SDK raises `LendsqrTransportError`. See [Responses and errors](../responses-and-errors.md).
+```json
+{
+  "status": "success",
+  "message": "Successful",
+  "data": {
+    "transactions": [
+      {
+        "id": 7001,
+        "wallet_id": 301,
+        "type": "credit",
+        "amount": 50000,
+        "narration": "Loan disbursement",
+        "created_on": "2026-12-01T10:05:00.000Z"
+      }
+    ],
+    "page_info": {
+      "page": 1,
+      "limit": 20,
+      "total": 1,
+      "total_pages": 1
+    }
+  },
+  "meta": {
+    "currency": "NGN",
+    "cost": 0
+  }
+}
+```
+
+Errors:
+
+| Status | Error | When |
+| --- | --- | --- |
+| 400 | `LendsqrApiError` | A field is missing or not valid. The message names the field. |
+| 404 | `LendsqrApiError` | `Wallet not found` |
+| 403 | `LendsqrApiError` | The API key is not valid: `We couldn't verify your access. Please check your api key and try again.` |
+| 403 | `LendsqrApiError` | Your organization cannot use this service: `Access denied. You do not have permission to access this resource.` |
+| 403 | `LendsqrApiError` | Your subscription plan is not active: `Your request could not be processed because you do not have an active subscription or the subscription for this service has expired` |
+| 429 | `LendsqrRateLimitError` | Too many requests. Wait `rate_limit.retry_after` seconds. |
+| No response | `LendsqrTransportError` | No response arrived, because of a network error or the timeout. |

@@ -53,7 +53,7 @@ OPERATIONS = [
     Op("reference.list_banks_legacy", lambda c: c.reference.list_banks_legacy(), "GET", "/misc/banks"),
     Op(
         "reference.list_states",
-        lambda c: c.reference.list_states({"country": "NGA"}),
+        lambda c: c.reference.list_states(country="NGA"),
         "GET",
         "/states",
         {"country": "NGA"},
@@ -61,14 +61,14 @@ OPERATIONS = [
     Op("reference.list_lgas", lambda c: c.reference.list_lgas(25), "GET", "/states/25/lgas"),
     Op(
         "verification.resolve_bank_account",
-        lambda c: c.verification.resolve_bank_account(BANK_ACCOUNT),
+        lambda c: c.verification.resolve_bank_account(**BANK_ACCOUNT),
         "POST",
         "/verification/bankaccount",
         body=BANK_ACCOUNT,
     ),
     Op(
         "verification.resolve_bank_account_with_bvn",
-        lambda c: c.verification.resolve_bank_account_with_bvn(BANK_ACCOUNT),
+        lambda c: c.verification.resolve_bank_account_with_bvn(**BANK_ACCOUNT),
         "POST",
         "/verification/bankaccount/bvn",
         body=BANK_ACCOUNT,
@@ -76,35 +76,35 @@ OPERATIONS = [
     Op("verification.get_bvn", lambda c: c.verification.get_bvn(BVN), "GET", f"/verification/bvn/{BVN}"),
     Op(
         "verification.start_bvn_consent",
-        lambda c: c.verification.start_bvn_consent(BVN, {"contact": "+2348012345678"}),
+        lambda c: c.verification.start_bvn_consent(BVN, contact="+2348012345678"),
         "POST",
         f"/verification/bvn/{BVN}",
         body={"contact": "+2348012345678"},
     ),
     Op(
         "verification.complete_bvn_consent",
-        lambda c: c.verification.complete_bvn_consent(BVN, {"otp": "123456"}),
+        lambda c: c.verification.complete_bvn_consent(BVN, otp="123456"),
         "PUT",
         f"/verification/bvn/{BVN}",
         body={"otp": "123456"},
     ),
     Op(
         "verification.start_bvn_accounts_consent",
-        lambda c: c.verification.start_bvn_accounts_consent(BVN, {"contact": "a@example.com"}),
+        lambda c: c.verification.start_bvn_accounts_consent(BVN, contact="a@example.com"),
         "POST",
         f"/verification/bvn/{BVN}/accounts",
         body={"contact": "a@example.com"},
     ),
     Op(
         "verification.complete_bvn_accounts_consent",
-        lambda c: c.verification.complete_bvn_accounts_consent(BVN, {"otp": "1"}),
+        lambda c: c.verification.complete_bvn_accounts_consent(BVN, otp="1"),
         "PUT",
         f"/verification/bvn/{BVN}/accounts",
         body={"otp": "1"},
     ),
     Op(
         "verification.compare_bvn_selfie",
-        lambda c: c.verification.compare_bvn_selfie(BVN, {"image": "https://img.test/a.jpg"}),
+        lambda c: c.verification.compare_bvn_selfie(BVN, image="https://img.test/a.jpg"),
         "POST",
         f"/verification/bvn/{BVN}/selfies",
         body={"image": "https://img.test/a.jpg"},
@@ -156,14 +156,14 @@ OPERATIONS = [
     ),
     Op(
         "decisioning.score_with_model",
-        lambda c: c.decisioning.score_with_model(7, {"bvn": BVN, "amount": 5000}),
+        lambda c: c.decisioning.score_with_model(7, bvn=BVN, amount=5000),
         "POST",
         "/decisioning/models/7",
         body={"bvn": BVN, "amount": 5000},
     ),
     Op(
         "decisioning.score",
-        lambda c: c.decisioning.score({"bvn": BVN}),
+        lambda c: c.decisioning.score(bvn=BVN),
         "POST",
         "/decisioning/scoring",
         body={"bvn": BVN},
@@ -172,7 +172,7 @@ OPERATIONS = [
     Op("profile.list_pricing", lambda c: c.profile.list_pricing(), "GET", "/profile/pricing"),
     Op(
         "profile.list_audit",
-        lambda c: c.profile.list_audit({"page": 2, "limit": 50}),
+        lambda c: c.profile.list_audit(page=2, limit=50),
         "GET",
         "/profile/audit",
         {"page": "2", "limit": "50"},
@@ -181,13 +181,7 @@ OPERATIONS = [
     Op(
         "bank_statements.request_statement",
         lambda c: c.bank_statements.request_statement(
-            {
-                "account_number": "0123456789",
-                "bank_id": 3,
-                "phone": "+2348012345678",
-                "applicant_name": "Ado John Sule",
-                "days": 90,
-            }
+            account_number="0123456789", bank_id=3, phone="+2348012345678", applicant_name="Ado John Sule", days=90
         ),
         "POST",
         "/bank-statements/mbs/request",
@@ -201,16 +195,14 @@ OPERATIONS = [
     ),
     Op(
         "bank_statements.get_statement",
-        lambda c: c.bank_statements.get_statement(
-            {"account_number": "0123456789", "ticket_no": "T-1", "password": "1234"}
-        ),
+        lambda c: c.bank_statements.get_statement(account_number="0123456789", ticket_no="T-1", password="1234"),
         "POST",
         "/bank-statements/mbs/statement",
         body={"account_number": "0123456789", "ticket_no": "T-1", "password": "1234"},
     ),
     Op(
         "statement_analysis.submit",
-        lambda c: c.statement_analysis.submit({"transactions": [{"amount": 1}], "source_trust": "caller_system"}),
+        lambda c: c.statement_analysis.submit(transactions=[{"amount": 1}], source_trust="caller_system"),
         "POST",
         "/statement-analysis",
         body={"transactions": [{"amount": 1}], "source_trust": "caller_system"},
@@ -243,7 +235,7 @@ OPERATIONS = [
     ),
     Op(
         "data.fetch",
-        lambda c: c.data.fetch("/loans", {"page": 2, "limit": 10, "status": "active", "orderby": "created_on"}),
+        lambda c: c.data.fetch("/loans", page=2, limit=10, status="active", orderby="created_on"),
         "GET",
         "/data/loans",
         {"page": "2", "limit": "10", "status": "active", "orderby": "created_on"},
@@ -251,25 +243,25 @@ OPERATIONS = [
     Op("data.list_options", lambda c: c.data.list_options(), "GET", "/data/options"),
     Op(
         "data.fetch_custom",
-        lambda c: c.data.fetch_custom("/remita/loan-products", {"page": 1}),
+        lambda c: c.data.fetch_custom("/remita/loan-products", page=1),
         "GET",
         "/data/remita/loan-products",
         {"page": "1"},
     ),
     Op("customers.list", lambda c: c.customers.list(), "GET", "/customers"),
     Op("customers.get", lambda c: c.customers.get(10), "GET", "/customers/10"),
-    Op("customers.create", lambda c: c.customers.create(CUSTOMER), "POST", "/customers", body=CUSTOMER),
+    Op("customers.create", lambda c: c.customers.create(**CUSTOMER), "POST", "/customers", body=CUSTOMER),
     Op(
         "customers.get_or_create",
-        lambda c: c.customers.get_or_create(CUSTOMER),
+        lambda c: c.customers.get_or_create(**CUSTOMER),
         "POST",
         "/customers/get-or-create",
         body=CUSTOMER,
     ),
-    Op("customers.onboard", lambda c: c.customers.onboard(ONBOARD), "POST", "/onboard/customer", body=ONBOARD),
+    Op("customers.onboard", lambda c: c.customers.onboard(**ONBOARD), "POST", "/onboard/customer", body=ONBOARD),
     Op(
         "customers.update",
-        lambda c: c.customers.update(10, {"city": "Ikeja"}),
+        lambda c: c.customers.update(10, city="Ikeja"),
         "PATCH",
         "/customers/10",
         body={"city": "Ikeja"},
@@ -283,7 +275,7 @@ OPERATIONS = [
     ),
     Op(
         "customers.add_bank_account",
-        lambda c: c.customers.add_bank_account(10, BANK_ACCOUNT),
+        lambda c: c.customers.add_bank_account(10, **BANK_ACCOUNT),
         "POST",
         "/customers/10/bank-accounts",
         body=BANK_ACCOUNT,
@@ -307,7 +299,7 @@ OPERATIONS = [
     Op("wallets.list_for_customer", lambda c: c.wallets.list_for_customer(10), "GET", "/customers/10/wallets"),
     Op(
         "wallets.list_transactions",
-        lambda c: c.wallets.list_transactions(10, "w-1", {"page": 2, "limit": 20, "since": "2026-11-01"}),
+        lambda c: c.wallets.list_transactions(10, "w-1", page=2, limit=20, since="2026-11-01"),
         "GET",
         "/customers/10/wallets/w-1/transactions",
         {"page": "2", "limit": "20", "since": "2026-11-01"},
@@ -316,30 +308,28 @@ OPERATIONS = [
     Op("loans.list_products_legacy", lambda c: c.loans.list_products_legacy(), "GET", "/loans/products"),
     Op(
         "loans.score_customer",
-        lambda c: c.loans.score_customer({"product_id": 1, "bvn": BVN, "requested_amount": 50000}),
+        lambda c: c.loans.score_customer(product_id=1, bvn=BVN, requested_amount=50000),
         "POST",
         "/customers/loans/score",
         body={"product_id": 1, "bvn": BVN, "requested_amount": 50000},
     ),
     Op(
         "loans.get_offers",
-        lambda c: c.loans.get_offers({"user_id": 10}),
+        lambda c: c.loans.get_offers(user_id=10),
         "POST",
         "/customers/loan-offers",
         body={"user_id": 10},
     ),
     Op(
         "loans.request",
-        lambda c: c.loans.request({"user_id": 10, "token": "a.b.c"}),
+        lambda c: c.loans.request(user_id=10, token="a.b.c"),
         "POST",
         "/customers/loans-request",
         body={"user_id": 10, "token": "a.b.c"},
     ),
     Op(
         "loans.book",
-        lambda c: c.loans.book(
-            {"user_id": 10, "requested_amount": 50000, "proposed_tenor": 30, "proposed_tenor_period": "days"}
-        ),
+        lambda c: c.loans.book(user_id=10, requested_amount=50000, proposed_tenor=30, proposed_tenor_period="days"),
         "POST",
         "/customers/loans",
         body={"user_id": 10, "requested_amount": 50000, "proposed_tenor": 30, "proposed_tenor_period": "days"},
@@ -348,14 +338,14 @@ OPERATIONS = [
     Op("loans.list_for_customer", lambda c: c.loans.list_for_customer(10), "GET", "/customers/10/loans"),
     Op(
         "loans.approve",
-        lambda c: c.loans.approve(77, {"bank_account_id": 4}),
+        lambda c: c.loans.approve(77, bank_account_id=4),
         "PUT",
         "/customers/loans/77",
         body={"bank_account_id": 4},
     ),
     Op(
         "loans.repay",
-        lambda c: c.loans.repay(77, {"amount": 1000}),
+        lambda c: c.loans.repay(77, amount=1000),
         "POST",
         "/customers/loans/77/repay",
         body={"amount": 1000},
@@ -365,12 +355,10 @@ OPERATIONS = [
         lambda c: c.loans.reverse_repayment(
             77,
             901,
-            {
-                "reversal_reference": "REV-1",
-                "reason": "Duplicate",
-                "provider": "paystack",
-                "provider_reference": "PSK-9",
-            },
+            reversal_reference="REV-1",
+            reason="Duplicate",
+            provider="paystack",
+            provider_reference="PSK-9",
         ),
         "POST",
         "/loans/77/repayments/901/reverse",
@@ -383,14 +371,14 @@ OPERATIONS = [
     ),
     Op(
         "loans.terminate",
-        lambda c: c.loans.terminate(77, {"reason": "Duplicate booking"}),
+        lambda c: c.loans.terminate(77, reason="Duplicate booking"),
         "POST",
         "/loans/77/terminate",
         body={"reason": "Duplicate booking"},
     ),
     Op(
         "direct_debit.lookup_balance",
-        lambda c: c.direct_debit.lookup_balance({"mandate_id": 5}),
+        lambda c: c.direct_debit.lookup_balance(mandate_id=5),
         "POST",
         "/direct-debit/banks/balance-lookup",
         body={"mandate_id": 5},
@@ -404,14 +392,12 @@ OPERATIONS = [
     Op(
         "direct_debit.create_mandate",
         lambda c: c.direct_debit.create_mandate(
-            {
-                "user_id": 10,
-                "account_number": "0123456789",
-                "bank_code": "058",
-                "amount": 5000,
-                "start_date": "2026-12-01",
-                "provider": "lendsqr",
-            }
+            user_id=10,
+            account_number="0123456789",
+            bank_code="058",
+            amount=5000,
+            start_date="2026-12-01",
+            provider="lendsqr",
         ),
         "POST",
         "/direct-debit-mandates",
@@ -427,7 +413,7 @@ OPERATIONS = [
     Op("direct_debit.get_mandate", lambda c: c.direct_debit.get_mandate(5), "GET", "/direct-debit-mandates/5"),
     Op(
         "direct_debit.debit_mandate",
-        lambda c: c.direct_debit.debit_mandate(5, {"amount": 500, "comments": "Nov"}),
+        lambda c: c.direct_debit.debit_mandate(5, amount=500, comments="Nov"),
         "POST",
         "/direct-debit-mandates/5/debit",
         body={"amount": 500, "comments": "Nov"},
@@ -448,7 +434,7 @@ OPERATIONS = [
     ),
     Op(
         "direct_debit.cancel_mandate",
-        lambda c: c.direct_debit.cancel_mandate(5, {"mandate_id": 5}),
+        lambda c: c.direct_debit.cancel_mandate(5, mandate_id=5),
         "PATCH",
         "/direct-debit-mandates/5/cancel",
         body={"mandate_id": 5},
@@ -522,7 +508,9 @@ def test_rejects_unsafe_path_segments(segment: str) -> None:
     recorder = Recorder()
     client = sync_client(recorder)
     with pytest.raises(LendsqrError):
-        client.customers.update(segment, {})
+        client.customers.update(
+            segment,
+        )
     with pytest.raises(LendsqrError):
         client.data.fetch_custom(f"../../credit-check/cr/{segment or 'x'}")
     assert recorder.requests == []
@@ -543,7 +531,7 @@ def test_encodes_each_data_path_segment() -> None:
 def test_drops_none_query_values_and_formats_booleans() -> None:
     recorder = Recorder()
     client = sync_client(recorder)
-    client.data.fetch_custom("/loans", {"page": 1, "status": None, "active": True})
+    client.data.fetch_custom("/loans", page=1, status=None, active=True)
     client.wallets.list_transactions(1, 2)
     assert dict(recorder.requests[0].url.params) == {"page": "1", "active": "true"}
     assert recorder.requests[1].url.query == b""
@@ -552,11 +540,7 @@ def test_drops_none_query_values_and_formats_booleans() -> None:
 def test_statement_files_are_sent_as_multipart() -> None:
     recorder = Recorder()
     sync_client(recorder).statement_analysis.submit(
-        {
-            "files": [{"data": b"%PDF-1.4", "filename": "statement.pdf"}],
-            "password": "secret",
-            "metadata": {"channel": "web"},
-        }
+        files=[{"data": b"%PDF-1.4", "filename": "statement.pdf"}], password="secret", metadata={"channel": "web"}
     )
     request = recorder.requests[0]
     assert request.headers["content-type"].startswith("multipart/form-data; boundary=")
@@ -564,3 +548,32 @@ def test_statement_files_are_sent_as_multipart() -> None:
     assert 'filename="statement.pdf"' in body
     assert 'name="password"\r\n\r\nsecret' in body
     assert 'name="metadata"\r\n\r\n{"channel":"web"}' in body
+
+
+def test_call_options_go_to_headers_not_to_the_body() -> None:
+    recorder = Recorder()
+    sync_client(recorder).verification.resolve_bank_account(
+        account_number="0123456789", bank_code="058", request_id="order-1234", headers={"X-Tenant": "lagos"}
+    )
+    request = recorder.requests[0]
+    assert json.loads(request.content) == {"account_number": "0123456789", "bank_code": "058"}
+    assert request.headers["x-request-id"] == "order-1234"
+    assert request.headers["x-tenant"] == "lagos"
+
+
+def test_call_options_do_not_reach_the_query() -> None:
+    recorder = Recorder()
+    sync_client(recorder).data.fetch("/loans", status="active", limit=20, request_id="order-1234")
+    request = recorder.requests[0]
+    assert dict(request.url.params) == {"status": "active", "limit": "20"}
+    assert request.headers["x-request-id"] == "order-1234"
+
+
+def test_statement_reference_is_sent_as_request_id() -> None:
+    recorder = Recorder()
+    sync_client(recorder).statement_analysis.submit(transactions=[{"amount": 1}], reference="john-doe-2026-11")
+    assert json.loads(recorder.requests[0].content) == {
+        "transactions": [{"amount": 1}],
+        "request_id": "john-doe-2026-11",
+    }
+    assert recorder.requests[0].headers["x-request-id"] != "john-doe-2026-11"

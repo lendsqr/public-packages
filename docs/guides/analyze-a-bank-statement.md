@@ -24,10 +24,10 @@ Python:
 
 ```python
 with open("john-doe-statement.pdf", "rb") as statement:
-    body = lendsqr.statement_analysis.submit({
-        "files": [{"data": statement, "filename": "john-doe-statement.pdf"}],
-        "request_id": "john-doe-2026-11",
-    }).body
+    body = lendsqr.statement_analysis.submit(
+        files=[{"data": statement, "filename": "john-doe-statement.pdf"}],
+        request_id="john-doe-2026-11",
+    ).body
 analysis_id = body["data"]["analysis_id"]
 ```
 

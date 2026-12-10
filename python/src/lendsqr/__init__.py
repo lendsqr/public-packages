@@ -8,8 +8,8 @@ from ._errors import (
     LendsqrRateLimitError,
     LendsqrTransportError,
 )
-from ._transport import DEFAULT_BASE_URL, DEFAULT_TIMEOUT, RequestOptions
-from ._types import LendsqrResponse, RateLimitInfo
+from ._transport import DEFAULT_BASE_URL, DEFAULT_TIMEOUT
+from ._types import LendsqrResponse, RateLimitInfo, RequestOptions
 from ._version import __version__
 
 __all__ = [
