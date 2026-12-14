@@ -1,6 +1,6 @@
 site_name: Lendsqr SDKs
 site_description: The official Node.js and Python libraries for the Lendsqr API
-repo_url: https://github.com/lendsqr/lendsqr-sdk
+repo_url: https://github.com/lendsqr/public-packages
 edit_uri: edit/main/docs/
 docs_dir: docs
 site_dir: site
