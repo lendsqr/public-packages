@@ -1,10 +1,10 @@
-# lendsqr-sdk
+# public-packages
 
 > Server-side Node.js and Python SDKs for the Lendsqr API: typed access to customers, loans, repayments, decisioning, verification and bank statement analysis.
 
 | | |
 |---|---|
-| Status | In development. Version 0.2.0 of both SDKs is not released yet. Node 0.1.0 is on GitHub Packages as `@lendsqr/lendsqr-sdk`, for Lendsqr only. |
+| Status | In development. Version 0.2.0 of both SDKs is not released yet. Node 0.1.0 was published privately on GitHub Packages as `@lendsqr/lendsqr-sdk`, and that package has been deleted. |
 | Owner team | Lendsqr engineering team |
 | Environments | A library, not a service. It calls the production API (`https://adjutor.lendsqr.com/v2`) by default, or the URL in `LENDSQR_BASE_URL`. |
 | Tickets | Put the ClickUp task in the PR title or description. The ClickUp check workflow enforces this. |
