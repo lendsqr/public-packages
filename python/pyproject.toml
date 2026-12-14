@@ -21,9 +21,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/lendsqr/lendsqr-sdk/tree/main/python"
-Repository = "https://github.com/lendsqr/lendsqr-sdk"
-Issues = "https://github.com/lendsqr/lendsqr-sdk/issues"
+Homepage = "https://github.com/lendsqr/public-packages/tree/main/python"
+Repository = "https://github.com/lendsqr/public-packages"
+Issues = "https://github.com/lendsqr/public-packages/issues"
 
 [dependency-groups]
 dev = ["pytest>=8", "mypy>=1.13", "ruff>=0.8"]
