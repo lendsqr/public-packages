@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Status | In development. Version 0.2.0 of both SDKs is not released yet. Node 0.1.0 was published privately on GitHub Packages as `@lendsqr/lendsqr-sdk`, and that package has been deleted. |
+| Status | Released. Version 0.2.0 of both SDKs has been public since December 17, 2026: `npm install lendsqr` and `pip install lendsqr`. The old private `@lendsqr/lendsqr-sdk` package on GitHub Packages has been deleted. |
 | Owner team | Lendsqr engineering team |
 | Environments | A library, not a service. It calls the production API (`https://adjutor.lendsqr.com/v2`) by default, or the URL in `LENDSQR_BASE_URL`. |
 | Tickets | Put the ClickUp task in the PR title or description. The ClickUp check workflow enforces this. |
@@ -176,8 +176,9 @@ To release an SDK:
 
 - **The workflow checks the tag.** It fails if the tag isn't on `main` or doesn't match the version.
 - **No registry tokens.** Both registries use trusted publishing, so the workflows hold no registry tokens. The npm package carries a provenance statement.
-- **Nothing is published yet.** Neither workflow has run, and `lendsqr` isn't on npm or PyPI yet. The repo's only tag, `v0.1.0`, comes from before this tag format.
-- **The docs site** (`mkdocs.yml`, Material theme) is built and checked by the Docs workflow, but it isn't published anywhere yet. `uv run --project python --group docs mkdocs serve` serves it locally, and `npm run docs --prefix node` builds the Node reference.
+- **First release, 0.2.0.** PyPI got it from the workflow, on tag `python-v0.2.0`. npm only allows trusted publishing for a package that already exists, so Node 0.2.0 was published once by hand from the Lendsqr npm account. Its tag, `node-v0.2.0`, was never pushed, so start the next Node release at `node-v0.2.1`. The `v0.1.0` tag comes from before this tag format.
+- **The developer docs** are on docs.lendsqr.com, under Developers, starting at [Lendsqr SDKs for Node.js and Python](https://docs.lendsqr.com/developers/lendsqr-sdks/). They link to the module pages in `docs/modules` for the method reference. When an SDK change alters a step on those pages, update them in the same release.
+- **The MkDocs site** (`mkdocs.yml`, Material theme) is built and checked by the Docs workflow, but it isn't published. `uv run --project python --group docs mkdocs serve` serves it locally, and `npm run docs --prefix node` builds the Node reference.
 
 ## Related repositories
 
